@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=178").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=180").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -365,9 +365,12 @@ function assetUrl(src) {
 }
 
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 const safeRender = window.DaguanSafeRender.create({ assetUrl });
@@ -4402,7 +4405,10 @@ document.getElementById('btn-dl').addEventListener('click', function () {
             const content = document.getElementById('sync-detail-content');
             if (content) content.innerHTML = changes.slice(0, 100).map(item => `<div>${escapeHtml(item.direction)} · #${escapeHtml(String(item.questionId ?? item.question_id ?? ''))}</div>`).join('') + (changes.length > 100 ? `<p>另有 ${changes.length - 100} 项变化。</p>` : '');
             if (detail) detail.hidden = !changes.length;
-            this.syncResultHtml(`<p>冲突 ${conflicts} 道题；未知题号 ${(preview.unknownIds || []).length} 项。同步前会保留本地及官网快照。</p>`);
+            const catalogWarning = preview.catalog?.refreshed?.warning
+                ? `<p class="text-helper">${escapeHtml(preview.catalog.refreshed.warning)}</p>`
+                : '';
+            this.syncResultHtml(`<p>冲突 ${conflicts} 道题；未知题号 ${(preview.unknownIds || []).length} 项。同步前会保留本地及官网快照。</p>${catalogWarning}`);
             const next = document.getElementById('sync-review-next');
             if (next) next.disabled = !apply || apply.hidden;
             this.selectGuideStep('sync', 3, 4);

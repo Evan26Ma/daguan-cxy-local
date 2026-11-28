@@ -23,11 +23,32 @@ function redactSecrets(value) {
 }
 
 export class CxyonlyClient {
-  constructor({ store, baseUrl = DEFAULT_BASE_URL, fetchImpl = fetch } = {}) {
+  constructor({ store, baseUrl = DEFAULT_BASE_URL, fetchImpl = fetch, timeoutMs = 20_000 } = {}) {
     this.store = store;
     this.baseUrl = String(baseUrl).replace(/\/api\/?$/, "").replace(/\/$/, "");
     this.fetchImpl = fetchImpl;
+    this.timeoutMs = Math.max(1000, Number(timeoutMs) || 20_000);
     this.csrfToken = null;
+  }
+
+  async fetchWithDiagnostics(url, options = {}) {
+    const signal = options.signal || AbortSignal.timeout(this.timeoutMs);
+    try {
+      return await this.fetchImpl(url, { ...options, signal });
+    } catch (error) {
+      if (error?.name === "TimeoutError" || error?.cause?.name === "TimeoutError") {
+        const wrapped = new Error(`连接大观园官网超时（${Math.round(this.timeoutMs / 1000)} 秒）：${url}`);
+        wrapped.cause = error;
+        throw wrapped;
+      }
+      const reason = error?.cause?.code || error?.cause?.message;
+      if (reason && !String(error?.message || "").includes(String(reason))) {
+        const wrapped = new Error(`${error.message}（${reason}）`);
+        wrapped.cause = error;
+        throw wrapped;
+      }
+      throw error;
+    }
   }
 
   apiUrl(pathname) {
@@ -50,7 +71,7 @@ export class CxyonlyClient {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(options.headers || {}),
     };
-    const response = await this.fetchImpl(this.apiUrl(pathname), {
+    const response = await this.fetchWithDiagnostics(this.apiUrl(pathname), {
       ...options,
       headers,
     });
@@ -74,7 +95,7 @@ export class CxyonlyClient {
   async refreshCsrf() {
     const integration = await this.integration();
     if (!integration?.token) return null;
-    const response = await this.fetchImpl(this.apiUrl("/auth/csrf"), {
+    const response = await this.fetchWithDiagnostics(this.apiUrl("/auth/csrf"), {
       headers: { Accept: "application/json", Authorization: `Bearer ${integration.token}` },
     });
     const text = await response.text();
@@ -95,7 +116,7 @@ export class CxyonlyClient {
             password: credentials.password,
           }).filter(([, value]) => value != null && String(value) !== ""));
     if (!Object.keys(payload).length) throw new Error("请输入登录码或账号信息");
-    const response = await this.fetchImpl(this.apiUrl("/auth/login"), {
+    const response = await this.fetchWithDiagnostics(this.apiUrl("/auth/login"), {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -107,7 +128,7 @@ export class CxyonlyClient {
     const token = tokenFrom(data);
     if (!token) throw new Error("登录成功响应中没有找到 Token，请检查大观园登录接口格式");
     const previous = await this.integration();
-    const profile = await this.fetchImpl(this.apiUrl("/auth/me"), {
+    const profile = await this.fetchWithDiagnostics(this.apiUrl("/auth/me"), {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
     });
     const profileText = await profile.text();

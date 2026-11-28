@@ -2,7 +2,7 @@
   "use strict";
 
   if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=178").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=180").catch(() => {});
   }
 
   const DATA = "./data";
@@ -4211,6 +4211,7 @@ function videoExplanationMarkup(q) {
       `收藏字段变化：${s.favoriteChanges || 0} 项`,
       `活动日历：已读取 ${preview.activityImpact?.remoteActivityDays ?? "未知"} 天；官网写入可能计入今日刷题数 ${preview.activityImpact?.possibleTodayWrites || 0} 项`,
       `题库：${preview.catalog?.total || "未知"} 题（${preview.catalog?.version || "未标记版本"}）`,
+      ...(preview.catalog?.refreshed?.warning ? [`提示：${preview.catalog.refreshed.warning}`] : []),
       preview.unknownIds?.length ? `未知题号将保留并报告：${preview.unknownIds.slice(0, 12).join(", ")}${preview.unknownIds.length > 12 ? "…" : ""}` : "没有未知题号",
     ].join("\n");
   }

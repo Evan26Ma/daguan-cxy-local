@@ -1,4 +1,4 @@
-const CACHE = "daguan-shell-v179";
+const CACHE = "daguan-shell-v180";
 const SHELL = [
   "./",
   "./landing.html",
@@ -16,13 +16,13 @@ const SHELL = [
   "./legacy.html",
   "./legacy.css?v=96",
   "./guides.css?v=2",
-  "./app-legacy.js?v=127",
+  "./app-legacy.js?v=128",
   "./styles.css?v=89",
   "./app2.js?v=100",
   "./styles-new.css?v=128",
   "./source-taxonomy.js?v=1",
   "./search-core.js?v=2",
-  "./app-new.js?v=163",
+  "./app-new.js?v=164",
   "./study-report.css?v=1",
   "./study-report.js?v=1",
   "./study-activity-client.js?v=2",
