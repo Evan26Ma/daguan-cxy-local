@@ -240,10 +240,26 @@ async function applyPush(previewId) {
   return { succeeded, failed: failures.length, failures: failures.slice(0, 20), summary: plan.summary };
 }
 
-async function reconcilePreview(options = {}) {
+async function refreshCatalogForReconcile(options = {}) {
+  const existing = await catalogInfo();
+  if (questionBank?.status().enabled && options.refreshCatalog !== true && !process.env.DAGUAN_CATALOG_SOURCE) {
+    void questionBank.update().catch((error) => console.warn(`题库自动更新失败：${error.message}`));
+    if (existing.total) return { ok: true, skipped: "official_updater", activeId: questionBank.status().activeId };
+  }
+  const shouldRefreshMirror = options.refreshCatalog === true
+    || Boolean(process.env.DAGUAN_CATALOG_SOURCE)
+    || !existing.total;
+  if (!shouldRefreshMirror) {
+    return { ok: true, skipped: "bundled_ready", total: existing.total, version: existing.version };
+  }
   const catalogTask = startCatalogRefresh();
   while (catalogTask.status === "running") await new Promise((resolve) => setTimeout(resolve, 120));
-  if (catalogTask.status === "failed") throw new Error(`题库更新失败：${catalogTask.error}`);
+  if (catalogTask.status === "completed") return catalogTask.result;
+  return { ok: false, warning: `题库更新失败，本次按本地已有题库继续：${catalogTask.error}` };
+}
+
+async function reconcilePreview(options = {}) {
+  const refreshed = await refreshCatalogForReconcile(options);
   const local = await store.readState();
   const remote = await client.fetchRemoteSnapshot();
   await store.writeBackup("local-state-before-reconcile-preview", local);
@@ -267,7 +283,7 @@ async function reconcilePreview(options = {}) {
     plan,
     firstRepair,
     winner,
-    catalog: { ...(await catalogInfo()), refreshed: catalogTask.result },
+    catalog: { ...(await catalogInfo()), refreshed },
   };
   previews.set(previewId, value);
   return {

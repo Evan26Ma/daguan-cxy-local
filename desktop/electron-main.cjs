@@ -55,14 +55,32 @@ async function stopStartupChild(child) {
     new Promise((resolve) => setTimeout(resolve, 5000)),
   ]);
 }
+function serviceChildEnv(dataDir, port) {
+  const env = Object.assign({}, process.env);
+  if (env.DAGUAN_PROXY) {
+    if (!env.HTTPS_PROXY && !env.https_proxy) env.HTTPS_PROXY = env.DAGUAN_PROXY;
+    if (!env.HTTP_PROXY && !env.http_proxy) env.HTTP_PROXY = env.DAGUAN_PROXY;
+  }
+  const hasProxy = Boolean(env.HTTPS_PROXY || env.HTTP_PROXY || env.https_proxy || env.http_proxy);
+  if (hasProxy && env.NODE_USE_ENV_PROXY === undefined) env.NODE_USE_ENV_PROXY = "1";
+  if (hasProxy) {
+    const entries = String(env.NO_PROXY || env.no_proxy || "").split(",").map((item) => item.trim()).filter(Boolean);
+    for (const loopback of ["127.0.0.1", "localhost", "::1"]) {
+      if (!entries.includes(loopback)) entries.push(loopback);
+    }
+    env.NO_PROXY = entries.join(",");
+    if (env.no_proxy !== undefined) env.no_proxy = env.NO_PROXY;
+  }
+  return Object.assign(env, {
+    ELECTRON_RUN_AS_NODE: "1", HOST: "127.0.0.1", PORT: String(port),
+    DAGUAN_DATA_DIR: dataDir, DAGUAN_ROOT_DIR: APP_PATH, DAGUAN_WEB_ROOT: WEB_ROOT,
+    DAGUAN_OPEN_BROWSER: "0", DAGUAN_LAUNCHER_KIND: "desktop", DAGUAN_AUTO_UPDATE_BANK: "1",
+  });
+}
 async function startServiceCandidate(dataDir, port) {
   const child = spawn(process.execPath, [SERVER_SCRIPT], {
     cwd: APP_PATH, windowsHide: true, stdio: ["ignore", "pipe", "pipe", "ipc"],
-    env: Object.assign({}, process.env, {
-      ELECTRON_RUN_AS_NODE: "1", HOST: "127.0.0.1", PORT: String(port),
-      DAGUAN_DATA_DIR: dataDir, DAGUAN_ROOT_DIR: APP_PATH, DAGUAN_WEB_ROOT: WEB_ROOT,
-      DAGUAN_OPEN_BROWSER: "0", DAGUAN_LAUNCHER_KIND: "desktop", DAGUAN_AUTO_UPDATE_BANK: "1",
-    }),
+    env: serviceChildEnv(dataDir, port),
   });
   let output = "";
   child.stdout.on("data", (chunk) => { output = (output + chunk).slice(-4000); });

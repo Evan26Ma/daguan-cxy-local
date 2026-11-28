@@ -27,6 +27,27 @@ test('desktop random port allocation retries blocked low HTTP ports', async () =
   assert.deepEqual(selected, [4190, 10080, 12001]);
 });
 
+test('desktop service child enables NODE_USE_ENV_PROXY when proxy env is configured and keeps loopback direct', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'desktop/electron-main.cjs'), 'utf8');
+  const helper = source.slice(source.indexOf('function serviceChildEnv('), source.indexOf('async function startServiceCandidate'));
+  const runWith = (env) => {
+    const context = vm.createContext({ process: { env }, APP_PATH: 'F:\\app', WEB_ROOT: 'F:\\app\\web' });
+    vm.runInContext(helper, context);
+    return vm.runInContext('serviceChildEnv("F:\\\\data", 18080)', context);
+  };
+  const withoutProxy = runWith({});
+  assert.equal(withoutProxy.NODE_USE_ENV_PROXY, undefined);
+  const withHttpsProxy = runWith({ HTTPS_PROXY: 'http://127.0.0.1:7897' });
+  assert.equal(withHttpsProxy.NODE_USE_ENV_PROXY, '1');
+  assert.match(withHttpsProxy.NO_PROXY, /127\.0\.0\.1/);
+  assert.match(withHttpsProxy.NO_PROXY, /localhost/);
+  assert.match(withHttpsProxy.NO_PROXY, /::1/);
+  const withDaguanProxy = runWith({ DAGUAN_PROXY: 'http://127.0.0.1:7897' });
+  assert.equal(withDaguanProxy.HTTPS_PROXY, 'http://127.0.0.1:7897');
+  assert.equal(withDaguanProxy.HTTP_PROXY, 'http://127.0.0.1:7897');
+  assert.equal(withDaguanProxy.NODE_USE_ENV_PROXY, '1');
+});
+
 test("desktop navigation allows only the stable app origin and sends ordinary web links externally", () => {
   assert.equal(isTrustedAppUrl("daguan://app/index.html"), true);
   assert.equal(isTrustedAppUrl("daguan://evil/index.html"), false);
