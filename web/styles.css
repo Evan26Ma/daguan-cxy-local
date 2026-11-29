@@ -837,12 +837,12 @@ summary:focus-visible {
 .q-card[data-mastery="mastered"] {
   border-color: color-mix(in srgb, var(--ok) 28%, var(--line));
 }
-.q-card[data-mastery="forgot"] {
+.q-card[data-mastery="not_known"] {
   border-color: color-mix(in srgb, var(--danger) 28%, var(--line));
 }
 .q-card[data-mastery="mastered"]::before,
-.q-card[data-mastery="forgot"]::before,
-.q-card[data-mastery="learning"]::before {
+.q-card[data-mastery="not_known"]::before,
+.q-card[data-mastery="needs_practice"]::before {
   content: "";
   position: absolute;
   left: 0;
@@ -852,8 +852,8 @@ summary:focus-visible {
   border-radius: 0 3px 3px 0;
 }
 .q-card[data-mastery="mastered"]::before { background: var(--ok); }
-.q-card[data-mastery="forgot"]::before { background: var(--danger); }
-.q-card[data-mastery="learning"]::before { background: var(--brand); }
+.q-card[data-mastery="not_known"]::before { background: var(--danger); }
+.q-card[data-mastery="needs_practice"]::before { background: var(--brand); }
 
 .q-card-head {
   display: flex;
@@ -891,7 +891,7 @@ summary:focus-visible {
   color: var(--muted);
   border: 1px solid var(--line-subtle);
 }
-.mastery-badge[data-mastery="learning"] {
+.mastery-badge[data-mastery="needs_practice"] {
   background: var(--brand-soft);
   color: var(--brand);
   border-color: transparent;
@@ -901,7 +901,7 @@ summary:focus-visible {
   color: var(--ok);
   border-color: transparent;
 }
-.mastery-badge[data-mastery="forgot"] {
+.mastery-badge[data-mastery="not_known"] {
   background: var(--danger-soft);
   color: var(--danger);
   border-color: transparent;
@@ -2645,7 +2645,7 @@ body[data-view="browse"] .top-actions .mode-toggle, body[data-view="browse"] .to
 #app.learning-shell .q-path { margin: 0 0 14px; color: var(--color-foreground-muted); font: 13px/1.55 var(--font-family-ui); }
 #app.learning-shell .q-card-tags { display: none; }
 #app.learning-shell .mastery-badge { padding: 3px 8px; border: 1px solid var(--dg-warm-border); background: transparent; color: var(--color-foreground-muted); font-size: 12px; }
-#app.learning-shell .mastery-badge[data-mastery="learning"] { background: var(--dg-teal-soft); color: var(--dg-teal); border-color: transparent; }
+#app.learning-shell .mastery-badge[data-mastery="needs_practice"] { background: var(--dg-teal-soft); color: var(--dg-teal); border-color: transparent; }
 #app.learning-shell .mastery-badge[data-mastery="mastered"] { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 #app.learning-shell .attention-mark { border: 0; padding: 3px 7px; border-radius: 999px; color: var(--danger); background: var(--danger-soft); font: 12px/1.4 var(--font-family-ui); cursor: pointer; }
 #app.learning-shell .attention-mark.hidden { display: none; }

@@ -17,7 +17,7 @@ test('invalid mastery returns one 400, server and subsequent writes survive', { 
   assert.equal((await patch('learning')).status, 200);
   const state = await (await fetch(base + '/api/state')).json();
   assert.equal(state.revision, 1);
-  assert.equal(state.progress[1].mastery, 'learning');
+  assert.equal(state.progress[1].mastery, 'needs_practice');
   assert.doesNotMatch(output(), /ERR_HTTP_HEADERS_SENT/);
 });
 
@@ -60,7 +60,7 @@ test('legacy migration preserves annotations, study position and local sync meta
       assert.deepEqual(state[key], before[key], key);
     }
     assert.equal(state.progress[1].mastery, 'mastered');
-    assert.equal(state.progress[2].mastery, 'learning');
+    assert.equal(state.progress[2].mastery, 'needs_practice');
     assert.deepEqual(state.favorites, ['1', '2']);
     assert.deepEqual(state.picked, ['1', '2']);
   }

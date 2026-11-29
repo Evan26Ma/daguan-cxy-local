@@ -115,6 +115,25 @@ class AIService {
 }
 
 
+function appendExcerpt(message, questionId, answer) {
+    if (!String(answer || '').trim()) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-text btn-sm ai-note-excerpt';
+    button.textContent = '摘录到本题笔记';
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+            await getApp().excerptToNote(questionId, answer);
+            button.textContent = '已摘录';
+        } catch (error) {
+            toast(error.message);
+            button.disabled = false;
+        }
+    });
+    message.append(button);
+}
+
 class AIViews {
     static captureAIPanel() {
         const panel = document.getElementById('ai-panel');
@@ -237,6 +256,7 @@ class AIViews {
             const msg = document.createElement('div');
             msg.className = `ai-message ${message.role === 'user' ? 'user' : 'assistant'}`;
             msg.innerHTML = `<div class="ai-message-bubble">${message.role === 'user' ? escapeHtml(message.content) : renderMarkdown(message.content)}</div>`;
+            if (message.role === 'assistant') appendExcerpt(msg, question.id, message.content);
             messagesEl.appendChild(msg);
         }
         messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -365,6 +385,7 @@ class AIController {
                 const finish = () => { responseEl.innerHTML = renderMarkdown(answer); };
                 if (window.DaguanAIReading) window.DaguanAIReading.paintMessages(responseEl.closest('.ai-panel'), finish);
                 else finish();
+                appendExcerpt(aiMsg, questionId, answer);
                 window.DaguanAIReading?.refreshSections();
             }
         } catch (error) {

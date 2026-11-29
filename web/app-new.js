@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=181").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=182").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -23,7 +23,8 @@ const AppState = {
     questionRailFilter: '',
     questions: [],
     categories: null,
-    reviewTab: 'mistakes', // review 页当前标签：mistakes / favorites / todo
+    reviewTab: 'due',
+    studyQueueTitle: '',
     questionReturn: null,
     selectedNoteId: null, // notes 页当前选中的批注题号或 '__memo__'
     manifest: null,
@@ -80,8 +81,10 @@ const AppState = {
 };
 
 const SHORTCUT_STORAGE_KEY = 'daguan_focus_shortcuts_v1';
-const SHORTCUT_DEFAULTS = Object.freeze({ focus: 'F6', up: 'ArrowUp', down: 'ArrowDown', answer: ' ', mastery1: '1', mastery2: '2', mastery3: '3', error: 'e', favorite: 'f', ai: 'a', note: 'n', copy: 'c', help: '?', escape: 'Escape' });
-const SHORTCUT_LABELS = Object.freeze({ focus: '沉浸阅读', up: '上一题', down: '下一题', answer: '显示 / 隐藏答案', mastery1: '标记未开始', mastery2: '标记学习中', mastery3: '标记已掌握', error: '切换易错', favorite: '切换收藏', ai: '打开 AI 解答', note: '打开题目批注', copy: '复制本题 Markdown', help: '显示快捷键帮助', escape: '关闭面板' });
+const SHORTCUT_DEFAULTS = Object.freeze({ focus: 'F6', up: 'ArrowUp', down: 'ArrowDown', answer: ' ', mastery1: '1', mastery2: '2', mastery3: '3', mastery4: '4', error: 'e', favorite: 'f', ai: 'a', note: 'n', copy: 'c', help: '?', escape: 'Escape' });
+const SHORTCUT_LABELS = Object.freeze({ focus: '沉浸阅读', up: '上一题', down: '下一题', answer: '显示 / 隐藏答案', mastery1: '标记未开始', mastery2: '标记不会', mastery3: '标记不熟练', mastery4: '标记已掌握', error: '切换易错', favorite: '切换收藏', ai: '打开 AI 解答', note: '打开题目批注', copy: '复制本题 Markdown', help: '显示快捷键帮助', escape: '关闭面板' });
+const MASTERY_CHOICES = Object.freeze({ not_started: '未开始', not_known: '不会', needs_practice: '不熟练', mastered: '已掌握' });
+const MASTERY_SHORTCUTS = Object.keys(MASTERY_CHOICES);
 const RESERVED_SHORTCUTS = new Set(['/', 'g']);
 const SHORTCUT_CODE_FALLBACK = Object.freeze({ Space: ' ', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', Escape: 'Escape', F6: 'F6', KeyA: 'a', KeyC: 'c', KeyE: 'e', KeyF: 'f', KeyN: 'n', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Slash: '/' });
 
@@ -138,7 +141,13 @@ function isRealExamQuestion(question) {
 }
 
 function masteryLabel(value) {
-    return ({ not_started: '未开始', learning: '学习中', mastered: '已掌握' })[value] || '未开始';
+    return MASTERY_CHOICES[normalizeQuestionMastery(value)];
+}
+
+function normalizeQuestionMastery(value) {
+    if (value === 'learning') return 'needs_practice';
+    if (value === 'forgot') return 'not_known';
+    return Object.hasOwn(MASTERY_CHOICES, value) ? value : 'not_started';
 }
 
 function questionTypeLabel(type) {
@@ -607,6 +616,7 @@ class UIRenderer {
                 <div class="home-grid">
                     ${continueSection}
                     <div class="review-section">
+                        <div id="home-retest"></div>
                         ${StorageService.favoriteCount() || StorageService.mistakeCount() ? `
                             <div class="review-card">
                                 <h3 class="review-title">待回看的题</h3>
@@ -649,6 +659,7 @@ class UIRenderer {
         `;
         if (showWelcome) localStorage.setItem('daguan_welcome_once_v2', '1');
         window.DaguanStudyReport?.mount(document.querySelector('.home-grid'));
+        getRetestView()?.mountHome(document.getElementById('home-retest'));
         App.refreshHomeSyncStatus();
     }
 
@@ -971,6 +982,16 @@ class UIRenderer {
         else if (state && directTotal && (node.children || []).length) state.innerHTML = `<p class="directory-help">${escapeHtml(node.name || node.title || '')} 当前范围含 ${directTotal} 道直属题；可在最右列单独练习。</p>`;
         document.getElementById('start-directory')?.addEventListener('click', () => App.showChapter(node));
         document.getElementById('continue-directory')?.addEventListener('click', () => App.continueDirectoryNode(node));
+        if (isLeaf && directTotal === 22) void getExamController()?.paperForChapter(node).then(paper => {
+            if (!paper || String(AppState.directoryNodeId) !== String(node.id) || !state) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-secondary';
+            button.id = 'start-exam-directory';
+            button.textContent = '模拟考试 · 180 分钟';
+            button.addEventListener('click', () => App.showExam(paper.id));
+            document.getElementById('start-directory')?.after(button);
+        });
         contentEl.onscroll = () => this.saveDirectoryState();
     }
 
@@ -1027,7 +1048,9 @@ class UIRenderer {
 
     // ignoreDetails：只放行范围，忽略来源/年份/题型/讲师与搜索词（用于从历史、搜索回到指定题）。
     static async filteredChapter(chapter, directOnly = false, { ignoreDetails = false } = {}) {
-        const entries = directOnly ? (chapter.direct_questions || []) : (chapter.direct_questions || chapter.questions || []);
+        const progress = StorageService.getProgress().progress;
+        const available = directOnly ? (chapter.direct_questions || []) : (chapter.direct_questions || chapter.questions || []);
+        const entries = available.filter(entry => progress[String(entry.id)]?.blocked !== true);
         const shell = { ...chapter, direct_questions: entries, children: [] };
         const hasScope = AppState.chapterScope !== 'all';
         const hasDetails = !ignoreDetails && Object.values(AppState.filters || {}).some(values => Array.isArray(values) && values.length > 0);
@@ -1311,7 +1334,7 @@ class UIRenderer {
                                 ${escapeHtml(AppState.currentCategory?.name || '题库')}
                             </a>
                             <span class="breadcrumb-sep">/</span>
-                            <span>${escapeHtml(AppState.currentChapter?.name || AppState.currentChapter?.title || '章节')}</span>
+                            <span>${escapeHtml(AppState.currentChapter?.name || AppState.currentChapter?.title || AppState.studyQueueTitle || '章节')}</span>
                         </div>
                         <div class="question-sequence" data-question-id="${this.questionAttribute(question.id)}">
                             <span>第 ${questionIndex + 1} 题 / 共 ${AppState.chapterQuestionCount || AppState.questions.length} 题</span>
@@ -1342,6 +1365,7 @@ class UIRenderer {
                                         </svg>
                                         批注
                                     </button>
+                                    <button type="button" class="action-btn" data-question-id="${this.questionAttribute(question.id)}" onclick="App.addToQuestionList(this.dataset.questionId)">加入题单</button>
                                     <button class="action-btn" data-shortcut-hint="ai" onclick="App.toggleAI()">
                                         <svg class="icon" viewBox="0 0 24 24">
                                             <circle cx="12" cy="12" r="10"/>
@@ -1386,6 +1410,8 @@ class UIRenderer {
         this.bindChapterPickerTriggers();
         App.refreshShortcutHints(main);
         this.renderKaTeX();
+        handwritingWorkspace?.mount({ root: main.querySelector('.question-layout'), questionId: question.id });
+        questionLists?.trackQuestion(question.id, AppState.questions);
         // 仅在从章节进入做题时记录学习位置；复习/笔记单题跳转不覆盖“继续学习”
         if (!refresh && AppState.currentCategory && AppState.currentChapter && !AppState.suspendLastStudy && !AppState.temporaryQuestionView) {
             StorageService.saveLearningPosition(
@@ -1492,13 +1518,14 @@ class UIRenderer {
                   <button type="button" class="action-btn${favorite ? ' active' : ''}" data-question-id="${this.questionAttribute(id)}" onclick="App.toggleQuestionFavorite(this.dataset.questionId)">收藏</button>
                   <button type="button" class="action-btn" data-question-id="${this.questionAttribute(id)}" onclick="App.openQuestionAnnotation(this.dataset.questionId)">批注</button>
                   <button type="button" class="action-btn" data-question-id="${this.questionAttribute(id)}" onclick="App.openQuestionAI(this.dataset.questionId)">AI 辅助</button>
+                  <button type="button" class="action-btn" data-question-id="${this.questionAttribute(id)}" onclick="App.addToQuestionList(this.dataset.questionId)">加入题单</button>
                 </div></header>
                 <div class="multi-question-reading">${stem}</div>
                 <div class="multi-question-status"><button type="button" class="expand-answer-btn" aria-expanded="false" onclick="App.toggleCardAnswer(${globalIndex}, this)">显示答案</button></div>
             </article>`;
         }).join('');
         const pageStart = Math.floor(start / 20) * 20;
-        const railTools = `<div class="question-rail-tools"><label class="sr-only">按题号定位</label><input type="search" inputmode="numeric" aria-label="按题号定位" placeholder="题号" value="${this.questionAttribute(AppState.questionRailQuery)}" oninput="App.filterQuestionIndex(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();App.jumpByQuestionNumber(this.value)}"><div class="question-rail-filters"><button type="button" data-rail-filter="favorite" aria-pressed="${AppState.questionRailFilter === 'favorite'}" class="${AppState.questionRailFilter === 'favorite' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('favorite')">收藏</button><button type="button" data-rail-filter="error-prone" aria-pressed="${AppState.questionRailFilter === 'error-prone'}" class="${AppState.questionRailFilter === 'error-prone' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('error-prone')">易错</button><button type="button" data-rail-filter="learning" aria-pressed="${AppState.questionRailFilter === 'learning'}" class="${AppState.questionRailFilter === 'learning' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('learning')">学习中</button><button type="button" data-rail-filter="mastered" aria-pressed="${AppState.questionRailFilter === 'mastered'}" class="${AppState.questionRailFilter === 'mastered' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('mastered')">已掌握</button><button type="button" data-rail-filter="not_started" aria-pressed="${AppState.questionRailFilter === 'not_started'}" class="${AppState.questionRailFilter === 'not_started' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('not_started')">未开始</button></div></div>`;
+        const railTools = `<div class="question-rail-tools"><label class="sr-only">按题号定位</label><input type="search" inputmode="numeric" aria-label="按题号定位" placeholder="题号" value="${this.questionAttribute(AppState.questionRailQuery)}" oninput="App.filterQuestionIndex(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();App.jumpByQuestionNumber(this.value)}"><div class="question-rail-filters"><button type="button" data-rail-filter="favorite" aria-pressed="${AppState.questionRailFilter === 'favorite'}" class="${AppState.questionRailFilter === 'favorite' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('favorite')">收藏</button><button type="button" data-rail-filter="error-prone" aria-pressed="${AppState.questionRailFilter === 'error-prone'}" class="${AppState.questionRailFilter === 'error-prone' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('error-prone')">易错</button><button type="button" data-rail-filter="not_known" aria-pressed="${AppState.questionRailFilter === 'not_known'}" class="${AppState.questionRailFilter === 'not_known' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('not_known')">不会</button><button type="button" data-rail-filter="needs_practice" aria-pressed="${AppState.questionRailFilter === 'needs_practice'}" class="${AppState.questionRailFilter === 'needs_practice' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('needs_practice')">不熟练</button><button type="button" data-rail-filter="mastered" aria-pressed="${AppState.questionRailFilter === 'mastered'}" class="${AppState.questionRailFilter === 'mastered' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('mastered')">已掌握</button><button type="button" data-rail-filter="not_started" aria-pressed="${AppState.questionRailFilter === 'not_started'}" class="${AppState.questionRailFilter === 'not_started' ? 'active' : ''}" onclick="App.toggleQuestionRailFilter('not_started')">未开始</button></div></div>`;
         main.innerHTML = `<div class="multi-question-view">
             <div class="question-header">${this.renderQuestionReturn()}<div class="breadcrumb-nav"><a href="#" onclick="App.showHome(); return false;">首页</a><span class="breadcrumb-sep">/</span><a href="#" data-category-id="${this.questionAttribute(AppState.currentCategory?.id || '')}" onclick="App.showLibrary(this.dataset.categoryId); return false;">${escapeHtml(AppState.currentCategory?.name || '题库')}</a><span class="breadcrumb-sep">/</span><span>${escapeHtml(AppState.currentChapter?.name || AppState.currentChapter?.title || '章节')}</span></div><div class="question-sequence">${total} 题 · 每段 20 题</div>${AppState.globalSearchReturn ? '<button type="button" class="btn btn-secondary" onclick="App.returnToGlobalSearch()">返回搜索</button>' : ''}</div>
             <div class="mode-toolbar"><span>连续做题 · 第 ${pageStart + 1}–${Math.min(pageStart + AppState.questions.length, total)} 题</span><div class="mode-toolbar-actions"><button type="button" class="mode-step-button" onclick="App.previousQuestion()">上一题</button><button type="button" class="mode-step-button" onclick="App.nextQuestion()">下一题</button><button type="button" class="mode-jump-button" onclick="App.promptJumpToQuestion()">跳题</button><div class="mode-switch"><button type="button" onclick="App.changeQuestionMode('single')">单题做题</button><button type="button" class="active" aria-pressed="true">连续做题</button></div><button type="button" class="mobile-question-index-btn" onclick="App.toggleQuestionDrawer()">题号目录</button></div></div>
@@ -1517,7 +1544,7 @@ class UIRenderer {
                 if (AppState.currentView !== 'question' || AppState.questionMode !== 'multi') return;
                 const cards = [...main.querySelectorAll('.multi-question-card')];
                 const top = main.getBoundingClientRect().top + 100;
-                const active = cards.filter(card => card.getBoundingClientRect().top <= top).at(-1) || cards[0];
+                const active = cards.filter(card => !card.hidden && card.getBoundingClientRect().top <= top).at(-1) || cards.find(card => !card.hidden);
                 const local = cards.indexOf(active);
                 if (local < 0 || local === AppState.currentQuestionIndex) return;
                 AppState.currentQuestionIndex = local;
@@ -1552,7 +1579,7 @@ class UIRenderer {
     }
 
     static renderQuestionStatusBadges(mastery, mistake) {
-        const normalizedMastery = ['not_started', 'learning', 'mastered'].includes(mastery) ? mastery : 'not_started';
+        const normalizedMastery = normalizeQuestionMastery(mastery);
         return `<span class="question-status-badges" aria-label="题目状态">
             <span class="question-mastery-badge mastery-${normalizedMastery}">${masteryLabel(normalizedMastery)}</span>
             <span class="question-mistake-badge"${mistake ? '' : ' hidden'}>易错</span>
@@ -1561,21 +1588,20 @@ class UIRenderer {
 
     static renderQuestionStatusControls(questionId, mastery, mistake, showShortcutHints = true) {
         const id = this.questionAttribute(questionId);
-        const normalizedMastery = ['not_started', 'learning', 'mastered'].includes(mastery) ? mastery : 'not_started';
-        const choices = [
-            ['not_started', '未开始', 'mastery1'],
-            ['learning', '学习中', 'mastery2'],
-            ['mastered', '已掌握', 'mastery3']
-        ];
+        const normalizedMastery = normalizeQuestionMastery(mastery);
+        const choices = Object.entries(MASTERY_CHOICES);
         return `<div class="question-mastery-controls" role="group" aria-label="掌握程度">
             <span class="question-mastery-label">掌握程度</span>
-            <div class="question-mastery-choices">${choices.map(([value, label, shortcut]) => `
+            <div class="question-mastery-choices">${choices.map(([value, label], index) => `
                 <button type="button" class="mastery-btn question-mastery-choice mastery-${value}${normalizedMastery === value ? ' active' : ''}"
-                    data-mastery-choice="${value}" ${showShortcutHints ? `data-shortcut-hint="${shortcut}"` : ''} aria-label="掌握程度：${label}"
+                    data-mastery-choice="${value}" ${showShortcutHints ? `data-shortcut-hint="mastery${index + 1}"` : ''} aria-label="掌握程度：${label}"
                     aria-pressed="${normalizedMastery === value}" data-question-id="${id}" onclick="App.setQuestionMastery(this.dataset.questionId, this.dataset.masteryChoice)">${label}</button>
             `).join('')}</div>
             <button type="button" class="mastery-btn question-mistake-toggle${mistake ? ' active' : ''}"
                 ${showShortcutHints ? 'data-shortcut-hint="error"' : ''} aria-pressed="${mistake}" data-question-id="${id}" onclick="App.toggleQuestionMistake(this.dataset.questionId)">${mistake ? '✓ ' : ''}易错</button>
+            <details class="question-more-status"><summary>更多</summary>
+                <button type="button" class="btn btn-text question-block-toggle" data-question-id="${id}" onclick="App.toggleBlocked(this.dataset.questionId)">${StorageService.isBlocked(questionId) ? '取消拉黑' : '拉黑本题'}</button>
+            </details>
         </div>`;
     }
 
@@ -1634,6 +1660,7 @@ class UIRenderer {
                 `}
 
                 ${this.renderVideoLinks(question)}
+                <div data-related-knowledge></div>
             </div>
         `;
 
@@ -1826,8 +1853,9 @@ class UIRenderer {
             </div>
 
             <div class="annotation-editor">
+                <div data-note-tools></div>
                 <textarea class="annotation-textarea" id="annotation-textarea"
-                    placeholder="支持 Markdown 和 KaTeX 公式...">${annotation.content}</textarea>
+                    placeholder="支持 Markdown 和 KaTeX 公式...">${escapeHtml(annotation.content)}</textarea>
                 <div class="annotation-preview hidden" id="annotation-preview"></div>
             </div>
 
@@ -1840,6 +1868,7 @@ class UIRenderer {
         `;
 
         const textarea = document.getElementById('annotation-textarea');
+        void photoNotes?.mountEditor(panel, String(question.id));
         if (textarea) {
             let saveTimeout;
             textarea.addEventListener('input', () => {
@@ -1885,7 +1914,7 @@ class UIRenderer {
     }
 
     static masteryLabel(mastery) {
-        return ({ mastered: '已掌握', learning: '学习中', not_started: '未开始' })[mastery] || String(mastery);
+        return masteryLabel(mastery);
     }
 
     static chapterLabel(question) {
@@ -1915,7 +1944,12 @@ class UIRenderer {
     }
 
     static async renderReview(tab) {
+        if (getRetestView()) {
+            AppState.reviewTab = tab || 'due';
+            return getRetestView().mount(document.getElementById('app-main'), AppState.reviewTab);
+        }
         tab = ['mistakes', 'favorites', 'todo'].includes(tab) ? tab : (AppState.reviewTab || 'mistakes');
+        if (!['mistakes', 'favorites', 'todo'].includes(tab)) tab = 'mistakes';
         AppState.reviewTab = tab;
 
         const main = document.getElementById('app-main');
@@ -2004,10 +2038,13 @@ class UIRenderer {
     // ---- 笔记页 ----
 
     static renderNotes() {
+        const filters = AppState.noteFilters ||= { tag: '', category: '', tags: {}, noteTags: {}, revision: -1 };
         const main = document.getElementById('app-main');
         const annotations = StorageService.getAnnotations();
         const ids = Object.keys(annotations)
-            .filter(id => annotations[id] && typeof annotations[id].content === 'string' && annotations[id].content.trim())
+            .filter(id => /^\d+$/.test(id) && annotations[id] && typeof annotations[id].content === 'string' && annotations[id].content.trim())
+            .filter(id => !filters.tag || filters.noteTags[id]?.includes(filters.tag))
+            .filter(id => !filters.category || AppState.idIndex?.[id] === filters.category)
             .sort((a, b) => new Date(annotations[b].lastModified || 0) - new Date(annotations[a].lastModified || 0));
 
         const memo = StorageService.getLocalMemo();
@@ -2023,6 +2060,7 @@ class UIRenderer {
                 <button type="button" class="notes-item ${id === selected ? 'active' : ''}" onclick="App.selectNote('${id}')">
                     <div class="notes-item-title">题 ${escapeHtml(String(id))}</div>
                     <div class="notes-item-summary">${escapeHtml(this.plainSummary(note.content, 40))}</div>
+                    ${filters.noteTags[id]?.length ? `<div class="notes-item-meta">${escapeHtml(filters.noteTags[id].map(tag => filters.tags[tag]?.name).filter(Boolean).join(' · '))}</div>` : ''}
                     <div class="notes-item-meta">${note.lastModified ? escapeHtml(this.formatDateTime(note.lastModified)) : ''}</div>
                 </button>
             `;
@@ -2051,13 +2089,14 @@ class UIRenderer {
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="App.openQuestionFromList('${selected}')">查看原题</button>
                 </div>
-                <div class="notes-detail-content">${renderMarkdown(note.content)}</div>
+                <div class="notes-detail-content">${photoNotes?.renderNote(note.content) ?? renderMarkdown(note.content)}</div>
             `;
         }
 
         main.innerHTML = `
             <div class="home-content">
                 <h1 class="text-page-title" style="margin-bottom: var(--spacing-xl);">笔记</h1>
+                <div data-note-filters></div>
                 <div class="notes-layout">
                     <aside class="notes-list-panel">
                         ${ids.length === 0
@@ -2076,6 +2115,12 @@ class UIRenderer {
             </div>
         `;
         App.bindMemoEditor();
+        void photoNotes?.mountFilters(main.querySelector('[data-note-filters]'), { ...filters, categories: [...new Set(Object.values(AppState.idIndex || {}))] }, async (change, data) => {
+            if (AppState.currentView !== 'notes') return;
+            try { await App.saveMemoNow(); } catch (error) { toast(error.message); return; }
+            Object.assign(filters, { tags: data.tags, noteTags: data.noteTags, revision: data.revision }, change);
+            this.renderNotes();
+        });
     }
 
     // ---- 学习记录页 ----
@@ -2146,7 +2191,7 @@ class UIRenderer {
         const filters = AppState.historyFilters;
         const option = (value, label, selected) => `<option value="${value}"${String(selected) === value ? ' selected' : ''}>${label}</option>`;
         main.innerHTML = `<div class="home-content history-page"><div class="history-heading"><div><p class="eyebrow">本机学习轨迹</p><h1 class="text-page-title">历史做题记录</h1><p class="text-helper">每题保留最近一次进入时间；旧记录的时间可能来自进度修改。</p></div><button type="button" class="btn btn-secondary" id="history-clear">清空历史</button></div>
-            <div class="history-filters"><label>搜索题号或章节<input type="search" data-history-filter="query" value="${escapeHtml(filters.query)}" placeholder="题号、科目、小节"></label><label>科目<select data-history-filter="category">${option('', '全部科目', filters.category)}${(AppState.categories?.categories || []).map(cat => option(String(cat.id), escapeHtml(cat.name), filters.category)).join('')}</select></label><label>开始日期<input type="date" data-history-filter="from" value="${escapeHtml(filters.from)}"></label><label>结束日期<input type="date" data-history-filter="to" value="${escapeHtml(filters.to)}"></label><label>掌握度<select data-history-filter="mastery">${[['','全部'],['not_started','未开始'],['learning','学习中'],['mastered','已掌握']].map(([v,l]) => option(v,l,filters.mastery)).join('')}</select></label><label>收藏<select data-history-filter="favorite">${[['','全部'],['yes','已收藏'],['no','未收藏']].map(([v,l]) => option(v,l,filters.favorite)).join('')}</select></label><label>易错<select data-history-filter="mistake">${[['','全部'],['yes','易错'],['no','非易错']].map(([v,l]) => option(v,l,filters.mistake)).join('')}</select></label></div><div id="history-results" aria-live="polite"></div></div>`;
+            <div class="history-filters"><label>搜索题号或章节<input type="search" data-history-filter="query" value="${escapeHtml(filters.query)}" placeholder="题号、科目、小节"></label><label>科目<select data-history-filter="category">${option('', '全部科目', filters.category)}${(AppState.categories?.categories || []).map(cat => option(String(cat.id), escapeHtml(cat.name), filters.category)).join('')}</select></label><label>开始日期<input type="date" data-history-filter="from" value="${escapeHtml(filters.from)}"></label><label>结束日期<input type="date" data-history-filter="to" value="${escapeHtml(filters.to)}"></label><label>掌握度<select data-history-filter="mastery">${[['','全部'], ...Object.entries(MASTERY_CHOICES)].map(([v,l]) => option(v,l,filters.mastery)).join('')}</select></label><label>收藏<select data-history-filter="favorite">${[['','全部'],['yes','已收藏'],['no','未收藏']].map(([v,l]) => option(v,l,filters.favorite)).join('')}</select></label><label>易错<select data-history-filter="mistake">${[['','全部'],['yes','易错'],['no','非易错']].map(([v,l]) => option(v,l,filters.mistake)).join('')}</select></label></div><div id="history-results" aria-live="polite"></div></div>`;
         main.querySelectorAll('[data-history-filter]').forEach(input => input.addEventListener(input.type === 'search' ? 'input' : 'change', () => {
             AppState.historyFilters[input.dataset.historyFilter] = input.value;
             AppState.historyLimit = 50;
@@ -2175,9 +2220,6 @@ class UIRenderer {
 
     static renderTools() {
         const main = document.getElementById('app-main');
-        const subjectOptions = (AppState.categories?.categories || [])
-            .map(cat => `<option value="${escapeHtml(String(cat.id))}">${escapeHtml(cat.name)}</option>`)
-            .join('');
         main.innerHTML = `
             <div class="home-content">
                 <h1 class="text-page-title" style="margin-bottom: var(--spacing-xl);">工具</h1>
@@ -2186,25 +2228,11 @@ class UIRenderer {
                     <div class="tool-row">
                         <div class="tool-info">
                             <h2 class="text-section-title">智能组卷</h2>
-                            <p>从本地题库中按范围随机抽题，立即开始作答。</p>
+                            <p>按题单、考点、笔记标签和掌握度筛题，设置学科与题型配额。</p>
                         </div>
                         <button type="button" class="btn btn-secondary" id="paper-toggle-btn" onclick="App.toggleToolPanel('paper-panel')">进入</button>
                     </div>
-                    <div class="tool-panel hidden" id="paper-panel">
-                        <div class="tool-controls">
-                            <label>范围
-                                <select id="paper-scope">
-                                    <option value="all">全部题库</option>
-                                    ${subjectOptions}
-                                </select>
-                            </label>
-                            <label>题目数量
-                                <input id="paper-count" type="number" min="5" max="50" value="20" />
-                            </label>
-                            <button type="button" class="btn btn-primary btn-sm" id="btn-generate-paper">生成试卷</button>
-                        </div>
-                        <div class="tool-result" id="paper-result"></div>
-                    </div>
+                    <div class="tool-panel hidden" id="paper-panel"></div>
                 </div>
 
                 <div class="card tool-card">
@@ -2219,18 +2247,19 @@ class UIRenderer {
                         <div class="tool-controls">
                             <label>范围
                                 <select id="export-scope">
+                                    <option value="all">全部题库</option>
+                                    <option value="due">已到期复测</option>
                                     <option value="favorites">收藏题</option>
                                     <option value="mistakes">易错题</option>
                                     <option value="mastered">已掌握</option>
                                     <option value="chapter">当前章节队列</option>
                                 </select>
                             </label>
-                            <label class="tool-check"><input type="checkbox" id="export-answers" /> 含答案</label>
-                            <label class="tool-check"><input type="checkbox" id="export-expl" /> 含解析</label>
+                            <div id="export-print-options">${window.DaguanSmartPaper?.printOptionsMarkup() || ''}</div>
                             <button type="button" class="btn btn-primary btn-sm" id="btn-export-go">生成导出预览</button>
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-export-download">下载 HTML 文件</button>
                         </div>
-                        <p class="text-helper">预览窗口内可打印或另存 PDF；“下载 HTML 文件”会保存离线可看的单文件。</p>
+                        <p class="text-helper">预览可打印或另存为 A4 PDF，也可下载 HTML。</p>
                     </div>
                 </div>
 
@@ -2423,7 +2452,6 @@ class UIRenderer {
     }
 
     static bindToolActions() {
-        document.getElementById('btn-generate-paper')?.addEventListener('click', () => App.generatePaper());
         document.getElementById('btn-export-go')?.addEventListener('click', () => App.exportQuestions());
         document.getElementById('btn-export-download')?.addEventListener('click', () => App.exportQuestions({ download: true }));
         document.getElementById('migration-backup-saved')?.addEventListener('change', (event) => {
@@ -2561,6 +2589,108 @@ class UIRenderer {
 }
 
 // ========== AI 服务（对接本地中控台 /api/ai/*：profileId + question + prompt，SSE） ==========
+let examController;
+function getExamController() {
+    if (!examController && window.DaguanExam) examController = window.DaguanExam.create({
+        fetch: (...args) => fetch(...args),
+        renderMarkdown,
+        assetUrl,
+        privateAllowed: show => PreviewAccess.privateAllowed(show),
+        notify: toast,
+        markMistake: async id => {
+            await App.setExamMastery(id, 'not_known');
+        },
+        setMastery: (id, mastery) => App.setExamMastery(id, mastery),
+        getMastery: id => StorageService.getProgress().progress[String(id)]?.mastery || 'not_started',
+        getPreferredProfileId: () => AppState.aiProfileId,
+        onConfigureModel: () => App.navigate('settings'),
+    });
+    return examController;
+}
+
+let retestView;
+function getRetestView() {
+    if (!retestView && window.DaguanRetestView) retestView = window.DaguanRetestView.create({
+        fetch: (...args) => fetch(...args),
+        getProgress: () => StorageService.getProgress(),
+        getIndex: () => AppState.idIndex,
+        getQuestion: id => DataService.getQuestion(id),
+        titleForQuestion: question => UIRenderer.plainSummary(question.stem || question.question || ''),
+        privateAllowed: () => PreviewAccess.privateAllowed(false),
+        openQuestion: id => App.openQuestionFromList(id),
+        openQueue: (ids, title) => App.openStudyQueue(ids, { title, returnLabel: AppState.currentView === 'home' ? '首页' : undefined }),
+        saveAsList: ids => App.openPersonalListDraft({ questionIds: ids }),
+        printQuestions: (ids, title) => App.openPrintOptions(ids, title),
+        selectTab: tab => App.showReview(tab),
+        changeSchedule: (id, action) => StateSync.changeRetest(id, action),
+        changeConfirmation: days => StateSync.changeRetestConfirmation(days),
+        unblock: id => App.toggleBlocked(id),
+        notify: toast,
+    });
+    return retestView;
+}
+
+const moduleDeps = {
+    fetch: (...args) => fetch(...args),
+    document,
+    escapeHtml: value => UIRenderer.questionAttribute(value),
+    getProgress: () => StorageService.getProgress().progress,
+    openQueue: (ids, options) => App.openStudyQueue(ids, options),
+    openQuestion: id => App.openQuestionFromList(id),
+    notify: toast,
+};
+const knowledgeAnalysis = window.DaguanKnowledgeAnalysis?.create({
+    ...moduleDeps, shouldHide: () => localStorage.getItem('daguan_hide_related_knowledge') === '1',
+});
+const questionLists = window.DaguanQuestionLists?.create({ ...moduleDeps, allow: show => PreviewAccess.privateAllowed(show) });
+const handwritingWorkspace = window.DaguanHandwriting?.create({
+    document, indexedDB: window.indexedDB, ResizeObserver: window.ResizeObserver, MutationObserver: window.MutationObserver,
+    devicePixelRatio: () => window.devicePixelRatio,
+});
+const photoNotes = window.DaguanPhotoNotes?.create({
+    ...moduleDeps, renderMarkdown, listService: questionLists, canUse: show => PreviewAccess.privateAllowed(show),
+    getVisionProfile: async () => {
+        await AIService.loadProfiles();
+        const preferred = AIService.activeProfile();
+        return preferred?.capabilities?.vision === 'passed' ? preferred : AppState.aiProfiles.find(profile => profile.capabilities?.vision === 'passed');
+    },
+    openSettings: () => App.navigate('settings'),
+    ensureIndex: ensureSearchV2Index,
+    parseSseChunk: (buffer, text) => AIService.parseSseChunk(buffer, text),
+});
+const smartPaper = window.DaguanSmartPaper?.create({
+    document, renderMarkdown, getProgress: moduleDeps.getProgress,
+    loadQuestions: () => App.collectQuestionsByScope('all'),
+    loadConcepts: () => knowledgeAnalysis.load(),
+    loadLists: async () => {
+        const [official, personal] = await Promise.allSettled([questionLists.official(), questionLists.read(true)]);
+        return [...(official.value || []), ...Object.values(personal.value?.lists || {})];
+    },
+    loadTags: async () => {
+        const data = await questionLists.read();
+        return { tags: Object.entries(data.tags).map(([id, tag]) => ({ id, name: tag.name })), noteTags: data.noteTags };
+    },
+    preview: async custom => {
+        if (!PreviewAccess.privateAllowed()) throw new Error('请先解锁模拟考试');
+        const response = await fetch('./api/exams/papers/custom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(custom) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || '无法读取智能试卷');
+        return data.paper;
+    },
+    startExam: custom => getExamController()?.openCustom(custom),
+    startTraining: moduleDeps.openQueue,
+    print: async (ids, options) => {
+        const questions = (await Promise.all(ids.map(id => DataService.getQuestion(id)))).filter(Boolean);
+        return App.printQuestions(questions, options);
+    },
+});
+function hydrateRelated(host, question) {
+    const related = host?.querySelector('[data-related-knowledge]');
+    if (!related || !question || related.dataset.loaded) return;
+    related.dataset.loaded = '1';
+    void knowledgeAnalysis?.related(related, question);
+}
+
 // ========== 应用控制器 ==========
 class App {
     static syncTitlebarInset() {
@@ -2594,7 +2724,14 @@ class App {
         this.watchTitlebarInset();
 
         AppState.shortcuts = { ...SHORTCUT_DEFAULTS };
-        try { AppState.shortcuts = { ...AppState.shortcuts, ...(JSON.parse(localStorage.getItem(SHORTCUT_STORAGE_KEY) || '{}') || {}) }; } catch {}
+        try {
+            const saved = JSON.parse(localStorage.getItem(SHORTCUT_STORAGE_KEY) || '{}') || {};
+            if (!Object.hasOwn(saved, 'mastery4') && typeof saved.mastery3 === 'string' && saved.mastery3 !== '3') {
+                saved.mastery4 = saved.mastery3;
+                delete saved.mastery3;
+            }
+            AppState.shortcuts = { ...AppState.shortcuts, ...saved };
+        } catch {}
         if (!AppState.shortcuts.answer || ['Space', 'Spacebar'].includes(AppState.shortcuts.answer)) AppState.shortcuts.answer = ' ';
 
         this.bindImageZoom();
@@ -2669,6 +2806,19 @@ class App {
         window.addEventListener('resize', () => this.handleResize());
 
         console.log('初始化完成');
+        void getExamController()?.restore();
+    }
+
+    static async showExam(paperId = null) {
+        if (!await getExamController()?.open(paperId)) return false;
+        return true;
+    }
+
+    static async showExamForChapter(node) {
+        if (!node) return;
+        const paper = await getExamController()?.paperForChapter(node);
+        if (!paper) { toast('此目录是练习章节，不提供整套模拟考试'); return; }
+        await this.showExam(paper.id);
     }
 
     // 旧版切换过来后按服务端 last_study 打开同一道题；失败静默回到首页。
@@ -2775,7 +2925,7 @@ class App {
         root.querySelectorAll('[data-shortcut-hint]').forEach(button => {
             const action = button.dataset.shortcutHint;
             const keys = action === 'mastery'
-                ? ['mastery1', 'mastery2', 'mastery3'].map(name => AppState.shortcuts[name]).filter(Boolean)
+                ? MASTERY_SHORTCUTS.map((_, index) => AppState.shortcuts[`mastery${index + 1}`]).filter(Boolean)
                 : [fixed[action] || AppState.shortcuts[action]].filter(Boolean);
             let badge = button.querySelector(':scope > .button-shortcut');
             if (!keys.length) {
@@ -2850,6 +3000,7 @@ class App {
 
     static bindKeyboardShortcuts() {
         document.addEventListener('keydown', event => {
+            if (getExamController()?.isOpen() || document.querySelector('dialog[open]')) return;
             if (event.key === 'Escape' && AppState.ui.navOpen) {
                 event.preventDefault();
                 this.toggleNav();
@@ -2881,7 +3032,7 @@ class App {
             if (action === 'up') { this.previousQuestion(); return; }
             if (action === 'down') { this.nextQuestion(); return; }
             if (action === 'answer') { this.toggleAnswer(); return; }
-            if (action.startsWith('mastery')) { this.setQuestionMastery(q?.id, ({ mastery1: 'not_started', mastery2: 'learning', mastery3: 'mastered' })[action]); return; }
+            if (action.startsWith('mastery')) { this.setQuestionMastery(q?.id, MASTERY_SHORTCUTS[Number(action.slice(-1)) - 1]); return; }
             if (action === 'favorite') { this.toggleQuestionFavorite(q?.id); return; }
             if (action === 'error') { this.toggleQuestionMistake(q?.id); return; }
             if (action === 'ai') { this.toggleAI(); return; }
@@ -3014,11 +3165,11 @@ class App {
         }
     }
 
-    static captureQuestionOrigin() {
+    static captureQuestionOrigin(returnLabel = '') {
         const view = AppState.currentView;
-        const label = view === 'review'
-            ? ({ mistakes: '易错题', favorites: '收藏', todo: '待掌握' })[AppState.reviewTab]
-            : ({ history: '历史', records: '学习记录', notes: '笔记' })[view];
+        const label = returnLabel || (view === 'review'
+            ? ({ due: '待复测', planned: '复测计划', map: '掌握地图', mistakes: '易错题', favorites: '收藏', todo: '待掌握' })[AppState.reviewTab]
+            : ({ history: '历史', records: '学习记录', notes: '笔记', knowledge: '考纲知识点', 'exam-analysis': '真题分析', lists: '题单', tools: '工具', 'global-search': '搜索' })[view]);
         if (!label) return null;
         return {
             view, label,
@@ -3053,6 +3204,8 @@ class App {
     }
 
     static async navigate(view) {
+        if (view === 'exams') { await this.showExam(); return; }
+        if (getExamController()?.isOpen() && !await getExamController().leave()) return;
         // 手机端抽屉导航：选择页面后自动关闭
         if (AppState.ui.navOpen) this.toggleNav();
         if (AppState.currentView === 'library') UIRenderer.saveDirectoryState();
@@ -3095,6 +3248,7 @@ class App {
             this.stopQrLogin();
         }
         AppState.questionReturn = null;
+        AppState.studyQueueTitle = '';
         AppState.currentView = view;
 
         document.querySelectorAll('.nav-item').forEach(item => {
@@ -3109,10 +3263,21 @@ class App {
                 this.showLibrary();
                 break;
             case 'review':
-                await UIRenderer.renderReview(AppState.reviewTab || 'mistakes');
+                await UIRenderer.renderReview(AppState.reviewTab || 'due');
                 break;
             case 'notes':
                 UIRenderer.renderNotes();
+                break;
+            case 'knowledge':
+            case 'exam-analysis':
+                await knowledgeAnalysis?.render(document.getElementById('app-main'), view);
+                break;
+            case 'lists':
+                await questionLists?.render(document.getElementById('app-main'), this.listPrefill);
+                this.listPrefill = null;
+                break;
+            case 'global-search':
+                this.renderGlobalSearch();
                 break;
             case 'records':
                 await UIRenderer.renderRecords();
@@ -3286,7 +3451,7 @@ class App {
         const main = document.getElementById('app-main');
         if (!main) return;
         const chapterScopeAllowed = !!AppState.globalSearchContext?.chapterId;
-        main.innerHTML = `<section class="global-search-page"><div class="global-search-heading"><div><p class="eyebrow">题库 · 本机索引</p><h1>搜索题目</h1><p class="text-helper">搜索 7,599 道题的题干、来源、解析和章节路径；真题支持「年份 + 数一/二/三 + 题号」，例如 21 数三 7。</p></div>${AppState.globalSearchReturn ? `<button class="btn btn-secondary" type="button" onclick="App.returnToGlobalSearchOrigin()">${AppState.globalSearchReturn.questionId ? '返回原题' : '返回上一页'}</button>` : ''}</div><div class="global-search-controls"><input id="global-search-input" type="search" autocomplete="off" placeholder="题号、关键词或公式，例如 x^2；真题可写 21 数三 7" value="${escapeHtml(AppState.globalSearchQuery)}"><select id="global-search-scope" aria-label="搜索范围"><option value="all" ${AppState.globalSearchScope === 'all' ? 'selected' : ''}>全部题库</option><option value="subject" ${AppState.globalSearchScope === 'subject' ? 'selected' : ''} ${AppState.globalSearchContext?.categoryId ? '' : 'disabled'}>当前科目</option><option value="chapter" ${AppState.globalSearchScope === 'chapter' ? 'selected' : ''} ${chapterScopeAllowed ? '' : 'disabled'}>当前章节</option></select><button class="btn btn-primary" type="button" id="global-search-submit">搜索</button></div><div id="global-search-results" aria-live="polite"></div></section>`;
+        main.innerHTML = `<section class="global-search-page"><div class="global-search-heading"><div><p class="eyebrow">题库 · 本机索引</p><h1>搜索题目</h1><p class="text-helper">搜索 ${Object.keys(AppState.idIndex || {}).length.toLocaleString('zh-CN')} 道题的题干、来源、解析和章节路径；真题支持「年份 + 数一/二/三 + 题号」，例如 21 数三 7。</p></div>${AppState.globalSearchReturn ? `<button class="btn btn-secondary" type="button" onclick="App.returnToGlobalSearchOrigin()">${AppState.globalSearchReturn.questionId ? '返回原题' : '返回上一页'}</button>` : ''}</div><div class="global-search-controls"><input id="global-search-input" type="search" autocomplete="off" placeholder="题号、关键词或公式，例如 x^2；真题可写 21 数三 7" value="${escapeHtml(AppState.globalSearchQuery)}"><select id="global-search-scope" aria-label="搜索范围"><option value="all" ${AppState.globalSearchScope === 'all' ? 'selected' : ''}>全部题库</option><option value="subject" ${AppState.globalSearchScope === 'subject' ? 'selected' : ''} ${AppState.globalSearchContext?.categoryId ? '' : 'disabled'}>当前科目</option><option value="chapter" ${AppState.globalSearchScope === 'chapter' ? 'selected' : ''} ${chapterScopeAllowed ? '' : 'disabled'}>当前章节</option></select><button class="btn btn-primary" type="button" id="global-search-submit">搜索</button><button type="button" class="btn btn-secondary" onclick="App.openPhotoSearch()">图片搜题</button></div><div id="global-search-results" aria-live="polite"></div></section>`;
         const input = document.getElementById('global-search-input');
         input.addEventListener('input', () => { AppState.globalSearchQuery = input.value; clearTimeout(this._globalSearchTimer); this._globalSearchTimer = setTimeout(() => this.updateGlobalSearchResults(), 120); });
         document.getElementById('global-search-scope').addEventListener('change', event => { AppState.globalSearchScope = event.target.value; this.updateGlobalSearchResults(); });
@@ -3671,6 +3836,9 @@ class App {
     // requireTarget：入口目标是“回到某一题”（历史、全库搜索），目标题被范围过滤掉时明确拒绝，
     // 而不是悄悄落在别的题上；继续学习类入口允许回退到范围内最近一题。
     static async enterChapterQuestions(chapter, index = 0, questionId = null, mode = 'single', { preserveLastStudy = false, ignoreDetails = false, requireTarget = false } = {}) {
+        if (requireTarget && questionId != null && StorageService.isBlocked(questionId)) {
+            return this.openQuestionFromList(questionId);
+        }
         const directOnly = chapter?._directOnly === true;
         const filtered = await UIRenderer.filteredChapter(chapter, directOnly, { ignoreDetails });
         filtered._directOnly = directOnly;
@@ -3697,6 +3865,7 @@ class App {
         }
         chapter = filtered;
         AppState.currentChapter = chapter;
+        AppState.studyQueueTitle = '';
         AppState.chapterQuestionCount = entries.length;
         AppState.questionMode = mode === 'multi' ? 'multi' : 'single';
         AppState.currentView = 'question';
@@ -3773,6 +3942,7 @@ class App {
     static async goToChapterQuestion(index) {
         const entries = DataService.chapterEntries(AppState.currentChapter);
         const target = Math.max(0, Math.min(entries.length - 1, Number(index) || 0));
+        if (!entries[target] || StorageService.isBlocked(entries[target].id)) return;
         if (!await this.ensureSavedBeforeLeavingQuestion()) return;
         AppState.temporaryQuestionView = false;
         const segmentStart = Math.floor(target / 20) * 20;
@@ -3821,7 +3991,7 @@ class App {
         const filter = AppState.questionRailFilter;
         document.querySelectorAll('.question-rail-item').forEach(button => {
             const visible = (!query || button.dataset.questionId.toLocaleLowerCase().includes(query) || button.dataset.questionNumber.includes(query)) && (!filter || (filter === 'favorite' ? button.classList.contains('favorite') : filter === 'error-prone' ? button.classList.contains('error-prone') : button.dataset.mastery === filter));
-            button.hidden = !visible;
+            button.hidden = !visible || button.dataset.blocked === 'true';
         });
     }
 
@@ -3832,6 +4002,7 @@ class App {
         let index = list.findIndex(entry => String(entry.id) === text);
         if (index < 0 && /^\d+$/.test(text)) index = Number(text) - 1;
         if (index < 0 || index >= list.length) return;
+        if (StorageService.isBlocked(list[index].id)) return;
         AppState.temporaryQuestionView = false;
         if (AppState.questionMode === 'multi' && AppState.currentChapter) return this.goToChapterQuestion(index);
         if (!await this.ensureSavedBeforeLeavingQuestion()) return;
@@ -3854,7 +4025,10 @@ class App {
         const expanded = button.getAttribute('aria-expanded') !== 'true';
         if (expanded && PreviewAccess.privateAllowed(false)) window.DaguanStudyActivity?.reveal(card.dataset.questionId);
         answer.style.display = expanded ? 'block' : 'none';
-        if (expanded) UIRenderer.fillExplanationV2(card);
+        if (expanded) {
+            UIRenderer.fillExplanationV2(card);
+            hydrateRelated(card, AppState.questions[globalIndex - (AppState.questionOffset || 0)]);
+        }
         button.setAttribute('aria-expanded', String(expanded)); button.textContent = expanded ? '隐藏答案' : '显示答案';
     }
 
@@ -3961,22 +4135,67 @@ class App {
         return this.navigate('review');
     }
 
+    static async openStudyQueue(ids, { title = '专项练习', startId, returnLabel } = {}) {
+        if (AppState.currentView === 'question' && !await this.ensureSavedBeforeLeavingQuestion()) return false;
+        const progress = StorageService.getProgress().progress;
+        const available = [...new Set(ids.map(String))].filter(id => progress[id]?.blocked !== true);
+        const questions = (await Promise.all(available.map(id => DataService.getQuestion(id).catch(() => null)))).filter(Boolean);
+        if (!questions.length) { toast('没有可练习的题目'); return false; }
+        if (AppState.currentView !== 'question') AppState.questionReturn = this.captureQuestionOrigin(returnLabel);
+        if (AppState.questionReturn) AppState.globalSearchReturn = null;
+        AppState.currentCategory = null;
+        AppState.currentChapter = null;
+        AppState.questions = questions;
+        AppState.studyQueueTitle = title;
+        AppState.chapterQuestionCount = questions.length;
+        AppState.questionOffset = 0;
+        AppState.questionMode = 'single';
+        AppState.currentView = 'question';
+        const index = Math.max(0, questions.findIndex(question => String(question.id) === String(startId)));
+        await UIRenderer.renderQuestion(index);
+        this.recordVisit(questions[index].id);
+        return true;
+    }
+
     // 从复习/笔记列表进入单题（不覆盖“继续学习”的章节位置）
     static async openQuestionFromList(id) {
+        if (AppState.currentView === 'question' && !await this.ensureSavedBeforeLeavingQuestion()) return;
         const question = await DataService.getQuestion(id);
         if (!question) {
             alert('未找到该题目，题库可能已更新');
             return;
         }
-        AppState.questionReturn = this.captureQuestionOrigin();
+        if (AppState.currentView !== 'question') AppState.questionReturn = this.captureQuestionOrigin();
         if (AppState.questionReturn) AppState.globalSearchReturn = null;
         AppState.currentCategory = null;
         AppState.currentChapter = null;
         AppState.questions = [question];
+        AppState.studyQueueTitle = '';
+        AppState.chapterQuestionCount = 1;
+        AppState.questionOffset = 0;
+        AppState.questionMode = 'single';
         AppState.currentQuestionIndex = 0;
         AppState.currentView = 'question';
         await UIRenderer.renderQuestion(0);
         this.recordVisit(question.id);
+    }
+
+    static openPhotoSearch() { photoNotes?.openPhoto(); }
+
+    static async addToQuestionList(id) {
+        try {
+            await questionLists?.addQuestion(id, prefill => this.openPersonalListDraft(prefill));
+        } catch (error) { toast(error.message); }
+    }
+
+    static async openPersonalListDraft(prefill) {
+        if (!PreviewAccess.privateAllowed()) return;
+        this.listPrefill = prefill;
+        await this.navigate('lists');
+        if (this.listPrefill && AppState.currentView === 'lists') {
+            await questionLists?.render(document.getElementById('app-main'), this.listPrefill);
+        }
+        this.listPrefill = null;
     }
 
     static async selectNote(id) {
@@ -4036,7 +4255,7 @@ class App {
         const hidden = panel.classList.toggle('hidden');
         const btn = document.getElementById(panelId.replace('-panel', '') === 'paper' ? 'paper-toggle-btn' : panelId.replace('-panel', '') + '-toggle-btn');
         if (btn) btn.textContent = hidden ? '进入' : '收起';
-        if (!hidden && panelId === 'sync-panel') this.syncStatus();
+        if (!hidden && panelId === 'paper-panel' && !panel.firstElementChild) void smartPaper?.render(panel);
     }
 
     static setToolStatus(message, kind = '') {
@@ -4050,12 +4269,8 @@ class App {
     static async collectQuestionsByScope(scope) {
         if (scope === 'all' || scope == null) {
             const ids = Object.keys(AppState.idIndex || {});
-            const questions = [];
-            for (const id of ids) {
-                const q = await DataService.getQuestion(id).catch(() => null);
-                if (q) questions.push(q);
-            }
-            return questions;
+            const shards = await Promise.all([...new Set(ids.map(id => AppState.idIndex[id]))].map(name => DataService.ensureShard(name).catch(() => null)));
+            return shards.filter(Boolean).flatMap(shard => [...shard.values()]);
         }
         if (String(scope).startsWith('subject:')) {
             const category = UIRenderer.findCategoryById(String(scope).slice('subject:'.length));
@@ -4075,7 +4290,11 @@ class App {
         }
         const { progress, favorites } = StorageService.getProgress();
         let ids = [];
-        if (scope === 'favorites') ids = favorites.map(String);
+        if (scope === 'due') {
+            const response = await fetch('./api/retest?timeZone=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone), { cache: 'no-store' });
+            if (!response.ok) throw new Error('无法读取到期复测');
+            ids = ((await response.json()).due || []).map(row => row.id);
+        } else if (scope === 'favorites') ids = favorites.map(String);
         else if (scope === 'mistakes') ids = Object.keys(progress).filter(id => progress[id]?.error_prone === true);
         else if (scope === 'mastered') ids = Object.keys(progress).filter(id => progress[id]?.mastery === 'mastered');
         else if (scope === 'chapter') ids = (AppState.questions || []).map(q => String(q.id));
@@ -4087,72 +4306,50 @@ class App {
         return questions;
     }
 
-    static async generatePaper() {
-        const resultEl = document.getElementById('paper-result');
-        const scope = document.getElementById('paper-scope')?.value || 'all';
-        const count = Math.max(5, Math.min(50, Number(document.getElementById('paper-count')?.value || 20)));
-        if (resultEl) resultEl.innerHTML = '<p class="text-helper">正在抽取题目…</p>';
-        try {
-            const pool = await this.collectQuestionsByScope(scope);
-            if (pool.length < 1) {
-                if (resultEl) resultEl.innerHTML = '<p class="text-helper">该范围内暂无题目，换个范围试试。</p>';
-                return;
-            }
-            const picked = [];
-            const used = new Set();
-            while (picked.length < Math.min(count, pool.length)) {
-                const idx = Math.floor(Math.random() * pool.length);
-                if (used.has(idx)) continue;
-                used.add(idx);
-                picked.push(pool[idx]);
-            }
-            AppState.paper = picked;
-            const scopeLabel = document.getElementById('paper-scope')?.selectedOptions?.[0]?.textContent || '全部题库';
-            if (resultEl) {
-                resultEl.innerHTML = `
-                    <p><strong>试卷已生成</strong> · ${escapeHtml(scopeLabel)} · ${picked.length} 题</p>
-                    <ol class="paper-list">${picked.map(q => `<li>#${escapeHtml(String(q.id))} ${escapeHtml(UIRenderer.plainSummary(q.stem || q.question || '', 46))}</li>`).join('')}</ol>
-                    <div class="tool-controls">
-                        <button type="button" class="btn btn-primary btn-sm" id="btn-paper-start">开始作答</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-paper-export">导出本卷</button>
-                    </div>
-                `;
-                document.getElementById('btn-paper-start')?.addEventListener('click', () => App.startPaper());
-                document.getElementById('btn-paper-export')?.addEventListener('click', () => App.exportQuestionList(picked, '智能组卷', { withAnswers: true, withExpl: true }));
-            }
-            this.setToolStatus(`已生成 ${picked.length} 题的练习卷`, 'success');
-        } catch (error) {
-            if (resultEl) resultEl.innerHTML = `<p class="text-helper">组卷失败：${escapeHtml(error.message || String(error))}</p>`;
-        }
-    }
-
-    static async startPaper() {
-        const paper = AppState.paper || [];
-        if (!paper.length) { toast('请先生成试卷'); return; }
-        AppState.currentCategory = null;
-        AppState.currentChapter = null;
-        AppState.questions = paper;
-        AppState.currentQuestionIndex = 0;
-        AppState.currentView = 'question';
-        await UIRenderer.renderQuestion(0);
-        this.recordVisit(paper[0].id);
-    }
-
     static async exportQuestions({ download = false } = {}) {
         const scope = document.getElementById('export-scope')?.value || 'favorites';
-        const withAnswers = document.getElementById('export-answers')?.checked === true;
-        const withExpl = document.getElementById('export-expl')?.checked === true && withAnswers;
-        const labels = { favorites: '收藏题', mistakes: '易错题', mastered: '已掌握', chapter: '当前章节队列' };
-        const questions = await this.collectQuestionsByScope(scope);
-        if (!questions.length) {
-            toast('这个范围里没有题目');
-            return;
-        }
-        this.exportQuestionList(questions, labels[scope] || '导出', { withAnswers, withExpl, download });
+        const options = window.DaguanSmartPaper?.readPrintOptions(document.getElementById('export-print-options')) || {};
+        const labels = { all: '全部题库', due: '到期复测', favorites: '收藏题', mistakes: '易错题', mastered: '已掌握', chapter: '当前章节队列' };
+        try {
+            const questions = await this.collectQuestionsByScope(scope);
+            if (!questions.length) { toast('这个范围里没有题目'); return; }
+            await this.printQuestions(questions, { ...options, title: labels[scope] || '导出', download });
+        } catch (error) { toast(error.message); }
     }
 
-    // 真实导出：公式在主页用 renderMarkdown 预渲染；默认打开打印预览弹窗，download=true 时直接保存 HTML 文件
-    static exportQuestionList(questions, title, { withAnswers = false, withExpl = false, download = false } = {}) {
+    static openPrintOptions(ids, title) {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'learning-dialog';
+        dialog.innerHTML = `<form method="dialog"><h2>打印${escapeHtml(title)}</h2>${window.DaguanSmartPaper?.printOptionsMarkup() || ''}
+            <div class="tool-controls"><button class="btn btn-primary" value="print">打开预览</button><button class="btn btn-secondary" value="cancel">取消</button></div></form>`;
+        dialog.addEventListener('close', async () => {
+            const options = window.DaguanSmartPaper?.readPrintOptions(dialog) || {};
+            const action = dialog.returnValue;
+            dialog.remove();
+            if (action !== 'print') return;
+            try {
+                const questions = (await Promise.all(ids.map(id => DataService.getQuestion(id)))).filter(Boolean);
+                if (!questions.length) { toast('选中的题目已不可用'); return; }
+                await this.printQuestions(questions, { title, ...options });
+            } catch (error) { toast(error.message); }
+        }, { once: true });
+        document.body.append(dialog);
+        dialog.showModal();
+    }
+
+    static async printQuestions(questions, { title = '练习卷', mode = 'compact', blankHeight, download = false } = {}) {
+        if (mode === 'answers') await DataService.loadExplanationsV2().catch(() => {});
+        const analysis = mode === 'blank' ? await knowledgeAnalysis?.load().catch(() => null) : null;
+        const examRows = new Map();
+        for (const row of analysis?.examQuestions || []) {
+            const key = String(row.questionId);
+            if (!examRows.has(key)) examRows.set(key, []);
+            examRows.get(key).push(row);
+        }
+        this.exportQuestionList(questions, title, { mode, blankHeight, download, examRows, withAnswers: mode === 'answers', withExpl: mode === 'answers' });
+    }
+
+    static exportQuestionList(questions, title, { withAnswers = false, withExpl = false, download = false, mode = 'compact', blankHeight = 54, examRows = new Map() } = {}) {
         const win = download ? null : window.open('', '_blank', 'width=920,height=720');
         const items = questions.map((q, i) => {
             const parts = [`<h3>第 ${i + 1} 题 · #${escapeHtml(String(q.id))} · ${escapeHtml(q.source || '')}</h3>`];
@@ -4171,36 +4368,55 @@ class App {
                     else if (q.explanation) parts.push(`<p><strong>解析：</strong>${renderMarkdown(q.explanation)}</p>`);
                 }
             }
-            return `<section class="q">${parts.join('')}</section>`;
+            const essay = mode === 'blank' && (window.DaguanSmartPaper?.questionKind(q, examRows.get(String(q.id)) || []) || (q.options?.length ? 'choice' : 'essay')) === 'essay';
+            if (essay) parts.push('<div class="print-work-area" aria-label="作答区"></div>');
+            return `<section class="q${essay ? ' q-essay' : ''}">${parts.join('')}</section>`;
         }).join('');
         const doc = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>大观园-${escapeHtml(title)}</title>
-<link rel="stylesheet" href="${location.origin}/vendor/katex.min.css">
+<base href="${UIRenderer.questionAttribute(new URL('./', location.href).href)}">
+<link rel="stylesheet" href="./vendor/katex.min.css">
+<style>
+@page { size: A4; margin: 14mm; }
+.print-work-area { min-height: ${Math.max(25, Math.min(150, Number(blankHeight) || 54))}mm; border: 1px solid #aab0b7; margin-block: 5mm 2mm; break-inside: avoid-page; }
+@media print { body { margin: 0 !important; max-width: unset !important; padding: 0 !important; } .toolbar { display: none !important; } .q { margin-block: 3mm !important; } .q > h3 { break-after: avoid-page; } .q-essay { break-inside: avoid-page; } }
+.q img { max-width: 100%; height: auto; }
+</style>
 <style>body{font-family:Georgia,'Microsoft YaHei',serif;max-width:760px;margin:32px auto;padding:0 16px;color:#202124}h1{font-size:22px}.q{margin:24px 0;padding-bottom:12px;border-bottom:1px solid #e3e6ea}.opts{margin:8px 0 0 1.2em}.katex-display{overflow-x:auto}.toolbar{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #e3e6ea;display:flex;gap:12px;align-items:center}.v2-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.v2-badge{background:#C83F32;color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}.v2-difficulty,.v2-tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid #dfe3e8;color:#5f6368}.v2-difficulty{border-color:#C83F32;color:#C83F32}.v2-hint,.v2-answer,.v2-why{padding:10px 12px;margin:10px 0;background:#f6f7f9;border-left:3px solid #C83F32;border-radius:8px}.v2-hint-tag,.v2-why-tag,.v2-answer-tag{font-weight:600;color:#C83F32;margin-right:8px}.v2-steps{list-style:none;counter-reset:v2step;margin:0;padding:0}.v2-step{counter-increment:v2step;padding:0 0 16px 34px;position:relative;border-left:1px solid #dfe3e8;margin-left:12px}.v2-step:last-child{border-left-color:transparent}.v2-step::before{content:counter(v2step);position:absolute;left:-12px;top:-2px;width:24px;height:24px;border-radius:50%;background:#C83F32;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}.v2-step-title{font-weight:600;margin-bottom:6px}.v2-sub{font-weight:600;color:#5f6368;font-size:14px;margin:14px 0 6px}.v2-options{list-style:none;padding:0;margin:0}.v2-option{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed #dfe3e8}.v2-option-key{font-weight:600}.v2-option-verdict{font-size:12px;padding:1px 8px;border-radius:999px;background:#f6f7f9;color:#5f6368}.v2-option.ok .v2-option-verdict{background:rgba(200,63,50,.1);color:#C83F32}.v2-chips{display:flex;flex-wrap:wrap;gap:6px}.v2-chip{font-size:12px;padding:2px 9px;border-radius:999px;background:#f6f7f9;border:1px solid #dfe3e8;color:#5f6368}.v2-conflict{padding:10px 12px;margin:10px 0;border-radius:8px;background:rgba(214,138,0,.1);border-left:3px solid #d68a00}.v2-conflict.reviewed{background:#f6f7f9;border-left-color:#dfe3e8;color:#5f6368}.v2-conflict-body{margin-top:4px;color:#5f6368}.v2-details{border:1px solid #dfe3e8;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}.v2-details>summary{cursor:pointer;color:#5f6368}.native-solution math[display="block"]{display:block math;overflow-x:auto;margin:8px 0}.native-solution img{max-width:100%;height:auto}.native-solution-source{margin:6px 0 0;font-size:12px;color:#8a8f96}</style>
 </head><body>
-<div class="toolbar"><button onclick="window.print()">打印 / 另存 PDF</button><button id="btn-dl">下载 HTML 文件</button><span>${questions.length} 题 · ${escapeHtml(title)}</span></div>
+${win ? '<div class="toolbar"><button id="print-sheet" type="button">打印 / 另存 PDF</button><button id="save-sheet" type="button">下载 HTML 文件</button></div>' : ''}
 <h1>大观园 · ${escapeHtml(title)}</h1>
 ${items}
-<script>
-document.getElementById('btn-dl').addEventListener('click', function () {
-  var blob = new Blob(['<!DOCTYPE html>' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'daguan-export-' + new Date().toISOString().slice(0,10) + '.html';
-  a.click();
-});
-<\/script></body></html>`;
+</body></html>`;
+        function downloadHtml() {
+            const file = doc.replace(/<div class="toolbar">.*?<\/div>/, '');
+            const url = URL.createObjectURL(new Blob([file], { type: 'text/html;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `daguan-export-${new Date().toISOString().slice(0, 10)}.html`;
+            document.body.append(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        if (download) { downloadHtml(); return; }
         if (win) {
             win.document.write(doc);
             win.document.close();
-            this.setToolStatus(`已生成导出预览：${questions.length} 题（${title}）`, 'success');
-        } else {
-            const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `daguan-export-${new Date().toISOString().slice(0, 10)}.html`;
-            a.click();
-            this.setToolStatus('弹窗被拦截，已直接下载 HTML 文件', 'success');
+            win.document.getElementById('print-sheet').onclick = () => win.print();
+            win.document.getElementById('save-sheet').onclick = downloadHtml;
+            return;
         }
+        const preview = document.createElement('dialog');
+        preview.className = 'learning-dialog paper-print-preview';
+        preview.innerHTML = '<header><h2>打印预览</h2><div class="tool-controls"><button class="btn btn-primary" type="button" data-preview-print disabled>打印 / 另存 PDF</button><button class="btn btn-secondary" type="button" data-preview-save>下载 HTML 文件</button><button class="btn btn-secondary" type="button" data-preview-close>关闭</button></div></header><iframe title="试卷打印预览" sandbox="allow-same-origin allow-modals"></iframe>';
+        const frame = preview.querySelector('iframe');
+        const printButton = preview.querySelector('[data-preview-print]');
+        frame.addEventListener('load', () => { printButton.disabled = false; });
+        frame.srcdoc = doc;
+        printButton.onclick = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+        preview.querySelector('[data-preview-save]').onclick = downloadHtml;
+        preview.querySelector('[data-preview-close]').onclick = () => preview.close();
+        preview.addEventListener('close', () => preview.remove(), { once: true });
+        document.body.append(preview);
+        preview.showModal();
     }
 
     // 备份格式与旧版一致（daguan-local-progress v3）：批注为 {markdown, updated_at, history}，
@@ -4211,7 +4427,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         for (const [id, p] of Object.entries(progress.progress)) {
             if (p.mastery === 'mastered') map[id] = 'm';
             else if (p.error_prone === true) map[id] = 'f';
-            else if (p.mastery === 'learning') map[id] = 'l';
+            else if (normalizeQuestionMastery(p.mastery) === 'needs_practice') map[id] = 'l';
         }
         let picked = [];
         try { picked = JSON.parse(localStorage.getItem('daguan_local_picked_v1') || '[]'); } catch {}
@@ -4242,7 +4458,13 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         try { visits = await window.DaguanVisitHistory.list(); }
         catch (error) { this.setToolStatus(`备份未开始：${error.message || '无法读取做题历史'}`, 'error'); return; }
         const payload = this.buildBackupPayload(visits);
-        try { payload.study_activity = await window.DaguanStudyActivity?.export(); }
+        try {
+            payload.study_activity = await window.DaguanStudyActivity?.export();
+            if (StateSync.available) {
+                const state = await fetch('./api/state', { cache: 'no-store' });
+                if (state.ok) payload.retest = (await state.json()).retest;
+            }
+        }
         catch (error) { this.setToolStatus(`备份未开始：${error.message}`, 'error'); return; }
         const d = new Date();
         const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -4267,6 +4489,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
             return {
                 kind: 'full',
                 progress: data.progress,
+                retest: data.retest && typeof data.retest === 'object' && !Array.isArray(data.retest) ? data.retest : null,
                 favorites: Array.isArray(data.favorites) ? data.favorites.map(String) : [],
                 annotations: data.annotations && typeof data.annotations === 'object' && !Array.isArray(data.annotations) ? data.annotations : null,
                 picked: Array.isArray(data.picked) ? data.picked.map(String) : null,
@@ -4280,8 +4503,9 @@ document.getElementById('btn-dl').addEventListener('click', function () {
             const key = String(id);
             if (!key || code == null) return;
             if (code === 'm' || code === 'mastered') map[key] = 'mastered';
-            else if (code === 'f' || code === 'forgot' || code === 'not_known' || code === 'error_prone') map[key] = 'error_prone';
-            else if (code === 'l' || code === 'learning' || code === 'needs_practice') map[key] = 'learning';
+            else if (code === 'error_prone') map[key] = 'error_prone';
+            else if (code === 'f' || code === 'forgot' || code === 'not_known') map[key] = 'not_known';
+            else if (code === 'l' || code === 'learning' || code === 'needs_practice') map[key] = 'needs_practice';
         };
         if (data.map && typeof data.map === 'object' && !Array.isArray(data.map)) {
             for (const [id, v] of Object.entries(data.map)) put(id, v);
@@ -4339,7 +4563,12 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         try {
             if (parsed.kind === 'full') {
                 // 写入旧版同形存储：进度纯映射 + 独立收藏键；批注统一 markdown 形状
-                writeProgressStorage(parsed.progress, parsed.favorites);
+                const progress = { ...parsed.progress };
+                for (const [id, entry] of Object.entries(StorageService.getProgress().progress)) {
+                    if (entry.blocked === undefined || progress[id]?.blocked !== undefined) continue;
+                    progress[id] = { ...progress[id], blocked: entry.blocked, blocked_updated_at: entry.blocked_updated_at };
+                }
+                writeProgressStorage(progress, parsed.favorites);
                 if (parsed.annotations) {
                     localStorage.setItem('daguan_question_annotations_v1', JSON.stringify(StorageService.normalizeAnnotationsForStorage(parsed.annotations)));
                 }
@@ -4353,8 +4582,8 @@ document.getElementById('btn-dl').addEventListener('click', function () {
                     const cur = progress[id] || {};
                     progress[id] = {
                         ...cur,
-                        mastery: mastery === 'error_prone' ? 'learning' : mastery,
-                        error_prone: mastery === 'error_prone' ? true : cur.error_prone === true,
+                        mastery: mastery === 'error_prone' ? (cur.mastery || 'needs_practice') : mastery,
+                        error_prone: mastery === 'not_known' || mastery === 'error_prone' || cur.error_prone === true,
                         seen: true,
                         updated_at: now,
                     };
@@ -4370,7 +4599,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         }
 
         // 恢复结果以本地为准对账服务端；失败时保留待对账标记，刷新/重启后 hydrate 会继续推送且不用旧服务端数据覆盖
-        StateSync.markRestorePending();
+        StateSync.markRestorePending(parsed.retest);
         let synced = false;
         if (StateSync.available && PreviewAccess.privateAllowed(false)) {
             synced = await StateSync.reconcileLocalToServer();
@@ -4843,10 +5072,10 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         const { progress, favorites } = StorageService.getProgress();
         const states = {};
         for (const [id, p] of Object.entries(progress)) {
-            const mastery = p.mastery === 'mastered' ? 'mastered' : (p.mastery === 'learning' ? 'needs_practice' : 'not_started');
+            const mastery = normalizeQuestionMastery(p.mastery);
             const favorite = p.favorite === true || favorites.includes(String(id));
-            if (mastery === 'not_started' && !favorite) continue;
-            states[id] = { mastery, favorite, updated_at: p.updated_at ? new Date(timestampOf(p.updated_at)).toISOString() : new Date().toISOString() };
+            if (mastery === 'not_started' && !favorite && typeof p.blocked !== 'boolean' && p.mastery_updated_at == null) continue;
+            states[id] = { mastery, favorite, ...(typeof p.blocked === 'boolean' ? { blocked: p.blocked } : {}), updated_at: p.updated_at ? new Date(timestampOf(p.updated_at)).toISOString() : new Date().toISOString() };
         }
         for (const id of favorites) {
             if (!states[id]) states[id] = { mastery: 'not_started', favorite: true, updated_at: new Date().toISOString() };
@@ -4873,6 +5102,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         main.innerHTML = `
             <div class="home-content">
                 <h1 class="text-page-title" style="margin-bottom: var(--spacing-xl);">设置</h1>
+                <section class="card"><h2 class="text-section-title">做题</h2><label><input type="checkbox" id="hide-related-knowledge" ${localStorage.getItem('daguan_hide_related_knowledge') === '1' ? 'checked' : ''}> 隐藏关联考点和推荐题</label></section>
 
                 ${window.daguanDesktop?.remoteAccess ? `<section class="card" style="margin-bottom:var(--spacing-xl)" aria-labelledby="remote-title">
                     <h2 class="text-section-title" id="remote-title">外网浏览器访问</h2>
@@ -4894,6 +5124,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
                 </section>
 
                 <section class="card" id="ai-services-settings"></section>
+                <section class="card" id="retest-settings"></section>
 
                 <div class="card" style="margin-bottom: var(--spacing-xl);">
                     <h2 class="text-section-title" style="margin-bottom: var(--spacing-l);">访问与数据</h2>
@@ -4909,6 +5140,10 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         PreviewAccess.applyUi();
         UIRenderer.bindThemeSettings();
         this.renderShortcutSettings();
+        document.getElementById('hide-related-knowledge')?.addEventListener('change', event => {
+            localStorage.setItem('daguan_hide_related_knowledge', event.target.checked ? '1' : '0');
+        });
+        getRetestView()?.mountSettings(document.getElementById('retest-settings'));
         if (window.daguanDesktop?.remoteAccess) this.bindRemoteSettings();
         window.DaguanAISettings?.mount(document.getElementById('ai-services-settings'), {
             selectedId: () => AppState.aiProfileId,
@@ -5087,7 +5322,10 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         try {
             const index = AppState.currentQuestionIndex + (AppState.questionMode === 'multi' ? AppState.questionOffset : 0);
             const count = AppState.questionMode === 'multi' ? DataService.chapterEntries(AppState.currentChapter).length : AppState.questions.length;
-            const target = index + delta;
+            const queue = AppState.questionMode === 'multi' ? DataService.chapterEntries(AppState.currentChapter) : AppState.questions;
+            const progress = StorageService.getProgress().progress;
+            let target = index + delta;
+            while (target >= 0 && target < count && progress[String(queue[target]?.id)]?.blocked === true) target += delta;
             if (target >= 0 && target < count) {
                 if (AppState.questionMode === 'multi') return await this.goToChapterQuestion(target);
                 if (!await this.ensureSavedBeforeLeavingQuestion()) return;
@@ -5222,6 +5460,7 @@ document.getElementById('btn-dl').addEventListener('click', function () {
             if (PreviewAccess.privateAllowed(false)) window.DaguanStudyActivity?.reveal(AppState.questions[AppState.currentQuestionIndex]?.id);
             answerSection.style.display = 'block';
             UIRenderer.fillExplanationV2(answerSection);
+            hydrateRelated(answerSection, AppState.questions[AppState.currentQuestionIndex]);
             btn.textContent = '隐藏答案';
 
             // Only move the question's scroller. scrollIntoView also scrolls
@@ -5263,17 +5502,33 @@ document.getElementById('btn-dl').addEventListener('click', function () {
     static cycleMastery(questionId) {
         if (!PreviewAccess.privateAllowed()) return;
         const value = StorageService.cycleMastery(questionId);
-        if (['learning', 'mastered'].includes(value)) window.DaguanStudyActivity?.study(questionId, this.studyChapterDetails());
+        if (value !== 'not_started') window.DaguanStudyActivity?.study(questionId, this.studyChapterDetails());
         StateSync.queueQuestion(questionId, { mastery: value });
         this.updateQuestionStateUI(questionId);
     }
 
     static setQuestionMastery(questionId, mastery) {
-        if (!questionId || !PreviewAccess.privateAllowed()) return;
+        if (!questionId || mastery == null || !PreviewAccess.privateAllowed()) return;
         const value = StorageService.setMastery(questionId, mastery);
-        if (['learning', 'mastered'].includes(value)) window.DaguanStudyActivity?.study(questionId, this.studyChapterDetails());
+        if (value !== 'not_started') window.DaguanStudyActivity?.study(questionId, this.studyChapterDetails());
         StateSync.queueQuestion(questionId, { mastery: value });
         this.updateQuestionStateUI(questionId);
+    }
+
+    static async setExamMastery(questionId, mastery) {
+        this.setQuestionMastery(questionId, mastery);
+        await StateSync.ensureFlushed();
+        if (!StateSync.available) throw new Error('掌握状态已存本机，连接恢复后会同步');
+    }
+
+    static async toggleBlocked(questionId) {
+        if (!PreviewAccess.privateAllowed()) return false;
+        const blocked = StorageService.setBlocked(questionId, !StorageService.isBlocked(questionId));
+        StateSync.queueQuestion(questionId, { blocked });
+        this.updateQuestionStateUI(questionId);
+        try { await StateSync.ensureFlushed(); }
+        catch (error) { toast(error.message); }
+        return true;
     }
 
     static studyChapterDetails() {
@@ -5284,19 +5539,19 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         const id = String(questionId);
         const safeId = CSS.escape(id);
         const progress = StorageService.getProgress().progress[id] || {};
-        const mastery = ['not_started', 'learning', 'mastered'].includes(progress.mastery) ? progress.mastery : 'not_started';
+        const mastery = normalizeQuestionMastery(progress.mastery);
         const mistake = progress.error_prone === true;
 
         document.querySelectorAll(`[data-question-id="${safeId}"]`).forEach(questionRoot => {
             questionRoot.querySelectorAll('.question-mastery-choice').forEach(button => {
                 const selected = button.dataset.masteryChoice === mastery;
-                button.classList.remove('mastery-not_started', 'mastery-learning', 'mastery-mastered');
+                button.classList.remove(...MASTERY_SHORTCUTS.map(value => `mastery-${value}`));
                 button.classList.add(`mastery-${button.dataset.masteryChoice}`);
                 button.classList.toggle('active', selected);
                 button.setAttribute('aria-pressed', String(selected));
             });
             questionRoot.querySelectorAll('.question-mastery-badge').forEach(badge => {
-                badge.classList.remove('mastery-not_started', 'mastery-learning', 'mastery-mastered');
+                badge.classList.remove(...MASTERY_SHORTCUTS.map(value => `mastery-${value}`));
                 badge.classList.add(`mastery-${mastery}`);
                 badge.textContent = masteryLabel(mastery);
             });
@@ -5307,6 +5562,11 @@ document.getElementById('btn-dl').addEventListener('click', function () {
                 button.textContent = `${mistake ? '✓ ' : ''}易错`;
             });
         });
+        document.querySelectorAll(`.question-block-toggle[data-question-id="${safeId}"]`).forEach(button => {
+            button.textContent = progress.blocked === true ? '取消拉黑' : '拉黑本题';
+            button.closest('details').open = false;
+        });
+        document.querySelectorAll(`.multi-question-card[data-question-id="${safeId}"]`).forEach(card => { card.hidden = progress.blocked === true; });
 
         const favorite = StorageService.isFavorite(id);
         document.querySelectorAll(`[data-question-id="${safeId}"] .action-btn[data-shortcut-hint="favorite"], [data-question-id="${safeId}"] .multi-card-actions .action-btn:first-child`).forEach(button => {
@@ -5315,8 +5575,9 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         });
         document.querySelectorAll(`.question-rail-item[data-question-id="${safeId}"]`).forEach(rail => {
             rail.classList.toggle('favorite', favorite);
+            rail.dataset.blocked = String(progress.blocked === true);
             rail.dataset.mastery = mastery;
-            rail.classList.remove('not_started', 'learning', 'mastered', 'mastery-not_started', 'mastery-learning', 'mastery-mastered');
+            rail.classList.remove(...MASTERY_SHORTCUTS, ...MASTERY_SHORTCUTS.map(value => `mastery-${value}`));
             if (mastery !== 'not_started') rail.classList.add(mastery);
             rail.classList.toggle('error-prone', mistake);
             const questionNumber = Number(rail.dataset.questionNumber) || 0;
@@ -5387,7 +5648,29 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         const preview = document.getElementById('annotation-preview');
         if (!textarea || !preview) return;
 
-        preview.innerHTML = renderMarkdown(textarea.value);
+        preview.innerHTML = photoNotes?.renderNote(textarea.value) ?? renderMarkdown(textarea.value);
+    }
+
+    static async excerptToNote(questionId, answer) {
+        if (!PreviewAccess.privateAllowed() || !String(answer || '').trim()) return;
+        if (String(AppState.questions[AppState.currentQuestionIndex]?.id) !== String(questionId)) return;
+        const textarea = document.getElementById('annotation-textarea');
+        const base = textarea?.value ?? StorageService.getAnnotation(questionId).content;
+        const addition = ['### AI 摘录 · ' + new Date().toLocaleString('zh-CN'), String(answer).trim()].join('\n\n');
+        const content = [base.trimEnd(), addition].filter(Boolean).join('\n\n');
+        if (content.length > 100_000) throw new Error('摘录后超过笔记容量，请先整理笔记');
+        if (textarea) {
+            textarea.value = content;
+            AppState.annotationDirty = true;
+            await this.saveAnnotation();
+            this.updateAnnotationPreview();
+        } else {
+            StorageService.saveAnnotation(questionId, content);
+            const stamp = (StorageService.readAnnotationsStorage()[String(questionId)] || {}).updated_at || new Date().toISOString();
+            PendingSync?.queueAnnotation(questionId, content, stamp);
+            if (StateSync.available) await StateSync.flushAnnotation(questionId, content);
+        }
+        toast('已摘录到本题笔记');
     }
 
     static async saveAnnotation() {

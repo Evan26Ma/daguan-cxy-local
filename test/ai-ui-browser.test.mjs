@@ -29,7 +29,9 @@ test('AI 配置真实交互：新增、模型、测试、Key 保留、流式设�
  const upstream=http.createServer(async(req,res)=>{
   res.setHeader('Content-Type','application/json');
   if(req.url.endsWith('/models')){res.end(JSON.stringify({data:[{id:'math-model'},{id:'vision-model'}]}));return;}
-  let raw='';for await(const chunk of req) raw+=chunk;chatCalls.push(JSON.parse(raw));await new Promise(r=>setTimeout(r,350));res.end(JSON.stringify({choices:[{message:{content:'<think>秘密</think>测试通过'}}]}));
+  let raw='';for await(const chunk of req) raw+=chunk;const request=JSON.parse(raw);chatCalls.push(request);
+  const visionProbe=Array.isArray(request.messages.at(-1)?.content) && request.messages.at(-1).content[0]?.text.includes('两位数字');
+  await new Promise(r=>setTimeout(r,350));res.end(JSON.stringify({choices:[{message:{content:visionProbe ? '37' : '<think>秘密</think>测试通过'}}]}));
  });await listenHttp(upstream);
  t.after(()=>new Promise(r=>{upstream.closeAllConnections();upstream.close(r);}));
  const browser=await playwright.chromium.launch({headless:true, ...(process.env.DAGUAN_CHROMIUM_EXECUTABLE ? {executablePath:process.env.DAGUAN_CHROMIUM_EXECUTABLE} : {})});t.after(()=>browser.close());

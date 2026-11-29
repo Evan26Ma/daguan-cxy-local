@@ -57,25 +57,26 @@ async function returnTo(page, name, view, scrollTop) {
   assert.equal(await page.locator(`[data-view="${view}"]`).getAttribute('class').then(value => value.includes('active')), true);
 }
 
-test('列表返回：易错、收藏、待掌握和历史保留原标签、筛选与滚动位置', { timeout: 60000 }, async t => {
+test('列表返回：易错、收藏、复测计划和历史保留原标签、筛选与滚动位置', { timeout: 60000 }, async t => {
   const { page, ids, errors } = await fixture(t);
-  for (const [tab, label] of [['mistakes', '易错题'], ['favorites', '收藏'], ['todo', '待掌握']]) {
+  for (const [tab, label] of [['mistakes', '易错题'], ['favorites', '收藏'], ['planned', '复测计划']]) {
     await enterView(page, 'review');
     await page.getByRole('tab', { name: new RegExp(label) }).click();
+    await page.getByRole('button', { name: '加载更多', exact: true }).click();
     await page.waitForFunction(() => document.querySelectorAll('.review-item').length === 42);
-    const scrollTop = await openQuestion(page, page.locator('.review-item button').nth(25));
+    const scrollTop = await openQuestion(page, page.locator('.review-item [data-retest-open]').nth(25));
     await returnTo(page, `返回${label}`, 'review', scrollTop);
     assert.equal(await page.evaluate(() => AppState.reviewTab), tab);
     assert.equal(await page.getByRole('tab', { name: new RegExp(label) }).getAttribute('aria-selected'), 'true');
   }
   await enterView(page, 'history');
   await page.locator('[data-history-filter="query"]').fill(ids[0]);
-  await page.locator('[data-history-filter="mastery"]').selectOption('learning');
+  await page.locator('[data-history-filter="mastery"]').selectOption('needs_practice');
   await page.locator('[data-history-filter="favorite"]').selectOption('yes');
   const scrollTop = await openQuestion(page, page.locator('[data-history-open]').first());
   await returnTo(page, '返回历史', 'history', scrollTop);
   assert.equal(await page.locator('[data-history-filter="query"]').inputValue(), ids[0]);
-  assert.equal(await page.locator('[data-history-filter="mastery"]').inputValue(), 'learning');
+  assert.equal(await page.locator('[data-history-filter="mastery"]').inputValue(), 'needs_practice');
   assert.equal(await page.locator('[data-history-filter="favorite"]').inputValue(), 'yes');
   assert.deepEqual(errors, []);
 });

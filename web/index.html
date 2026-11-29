@@ -15,6 +15,12 @@
   <link rel="stylesheet" href="./ai-services.css?v=1" />
   <link rel="stylesheet" href="./guides.css?v=2" />
   <link rel="stylesheet" href="./browser-retirement.css?v=1" />
+  <link rel="stylesheet" href="./exam-mode.css?v=2" />
+  <link rel="stylesheet" href="./retest-view.css?v=1" />
+  <link rel="stylesheet" href="./knowledge-exam-analysis.css?v=1" />
+  <link rel="stylesheet" href="./handwriting-workspace.css?v=1" />
+  <link rel="stylesheet" href="./smart-paper-print.css?v=1" />
+  <link rel="stylesheet" href="./photo-search-notes.css?v=1" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <script src="./ui-version.js?v=107"></script>
   <script src="./ui-bootstrap.js?v=1"></script>
@@ -32,9 +38,12 @@
           <span class="brand-copy"><strong>大观园</strong><small>数学学习空间</small></span>
         </a>
       </div>
-      <button type="button" class="btn btn-secondary topbar-search-trigger" id="btn-global-search" data-app-action="open-search" aria-label="全库搜索">⌕ <span>搜索题目</span><kbd>/</kbd></button>
+      <div class="topbar-search-actions">
+        <button type="button" class="btn btn-secondary topbar-search-trigger" id="btn-global-search" data-app-action="open-search" aria-label="全库搜索">⌕ <span>搜索题目</span><kbd>/</kbd></button>
+        <button type="button" class="btn btn-secondary topbar-search-trigger" aria-label="图片搜题" title="图片搜题" onclick="App.openPhotoSearch()">▧ <span>图片搜题</span></button>
+      </div>
       <div class="topbar-trailing">
-        <button type="button" class="btn btn-secondary topbar-sync-trigger" id="btn-topbar-sync" onclick="App.openSyncCenter()" title="微信扫码连接大观园官网，双向同步做题进度与收藏">
+        <button type="button" class="btn btn-secondary topbar-sync-trigger" id="btn-topbar-sync" aria-label="官网同步" onclick="App.openSyncCenter()" title="微信扫码连接大观园官网，双向同步做题进度与收藏">
           <span class="topbar-sync-dot" id="topbar-sync-dot" data-state="idle" aria-hidden="true"></span>
           <span id="topbar-sync-label">官网同步</span>
         </button>
@@ -61,6 +70,14 @@
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             </svg>
             <span class="nav-text">题库</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="knowledge"><span class="nav-icon" aria-hidden="true">⊞</span><span class="nav-text">考纲知识点</span></button>
+          <button type="button" class="nav-item" data-view="exam-analysis"><span class="nav-icon" aria-hidden="true">▥</span><span class="nav-text">真题分析</span></button>
+          <button type="button" class="nav-item" data-view="lists"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">题单</span></button>
+          <button type="button" class="nav-item" data-view="exams">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h5M8 16h8"/></svg>
+            <span class="nav-text">模拟考试</span>
           </button>
 
           <button type="button" class="nav-item" data-view="review">
@@ -165,26 +182,33 @@
   <!-- KaTeX 和应用脚本 -->
   <script defer src="./vendor/marked.min.js"></script>
   <script defer src="./vendor/katex.min.js"></script>
-  <script defer src="./backup-migration.js?v=1"></script>
+  <script defer src="./backup-migration.js?v=2"></script>
   <script defer src="./ai-question-images.js?v=1"></script>
   <script defer src="./ai-settings.js?v=1"></script>
   <script defer src="./ai-reading.js?v=3"></script>
   <script defer src="./ai-panel-layout.js?v=3"></script>
   <script defer src="./section-celebration.js?v=1"></script>
-  <script defer src="./choice-grading.js?v=1"></script>
+  <script defer src="./choice-grading.js?v=2"></script>
   <script defer src="./data-bank-client.js?v=1"></script>
   <script defer src="./visit-history-client.js?v=1"></script>
-  <script defer src="./study-activity-client.js?v=2"></script>
+  <script defer src="./study-activity-client.js?v=3"></script>
   <script defer src="./study-report.js?v=1"></script>
   <script defer src="./study-journal.js?v=2"></script>
   <script defer src="./source-taxonomy.js?v=1"></script>
   <script defer src="./vendor/purify.min.js"></script>
   <script defer src="./safe-render.js?v=5"></script>
   <script defer src="./new-data.js?v=2"></script>
-  <script defer src="./new-state.js?v=2"></script>
-  <script defer src="./new-ai.js?v=4"></script>
+  <script defer src="./new-state.js?v=3"></script>
+  <script defer src="./new-ai.js?v=5"></script>
+  <script defer src="./exam-mode.js?v=3"></script>
   <script defer src="./search-core.js?v=2"></script>
-  <script defer src="./app-new.js?v=165"></script>
+  <script defer src="./retest-view.js?v=1"></script>
+  <script defer src="./knowledge-exam-analysis.js?v=1"></script>
+  <script defer src="./question-lists.js?v=1"></script>
+  <script defer src="./handwriting-workspace.js?v=1"></script>
+  <script defer src="./smart-paper-print.js?v=1"></script>
+  <script defer src="./photo-search-notes.js?v=1"></script>
+  <script defer src="./app-new.js?v=166"></script>
   <script defer src="./remote-access.js?v=2"></script>
   <script defer src="./browser-retirement.js?v=1"></script>
 </body>

@@ -31,7 +31,10 @@ test('shared sanitizer and extracted modules are bundled and match offline shell
 test('learning journal scripts and styles are shipped in the desktop and offline shell', async () => {
   const html = await fs.readFile(new URL('../web/index.html', import.meta.url), 'utf8');
   const sw = await fs.readFile(new URL('../web/service-worker.js', import.meta.url), 'utf8');
-  for (const file of ['study-journal.js', 'study-journal.css', 'study-activity-client.js']) {
+  for (const file of ['study-journal.js', 'study-journal.css', 'study-activity-client.js',
+    'retest-view.js', 'retest-view.css', 'knowledge-exam-analysis.js', 'knowledge-exam-analysis.css', 'question-lists.js',
+    'handwriting-workspace.js', 'handwriting-workspace.css', 'smart-paper-print.js', 'smart-paper-print.css',
+    'photo-search-notes.js', 'photo-search-notes.css']) {
     assert.ok((await fs.stat(new URL('../web/' + file, import.meta.url))).size > 0);
     assert.ok(!forgeConfig.packagerConfig.ignore.some(pattern => pattern.test('/web/' + file)));
     const ref = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).find(s => s.split('?')[0] === './' + file);

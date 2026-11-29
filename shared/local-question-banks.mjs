@@ -32,6 +32,18 @@ function findCategoryPath(categories, id, ancestors = []) {
   return null;
 }
 
+function findCategoryByPath(categories, path) {
+  const ancestors = [];
+  if (!Array.isArray(path) || !path.length) return null;
+  for (const key of path) {
+    const category = categories.find(node => typeof key === "number" ? Number(node.id) === key : node.name === key);
+    if (!category) return null;
+    ancestors.push(category);
+    categories = category.children || [];
+  }
+  return ancestors;
+}
+
 function localCategory(id, name, parentId, questionCount, children = []) {
   return {
     id,
@@ -104,6 +116,7 @@ export async function mergeLocalQuestionBanks(dataDir, overlayDir = dataDir) {
       : [{
         parentCategoryId: overlay.parentCategoryId,
         fallbackParentCategoryId: overlay.fallbackParentCategoryId,
+        fallbackParentCategoryPath: overlay.fallbackParentCategoryPath,
         rootCategory: overlay.rootCategory,
         chapters: overlay.chapters,
       }];
@@ -113,6 +126,7 @@ export async function mergeLocalQuestionBanks(dataDir, overlayDir = dataDir) {
     const chapterInfo = new Map();
     for (const [placementIndex, placement] of rawPlacements.entries()) {
       const ancestors = findCategoryPath(categories, placement.parentCategoryId)
+        || findCategoryByPath(categories, placement.fallbackParentCategoryPath)
         || (placement.fallbackParentCategoryId == null
           ? null
           : findCategoryPath(categories, placement.fallbackParentCategoryId));

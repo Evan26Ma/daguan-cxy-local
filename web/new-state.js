@@ -3,15 +3,24 @@
 root.DaguanNewState = { create({ window, document, localStorage, sessionStorage, fetch, AppState, normalizeFontScale, resolveChapterForQuestion, toast, getAccess, getRenderer, getApp }) {
 const PROGRESS_KEY_SHARED = 'daguan_local_progress_v1';
 const FAVORITES_KEY_SHARED = 'daguan_local_favorites_v1';
+const MASTERY_LEVELS = ['not_started', 'not_known', 'needs_practice', 'mastered'];
+
+function canonicalMastery(value) {
+    if (value === 'learning') return 'needs_practice';
+    if (value === 'forgot') return 'not_known';
+    return MASTERY_LEVELS.includes(value) ? value : 'not_started';
+}
+
+function retestChanged() {
+    if (typeof window.Event === 'function') window.dispatchEvent(new window.Event('daguan-retest-change'));
+}
 
 function normalizeProgressEntry(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-    const legacyForgot = value.mastery === 'forgot';
+    const legacyForgot = value.mastery === 'forgot' || (value.mastery === 'learning' && value.legacy_mastery === 'forgot');
     return {
         ...value,
-        mastery: ['not_started', 'learning', 'mastered'].includes(value.mastery)
-            ? value.mastery
-            : (legacyForgot ? 'learning' : (value.mastery || 'not_started')),
+        mastery: legacyForgot ? 'not_known' : canonicalMastery(value.mastery),
         error_prone: value.error_prone === true || legacyForgot,
     };
 }
@@ -141,15 +150,30 @@ class StorageService {
 
     static cycleMastery(qid) {
         const current = this._entry(qid).entry.mastery || 'not_started';
-        const next = current === 'not_started' ? 'learning' : current === 'learning' ? 'mastered' : 'not_started';
+        const next = MASTERY_LEVELS[(MASTERY_LEVELS.indexOf(current) + 1) % MASTERY_LEVELS.length];
         return this.setMastery(qid, next);
     }
 
     static setMastery(qid, mastery) {
         const { data, entry } = this._entry(qid);
-        entry.mastery = ['not_started', 'learning', 'mastered'].includes(mastery) ? mastery : 'not_started';
+        entry.mastery = canonicalMastery(mastery);
+        delete entry.legacy_mastery;
+        if (entry.mastery === 'not_known') entry.error_prone = true;
+        entry.mastery_updated_at = new Date().toISOString();
         this._write(data, qid, entry);
         return entry.mastery;
+    }
+
+    static isBlocked(qid) {
+        return this._entry(qid).entry.blocked === true;
+    }
+
+    static setBlocked(qid, blocked) {
+        const { data, entry } = this._entry(qid);
+        entry.blocked = blocked === true;
+        entry.blocked_updated_at = new Date().toISOString();
+        this._write(data, qid, entry);
+        return entry.blocked;
     }
 
     static isFavorite(qid) {
@@ -438,8 +462,8 @@ const StateSync = {
     hasRestorePending() {
         return localStorage.getItem(RESTORE_PENDING_KEY) != null;
     },
-    markRestorePending() {
-        localStorage.setItem(RESTORE_PENDING_KEY, String(Date.now()));
+    markRestorePending(retest) {
+        localStorage.setItem(RESTORE_PENDING_KEY, JSON.stringify({ at: Date.now(), retest }));
     },
     clearRestorePending() {
         localStorage.removeItem(RESTORE_PENDING_KEY);
@@ -540,7 +564,9 @@ const StateSync = {
             for (const id of questionIds) {
                 const patch = journal.questions[id].patch;
                 if (!patch || !Object.keys(patch).length) continue;
-                progress[id] = { ...(progress[id] || {}), ...patch };
+                const { reviewed_at, timeZone, ...fields } = patch;
+                const masteryFields = fields.mastery === 'not_known' ? { error_prone: true } : {};
+                progress[id] = { ...(progress[id] || {}), ...masteryFields, ...fields };
                 if (typeof patch.favorite === 'boolean') {
                     if (patch.favorite) favorites.add(id);
                     else favorites.delete(id);
@@ -645,6 +671,7 @@ const StateSync = {
             this.localizePending();
             this.available = true;
             this.absorbLastStudy(remote?.last_study || null);
+            retestChanged();
         } catch {
             // 服务端不可用（离线/500）：保留本地编辑与待同步状态，绝不因为读不到服务端而丢数据
             this.available = false;
@@ -737,7 +764,10 @@ const StateSync = {
             this.revision = Number(remote?.revision) || 0;
             let picked = [];
             try { picked = JSON.parse(localStorage.getItem('daguan_local_picked_v1') || '[]'); } catch { picked = []; }
+            let restore;
+            try { restore = JSON.parse(localStorage.getItem(RESTORE_PENDING_KEY)); } catch {}
             const payload = {
+                ...(restore?.retest ? { retest: restore.retest } : {}),
                 progress: StorageService.getProgress().progress,
                 favorites: StorageService.getProgress().favorites,
                 picked: Array.isArray(picked) ? picked.map(String) : [],
@@ -787,6 +817,11 @@ const StateSync = {
 
     queueQuestion(questionId, patch) {
         const key = String(questionId);
+        if ('mastery' in patch && !patch.reviewed_at) patch = {
+            ...patch,
+            reviewed_at: new Date().toISOString(),
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        };
         this.queue.set(key, { ...(this.queue.get(key) || {}), ...patch });
         // 本机已写入、服务端尚未确认 → 记入待同步日志：离线、失败、刷新、跨版本都不会丢
         if (PendingSync) {
@@ -845,6 +880,7 @@ const StateSync = {
                 this.revision = Number(result.revision) || this.revision;
                 this.confirmQuestion(id, patch);
             }
+            if (entries.some(([, patch]) => 'mastery' in patch || 'blocked' in patch)) retestChanged();
             this.choiceSyncWarning = false;
             return true;
         } catch {
@@ -880,6 +916,42 @@ const StateSync = {
             this.confirmAnnotation(questionId, markdown);
             break;
         }
+    },
+
+    async writeRetest(path, data) {
+        await this.ensureFlushed();
+        if (!this.available) throw new Error('本地服务未连接，暂时无法保存复测设置');
+        const write = () => fetch(path, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'If-Match': String(this.revision) },
+            body: JSON.stringify({ ...data, revision: this.revision }),
+            signal: AbortSignal.timeout(10000),
+        });
+        let response = await write();
+        let result = await response.json();
+        if (response.status === 409 && result?.code === 'STATE_CONFLICT') {
+            await this.hydrate();
+            response = await write();
+            result = await response.json();
+        }
+        if (!response.ok) throw new Error(result.error || '复测操作保存失败');
+        this.revision = Number(result.revision) || this.revision;
+        if (result.state?.progress) {
+            const local = StorageService.getProgress();
+            const progress = this.mergeProgress(result.state.progress, local.progress);
+            StorageService.saveProgress({ progress, favorites: this.mergeFavorites(result.state.favorites, local, progress) });
+        }
+        retestChanged();
+    },
+
+    changeRetest(questionId, action) {
+        return this.writeRetest(`./api/state/questions/${encodeURIComponent(questionId)}`, {
+            retest_action: action, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+    },
+
+    changeRetestConfirmation(confirmationDays) {
+        return this.writeRetest('./api/retest/settings', { confirmationDays });
     },
 
     // 最近学习位置：真实题号 + 章节，携带 revision；409 重新读取后安全重试一次。

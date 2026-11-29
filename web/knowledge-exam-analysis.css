@@ -1,0 +1,76 @@
+/* Shared learning controls follow the active Daguan theme. */
+.learning-module {
+    width: min(100%, 1100px);
+    margin-inline: auto;
+    padding: var(--spacing-xl) var(--spacing-m);
+    display: grid;
+    gap: var(--spacing-l);
+}
+.learning-module h1, .learning-module h2, .learning-module h3, .learning-dialog h2 { margin: 0; }
+.learning-module header { display: grid; gap: var(--spacing-m); }
+.learning-fields, .learning-list-row .tool-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--spacing-s); }
+.learning-fields label, .learning-editor label, .learning-dialog label:not(.photo-file) { display: grid; gap: .35rem; }
+.learning-fields :is(input, select), .learning-editor :is(input, textarea), .learning-dialog :is(input:not([type=file]), textarea, select), [data-note-width] {
+    max-width: 100%;
+    min-height: 2.35rem;
+    padding: .35rem .6rem;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-button);
+    font: inherit;
+}
+.learning-list { display: grid; align-content: start; gap: .55rem; }
+.learning-list-row, .learning-editor {
+    padding: var(--spacing-m);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    background: var(--bg-surface);
+}
+.learning-list-row { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: var(--spacing-m); }
+.learning-list-row h2 { font-size: 1.125rem; }
+.learning-list-row h3 { font-size: 1rem; }
+.learning-list-row p { margin: .35rem 0 0; }
+.learning-module button[aria-pressed=true] { border-color: var(--brand-orange); background: var(--brand-light-bg); color: var(--brand-text-on-white); }
+.learning-editor:not([hidden]), .learning-dialog form { display: grid; gap: var(--spacing-m); }
+.learning-editor :is(input, textarea) { width: 100%; }
+.learning-order { margin: 0; padding-inline-start: 1.65rem; max-height: 25rem; overflow: auto; }
+.learning-order li { padding: .25rem .35rem; border-bottom: 1px solid var(--border-default); }
+.learning-order li > div { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.learning-dialog {
+    max-height: min(88dvh, 55rem);
+    width: min(90vw, 42rem);
+    overflow: auto;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    padding: var(--spacing-l);
+}
+.learning-dialog::backdrop { background: rgb(0 0 0 / 47%); }
+.knowledge-subject { margin-block-end: var(--spacing-l); }
+.knowledge-chapter { padding-block: var(--spacing-s); border-bottom: 1px solid var(--border-default); }
+.knowledge-chapter summary { cursor: pointer; padding: .45rem .2rem; font-weight: 600; }
+.knowledge-chapter small { margin-inline-start: .7rem; color: var(--text-secondary); font-weight: 400; }
+.knowledge-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s); margin-block-start: .4rem; font-size: .875rem; }
+.knowledge-progress progress { accent-color: var(--brand-orange); width: min(10rem, 100%); }
+.knowledge-totals { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-block: 0 var(--spacing-m); }
+.knowledge-totals span { display: grid; }
+.knowledge-totals strong { font-variant-numeric: tabular-nums; font-size: 1.8rem; line-height: 1.1; }
+[data-knowledge-results] > .learning-list { margin-block-start: var(--spacing-m); }
+.knowledge-table { overflow: auto; max-height: 50dvh; margin-block-end: var(--spacing-m); background: var(--bg-surface); border-radius: var(--radius-button); }
+.knowledge-table table { border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums; }
+.knowledge-table caption { text-align: start; font-weight: 700; padding: .85rem; }
+.knowledge-table :is(th,td) { min-width: 5rem; padding: .35rem; border: solid var(--border-default); border-width: 0 1px 1px 0; text-align: center; }
+.knowledge-table thead th { position: sticky; top: 0; z-index: 2; background: var(--bg-nav); }
+.knowledge-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-nav); }
+.knowledge-table thead tr > :first-child { z-index: 3; }
+.knowledge-table td button { position: relative; min-width: 2rem; font-size: .8rem; }
+.knowledge-tracks td { position: relative; }
+.knowledge-track-connected::before {
+    position: absolute; content: ''; display: block; left: -50%; width: 100%; top: calc(50% - 1px);
+    height: 2px; background: var(--brand-orange); pointer-events: none;
+}
+.knowledge-node { border: 1px solid var(--brand-orange); border-radius: 99px; background: var(--bg-surface); color: var(--brand-text-on-white); padding: .25rem; }
+.knowledge-related { border-block-start: 1px solid var(--border-default); margin-block-start: var(--spacing-m); padding-block: var(--spacing-s); }
+.knowledge-related > .tool-controls { margin-block-start: .45rem; }

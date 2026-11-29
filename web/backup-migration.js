@@ -16,6 +16,15 @@
     return value && typeof value === "object" && !Array.isArray(value);
   }
 
+  function readMastery(code) {
+    return {
+      m: "mastered", mastered: "mastered",
+      l: "needs_practice", learning: "needs_practice", needs_practice: "needs_practice",
+      f: "not_known", forgot: "not_known", not_known: "not_known",
+      not_started: "not_started",
+    }[String(code || "")];
+  }
+
   function normalisePosition(value) {
     if (!validRecord(value)) return null;
     if (value.category_id != null && value.question_id != null) return { ...value };
@@ -32,11 +41,12 @@
     if (validRecord(data.progress)) {
       for (const [id, raw] of Object.entries(data.progress)) {
         const row = validRecord(raw) ? { ...raw } : {};
-        const code = typeof raw === "string" ? raw : null;
-        const mastery = ({ m: "mastered", mastered: "mastered", l: "learning", learning: "learning", f: "learning", forgot: "learning", error_prone: "learning", not_known: "learning" })[String(code || "")];
-        if (mastery && row.mastery == null) row.mastery = mastery;
-        if (["f", "forgot", "error_prone", "not_known"].includes(String(code))) row.error_prone = true;
-        const allowed = ["mastery", "mastery_updated_at", "error_prone", "error_prone_updated_at", "favorite", "favorite_updated_at", "seen", "answered", "last_ok", "last_practiced_at", "updated_at", "updatedAt"];
+        const code = typeof raw === "string" ? raw : row.mastery || row.status;
+        const legacyForgot = code === "learning" && row.legacy_mastery === "forgot";
+        const mastery = legacyForgot ? "not_known" : readMastery(code);
+        if (mastery) row.mastery = mastery;
+        if ((mastery === "not_known" || code === "error_prone") && row.error_prone !== false) row.error_prone = true;
+        const allowed = ["mastery", "mastery_updated_at", "error_prone", "error_prone_updated_at", "favorite", "favorite_updated_at", "blocked", "blocked_updated_at", "seen", "answered", "last_ok", "last_practiced_at", "updated_at", "updatedAt"];
         const clean = Object.fromEntries(Object.entries(row).filter(([key]) => allowed.includes(key)));
         if (Object.keys(clean).length) progress[String(id)] = clean;
       }
@@ -44,11 +54,13 @@
     const map = validRecord(data.map) ? data.map : validRecord(data.states) ? data.states : null;
     if (map) for (const [id, value] of Object.entries(map)) {
       const code = typeof value === "object" && value ? (value.mastery || value.status) : value;
-      const mastery = ({ m: "mastered", mastered: "mastered", l: "learning", learning: "learning", f: "learning", forgot: "learning", error_prone: "learning", not_known: "learning" })[String(code || "")];
-      if (!mastery) continue;
+      const mastery = readMastery(code);
+      if (!mastery && code !== "error_prone" && typeof value?.blocked !== "boolean") continue;
       const row = progress[String(id)] || {};
-      if (row.mastery == null) row.mastery = mastery;
-      if (["f", "forgot", "error_prone", "not_known"].includes(String(code))) row.error_prone = true;
+      if (row.mastery == null && mastery) row.mastery = mastery;
+      if (row.error_prone == null && (mastery === "not_known" || code === "error_prone")) row.error_prone = true;
+      if (row.blocked == null && typeof value?.blocked === "boolean") row.blocked = value.blocked;
+      if (row.favorite == null && typeof value?.favorite === "boolean") row.favorite = value.favorite;
       if (row.seen == null) row.seen = true;
       progress[String(id)] = row;
     }

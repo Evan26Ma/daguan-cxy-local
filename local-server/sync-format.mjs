@@ -1,5 +1,12 @@
+import { normalizeRetest } from "./retest-service.mjs";
+
 const MASTERY_VALUES = new Set(["not_started", "mastered", "needs_practice", "not_known"]);
-const LOCAL_MASTERY_VALUES = new Set(["not_started", "learning", "mastered"]);
+
+export function normalizeMastery(value, fallback = "not_started") {
+  if (value === "forgot") return "not_known";
+  if (value === "learning") return "needs_practice";
+  return MASTERY_VALUES.has(value) ? value : fallback;
+}
 
 export function nowIso() {
   return new Date().toISOString();
@@ -18,7 +25,7 @@ function asState(value) {
 function readMastery(value) {
   const state = asState(value);
   const mastery = state.mastery || state.status || "not_started";
-  return MASTERY_VALUES.has(mastery) ? mastery : "not_started";
+  return normalizeMastery(mastery);
 }
 
 function readFavorite(value) {
@@ -26,23 +33,14 @@ function readFavorite(value) {
   return state.favorite === true || state.is_favorite === true || state.favorited_at != null;
 }
 
+function readBlocked(value) {
+  const state = asState(value);
+  return typeof state.blocked === "boolean" ? state.blocked : typeof state.is_blocked === "boolean" ? state.is_blocked : undefined;
+}
+
 function readUpdatedAt(value) {
   const state = asState(value);
   return state.updated_at || state.updatedAt || null;
-}
-
-function localMasteryToRemote(value) {
-  if (value === "mastered") return "mastered";
-  if (value === "forgot") return "not_known";
-  if (value === "learning") return "needs_practice";
-  return "not_started";
-}
-
-function remoteMasteryToLocal(value) {
-  if (value === "mastered") return "mastered";
-  if (value === "not_known") return "learning";
-  if (value === "needs_practice") return "learning";
-  return "not_started";
 }
 
 function parsedTimestamp(value) {
@@ -77,10 +75,10 @@ export function normalizeLocalState(value) {
   const normalizedProgress = {};
   for (const [id, rawValue] of Object.entries(progress)) {
     const item = asState(rawValue);
-    const legacyForgot = item.mastery === "forgot";
+    const legacyForgot = item.mastery === "forgot" || (item.mastery === "learning" && item.legacy_mastery === "forgot");
     normalizedProgress[String(id)] = {
       ...item,
-      mastery: LOCAL_MASTERY_VALUES.has(item.mastery) ? item.mastery : legacyForgot ? "learning" : "not_started",
+      mastery: legacyForgot ? "not_known" : normalizeMastery(item.mastery),
       error_prone: item.error_prone === true || legacyForgot,
       ...(legacyForgot ? { legacy_mastery: "forgot" } : {}),
     };
@@ -90,6 +88,7 @@ export function normalizeLocalState(value) {
     version: 3,
     revision: Math.max(0, Math.floor(Number(source.revision) || 0)),
     progress: normalizedProgress,
+    retest: normalizeRetest(source.retest),
     annotations: source.annotations && typeof source.annotations === "object" && !Array.isArray(source.annotations) ? { ...source.annotations } : {},
     favorites,
     picked,
@@ -154,10 +153,12 @@ export function normalizeRemoteStates(entries) {
       continue;
     }
     const nested = asState(entry.user_state || entry.state || entry);
+    const blocked = readBlocked(nested);
     byId.set(questionId, {
       question_id: questionId,
       mastery: readMastery(nested),
       favorite: readFavorite(nested),
+      ...(blocked === undefined ? {} : { blocked }),
       favorited_at: nested.favorited_at || null,
       updated_at: readUpdatedAt(nested),
     });
@@ -225,18 +226,14 @@ export function localToRemoteDocument(localState) {
     let id;
     try { id = asQuestionId(idValue); } catch { continue; }
     const state = asState(value);
-    const mastery = state.mastery === "mastered"
-      ? "mastered"
-      : state.mastery === "forgot"
-        ? "not_known"
-        : state.mastery === "learning"
-          ? "needs_practice"
-          : "not_started";
+    const mastery = state.mastery === "learning" && state.legacy_mastery === "forgot" ? "not_known" : normalizeMastery(state.mastery);
     const favorite = favorites.has(id);
-    if (mastery === "not_started" && !favorite) continue;
+    const blocked = readBlocked(state);
+    if (mastery === "not_started" && !favorite && blocked === undefined && state.mastery_updated_at == null) continue;
     states[id] = {
       mastery,
       favorite,
+      ...(blocked === undefined ? {} : { blocked }),
       updated_at: isoTimestamp(state.updated_at, nowIso()),
     };
   }
@@ -261,18 +258,14 @@ export function localToAndroidDocument(localState) {
     let id;
     try { id = asQuestionId(idValue); } catch { continue; }
     const state = asState(value);
-    const mastery = MASTERY_VALUES.has(state.mastery)
-      ? state.mastery
-      : state.mastery === "forgot"
-        ? "not_known"
-        : state.mastery === "learning"
-          ? "needs_practice"
-          : "not_started";
+    const mastery = state.mastery === "learning" && state.legacy_mastery === "forgot" ? "not_known" : normalizeMastery(state.mastery);
     const favorite = favorites.has(id);
-    if (mastery === "not_started" && !favorite) continue;
+    const blocked = readBlocked(state);
+    if (mastery === "not_started" && !favorite && blocked !== true) continue;
     states[id] = {
       mastery,
       favorite,
+      ...(blocked === undefined ? {} : { blocked }),
       updatedAt: isoTimestamp(state.updated_at, null),
     };
   }
@@ -295,6 +288,7 @@ export function remoteStatesDocument(entries, format = "daguan-browser-sync") {
     user_state: {
       mastery: entry.mastery,
       favorited_at: entry.favorite ? entry.favorited_at || entry.updated_at || nowIso() : null,
+      ...(entry.blocked === undefined ? {} : { blocked: entry.blocked }),
       updated_at: entry.updated_at,
     },
   }));
@@ -306,17 +300,21 @@ export function remoteStatesDocument(entries, format = "daguan-browser-sync") {
   };
 }
 
-function localEntry(local, id) {
+function localEntry(local, id, favorites) {
   const progress = local.progress?.[id] && typeof local.progress[id] === "object" ? local.progress[id] : {};
-  const favorite = new Set(local.favorites || []).has(id) || progress.favorite === true;
-  const mastery = localMasteryToRemote(progress.mastery);
+  const favorite = favorites.has(id) || progress.favorite === true;
+  const mastery = normalizeMastery(progress.mastery);
+  const blocked = readBlocked(progress) === true;
   const masteryUpdatedAt = timestamp(progress.mastery_updated_at || progress.updated_at);
   const favoriteUpdatedAt = timestamp(progress.favorite_updated_at || progress.updated_at);
   return {
     mastery,
     favorite,
+    blocked,
     masteryUpdatedAt,
     favoriteUpdatedAt,
+    blockedUpdatedAt: timestamp(progress.blocked_updated_at),
+    masteryExplicit: progress.mastery_updated_at != null,
     present: Boolean(Object.keys(progress).length || favorite),
   };
 }
@@ -326,12 +324,9 @@ function remoteEntry(remote) {
   return {
     mastery: remote.mastery || "not_started",
     favorite: remote.favorite === true,
+    blocked: remote.blocked,
     updatedAt,
   };
-}
-
-function changed(a, b) {
-  return a !== b;
 }
 
 function localChange(questionId, field, value, remote, extra = {}) {
@@ -354,6 +349,7 @@ export function buildReconcilePlan(localValue, remoteEntries, knownIds = null, o
   const unknownIds = [];
   const remoteAuthoritative = options.remoteAuthoritative === true;
   const forcedWinner = options.forceWinner === "local" || options.forceWinner === "remote" ? options.forceWinner : null;
+  const favorites = new Set(local.favorites);
   const localIds = new Set([
     ...Object.keys(local.progress || {}).map(String),
     ...(local.favorites || []).map(String),
@@ -366,39 +362,45 @@ export function buildReconcilePlan(localValue, remoteEntries, knownIds = null, o
       continue;
     }
     const incoming = remoteEntry(remoteRaw);
-    const current = localEntry(local, id);
-    const hasLocalMeaningfulState = current.present && (current.mastery !== "not_started" || current.favorite);
-    const masteryDiff = changed(current.mastery, incoming.mastery);
-    const favoriteDiff = changed(current.favorite, incoming.favorite);
-    if (!masteryDiff && !favoriteDiff) continue;
+    const current = localEntry(local, id, favorites);
+    const hasLocalMeaningfulState = current.present && (current.mastery !== "not_started" || current.favorite || current.blocked);
+    const masteryDiff = current.mastery !== incoming.mastery;
+    const favoriteDiff = current.favorite !== incoming.favorite;
+    const incomingBlocked = incoming.blocked === true;
+    const blockedDiff = current.blocked !== incomingBlocked;
+    if (!masteryDiff && !favoriteDiff && !blockedDiff) continue;
 
     if (remoteAuthoritative || forcedWinner === "remote") {
-      if (incoming.mastery !== "not_started") localChanges.push(localChange(id, "mastery", remoteMasteryToLocal(incoming.mastery), remoteRaw, { errorProne: incoming.mastery === "not_known" }));
-      else if (current.mastery !== "not_started") localChanges.push(localChange(id, "mastery", "not_started", remoteRaw));
+      if (masteryDiff) localChanges.push(localChange(id, "mastery", incoming.mastery, remoteRaw, { errorProne: incoming.mastery === "not_known" }));
       if (favoriteDiff) localChanges.push(localChange(id, "favorite", incoming.favorite, remoteRaw));
+      if (blockedDiff && incoming.blocked !== undefined) localChanges.push(localChange(id, "blocked", incomingBlocked, remoteRaw));
       continue;
     }
 
-    const localTime = Math.max(current.masteryUpdatedAt, current.favoriteUpdatedAt);
+    const localTime = Math.max(current.masteryUpdatedAt, current.favoriteUpdatedAt, current.blockedUpdatedAt);
     const remoteTime = incoming.updatedAt;
     if (hasLocalMeaningfulState && remoteTime > 0 && localTime > 0 && localTime !== remoteTime) {
       conflicts.push({
         questionId: id,
-        local: { mastery: current.mastery, favorite: current.favorite, updatedAt: localTime },
-        remote: { mastery: incoming.mastery, favorite: incoming.favorite, updatedAt: remoteTime, updatedAtIso: remoteRaw.updated_at || null },
+        local: { mastery: current.mastery, favorite: current.favorite, blocked: current.blocked, updatedAt: localTime },
+        remote: { mastery: incoming.mastery, favorite: incoming.favorite, blocked: incoming.blocked, updatedAt: remoteTime, updatedAtIso: remoteRaw.updated_at || null },
         defaultWinner: localTime > remoteTime ? "local" : "remote",
       });
     }
     const winner = forcedWinner || (localTime > remoteTime && localTime > 0 ? "local" : "remote");
+    const payload = {};
     if (winner === "local") {
-      const payload = {};
       if (masteryDiff) payload.mastery = current.mastery;
       if (favoriteDiff) payload.is_favorite = current.favorite;
-      if (Object.keys(payload).length) remoteOperations.push({ questionId: id, payload });
     } else {
-      if (masteryDiff) localChanges.push(localChange(id, "mastery", remoteMasteryToLocal(incoming.mastery), remoteRaw, { errorProne: incoming.mastery === "not_known" }));
+      if (masteryDiff) localChanges.push(localChange(id, "mastery", incoming.mastery, remoteRaw, { errorProne: incoming.mastery === "not_known" }));
       if (favoriteDiff) localChanges.push(localChange(id, "favorite", incoming.favorite, remoteRaw));
     }
+    if (blockedDiff) {
+      if (winner === "local" || incoming.blocked === undefined) payload.blocked = current.blocked;
+      else localChanges.push(localChange(id, "blocked", incomingBlocked, remoteRaw));
+    }
+    if (Object.keys(payload).length) remoteOperations.push({ questionId: id, payload });
   }
 
   for (const id of localIds) {
@@ -407,13 +409,14 @@ export function buildReconcilePlan(localValue, remoteEntries, knownIds = null, o
       continue;
     }
     if (!remoteById.has(id)) {
-      const current = localEntry(local, id);
-      if (current.present && (current.mastery !== "not_started" || current.favorite)) {
+      const current = localEntry(local, id, favorites);
+      if (current.present && (current.mastery !== "not_started" || current.favorite || current.blocked || current.masteryExplicit)) {
         if (remoteAuthoritative || forcedWinner === "remote") {
           if (current.mastery !== "not_started") localChanges.push({ questionId: id, field: "mastery", value: "not_started", remoteUpdatedAt: null });
           if (current.favorite) localChanges.push({ questionId: id, field: "favorite", value: false, remoteUpdatedAt: null });
+          if (current.blocked) localChanges.push({ questionId: id, field: "blocked", value: false, remoteUpdatedAt: null });
         } else {
-          remoteOperations.push({ questionId: id, payload: { mastery: current.mastery, is_favorite: current.favorite } });
+          remoteOperations.push({ questionId: id, payload: { mastery: current.mastery, is_favorite: current.favorite, ...(current.blocked ? { blocked: true } : {}) } });
         }
       }
     }
@@ -432,7 +435,7 @@ export function buildReconcilePlan(localValue, remoteEntries, knownIds = null, o
   for (const change of localChanges) {
     localQuestionIds.add(String(change.questionId));
     if (change.field !== "mastery") continue;
-    const remoteValue = localMasteryToRemote(change.value);
+    const remoteValue = normalizeMastery(change.value);
     localMasteryChanges[remoteValue] += 1;
   }
   return {
@@ -469,18 +472,24 @@ export function applyLocalChanges(localValue, changes, metadata = {}) {
       cur.updated_at = Date.now();
       cur.mastery_updated_at = Date.now();
       cur.remote_updated_at = change.remoteUpdatedAt || null;
+      delete cur.legacy_mastery;
       if (change.errorProne === true) cur.error_prone = true;
-      if (change.value === "not_started" && !cur.seen) delete local.progress[id];
-      else local.progress[id] = cur;
+      local.progress[id] = cur;
     }
     if (change.field === "favorite") {
       cur.favorite = change.value === true;
       cur.favorite_updated_at = Date.now();
-      if (cur.favorite) local.progress[id] = cur;
+      local.progress[id] = cur;
       const favorites = new Set(local.favorites);
       if (cur.favorite) favorites.add(id);
       else favorites.delete(id);
       local.favorites = [...favorites].sort((a, b) => Number(a) - Number(b));
+    }
+    if (change.field === "blocked") {
+      cur.blocked = change.value === true;
+      cur.blocked_updated_at = Date.now();
+      cur.updated_at = cur.blocked_updated_at;
+      local.progress[id] = cur;
     }
   }
   if (metadata.remoteActivity) local.remote_activity = metadata.remoteActivity;
@@ -496,12 +505,7 @@ export function applyLocalChanges(localValue, changes, metadata = {}) {
 }
 
 export function buildPullMerge(localState, remoteEntries, knownIds = null) {
-  const local = {
-    ...(localState || {}),
-    progress: { ...(localState?.progress || {}) },
-    favorites: [...(Array.isArray(localState?.favorites) ? localState.favorites : [])].map(String),
-    picked: [...(Array.isArray(localState?.picked) ? localState.picked : [])].map(String),
-  };
+  const local = normalizeLocalState(localState);
   const favorites = new Set(local.favorites);
   const changes = [];
   const unknownIds = [];
@@ -513,21 +517,30 @@ export function buildPullMerge(localState, remoteEntries, knownIds = null) {
     }
     const cur = local.progress[id] && typeof local.progress[id] === "object" ? local.progress[id] : {};
     const remoteTime = parsedTimestamp(remote.updated_at);
-    const localTime = parsedTimestamp(cur.updated_at);
+    const localTime = parsedTimestamp(cur.mastery_updated_at ?? cur.updated_at);
     const canUpdateMastery = localTime == null || (remoteTime != null && remoteTime >= localTime);
-    const localMastery = remote.mastery === "not_known" ? "learning" : remote.mastery === "needs_practice" ? "learning" : remote.mastery === "mastered" ? "mastered" : "not_started";
     const remoteAddsErrorFlag = remote.mastery === "not_known" && cur.error_prone !== true;
-    if (remote.mastery !== "not_started" && canUpdateMastery && (cur.mastery !== localMastery || remoteAddsErrorFlag)) {
+    if (remote.mastery !== "not_started" && canUpdateMastery && (cur.mastery !== remote.mastery || remoteAddsErrorFlag)) {
       local.progress[id] = {
         ...cur,
-        mastery: localMastery,
+        mastery: remote.mastery,
         error_prone: remote.mastery === "not_known" ? true : cur.error_prone === true,
         seen: true,
         updated_at: Date.now(),
+        mastery_updated_at: remote.updated_at || nowIso(),
         remote_updated_at: remote.updated_at || null,
-        remote_mastery: remote.mastery,
       };
+      delete local.progress[id].legacy_mastery;
       changes.push({ question_id: id, type: "mastery", value: local.progress[id].mastery });
+    }
+    const localBlockedTime = parsedTimestamp(cur.blocked_updated_at);
+    if (remote.blocked !== undefined && remote.blocked !== (cur.blocked === true) &&
+        (localBlockedTime == null || (remoteTime != null && remoteTime >= localBlockedTime))) {
+      local.progress[id] = {
+        ...(local.progress[id] || cur), blocked: remote.blocked,
+        blocked_updated_at: remote.updated_at || nowIso(), updated_at: Date.now(),
+      };
+      changes.push({ question_id: id, type: "blocked", value: remote.blocked });
     }
     if (remote.favorite && !favorites.has(id)) {
       favorites.add(id);
@@ -551,11 +564,13 @@ export function buildPushPlan(localState, remoteEntries, knownIds = null) {
     }
     const existing = remote.get(id) || { mastery: "not_started", favorite: false };
     const payload = {};
-    if (incoming.mastery !== "not_started" && incoming.mastery !== existing.mastery) payload.mastery = incoming.mastery;
+    if ((incoming.mastery !== "not_started" || localState?.progress?.[id]?.mastery_updated_at != null) &&
+        incoming.mastery !== existing.mastery) payload.mastery = incoming.mastery;
     if (incoming.favorite && !existing.favorite) payload.is_favorite = true;
+    if (incoming.blocked !== undefined && incoming.blocked !== (existing.blocked === true)) payload.blocked = incoming.blocked;
     if (Object.keys(payload).length) operations.push({ questionId: id, payload });
   }
-  const masteryChanges = { mastered: 0, needs_practice: 0, not_known: 0 };
+  const masteryChanges = { mastered: 0, needs_practice: 0, not_known: 0, not_started: 0 };
   let favoriteAdds = 0;
   for (const operation of operations) {
     if (operation.payload.mastery) masteryChanges[operation.payload.mastery] += 1;

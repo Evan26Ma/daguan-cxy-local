@@ -168,6 +168,10 @@ test("syncOfficialQuestionBank 与 questionBankUpdater 保留 official-mock-orde
 
   const updater = await createQuestionBankUpdater({ dataDir, bundledDataDir: bundled, enabled: true });
   const first = await updater.update();
+  const search = JSON.parse(await fs.readFile(path.join(updater.dataRoot(), "search_v2.json"), "utf8"));
+  assert.ok(search.docs.some(doc => doc[0] === 11215), "active bank includes the updated full-text index");
+  const exam = JSON.parse(await fs.readFile(path.join(updater.dataRoot(), "exam_index.json"), "utf8"));
+  assert.ok(Array.isArray(exam.papers), "active bank includes the exam index");
   assert.deepEqual(
     JSON.parse(await fs.readFile(path.join(updater.dataRoot(), "category_questions.json"), "utf8"))["2528"],
     [11215, 2288],

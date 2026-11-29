@@ -30,6 +30,8 @@ const required = [
   "data/search_index.json",
   "data/search_v2.json",
   "data/exam_index.json",
+  "data/official_lists.json",
+  "data/knowledge_concepts.json",
 ];
 for (const file of required) {
   await access(join(web, file));
@@ -81,6 +83,37 @@ for (const meta of Object.values(manifest.shards || {})) {
 }
 if (questionCount !== manifest.total) {
   throw new Error(`题目总量不一致: manifest=${manifest.total}, actual=${questionCount}`);
+}
+const readData = async file => JSON.parse(await readFile(join(data, file), "utf8"));
+const [officialLists, knowledge] = await Promise.all([
+  readData("official_lists.json"),
+  readData("knowledge_concepts.json"),
+]);
+if (officialLists.version !== 1 || !Array.isArray(officialLists.lists)) throw new Error("官方题单格式不合法");
+const listIds = new Set();
+for (const list of officialLists.lists) {
+  if (!list.id || !list.title || listIds.has(list.id) || !Array.isArray(list.questionIds) ||
+      list.questionIds.some(id => !ids.has(String(id))) || list.questionIds.length !== new Set(list.questionIds).size) {
+    throw new Error(`官方题单索引不一致：${list.id}`);
+  }
+  listIds.add(list.id);
+}
+if (knowledge.version !== 1 || !Array.isArray(knowledge.concepts) || !Array.isArray(knowledge.examQuestions)) {
+  throw new Error("考点图谱格式不合法");
+}
+const conceptIds = new Set(knowledge.concepts.map(concept => concept.id));
+if (conceptIds.size !== knowledge.concepts.length) throw new Error("考点图谱含重复知识点");
+const links = new Map(Object.entries(knowledge.conceptQuestions).map(([id, questionIds]) => [id, new Set(questionIds.map(String))]));
+for (const [questionId, conceptList] of Object.entries(knowledge.questionConcepts)) {
+  if (!ids.has(questionId) || conceptList.some(id => !conceptIds.has(id) || !links.get(id)?.delete(questionId))) {
+    throw new Error(`题目与知识点索引不一致：${questionId}`);
+  }
+}
+if ([...links].some(([id, remaining]) => !conceptIds.has(id) || remaining.size)) throw new Error("考点图谱反向索引不一致");
+for (const entry of knowledge.examQuestions) {
+  if (!ids.has(String(entry.questionId)) || entry.conceptIds.some(id => !conceptIds.has(id))) {
+    throw new Error(`真题考点索引不一致：${entry.questionId}`);
+  }
 }
 for (const file of ["index.html", "legacy.html", "landing.html"]) {
   const html = await readFile(join(web, file), "utf8");

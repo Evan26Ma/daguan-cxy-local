@@ -13,7 +13,7 @@
     return [...selected][0] === correct;
   }
   function patch(ok, current, favorite, at = Date.now()) {
-    return { mastery: ok ? 'mastered' : 'learning', favorite: ok ? favorite === true : true,
+    return { mastery: ok ? 'mastered' : 'not_known', favorite: ok ? favorite === true : true,
       error_prone: ok ? current.error_prone === true : true,
       seen: true, answered: true, last_ok: ok, last_practiced_at: at };
   }

@@ -137,6 +137,8 @@ async function makeBundle(output) {
     ...(await walk(path.join(ROOT, "web"))),
     ...(await walk(path.join(ROOT, "local-server"))),
     ...(await walk(path.join(ROOT, "shared"))),
+    ...["build-exam-truth.mjs", "build-search-index.mjs", "exam-number-truth.json", "exam-number-overrides.json", "pinyin-aliases.json"]
+      .map(name => path.join(ROOT, "tools", name)),
   ].filter((file) => shouldBundle(path.relative(ROOT, file).replaceAll(path.sep, "/")));
   const chunks = [];
   for (const file of files) {

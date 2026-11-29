@@ -7,10 +7,10 @@ import { createStore } from "../local-server/store.mjs";
 import { CxyonlyClient } from "../local-server/cxyonly-client.mjs";
 import { applyLocalChanges, buildPullMerge, buildPushPlan, buildReconcilePlan, localToAndroidDocument, localToRemoteDocument, normalizeLocalState, normalizeRemoteStates } from "../local-server/sync-format.mjs";
 
-test("V2 forgot 状态迁移为 V3 学习中加独立易错", () => {
+test("V2 forgot 状态迁移为 V3 不会并保留独立易错", () => {
   const state = normalizeLocalState({ version: 2, progress: { "7": { mastery: "forgot" } } });
   assert.equal(state.version, 3);
-  assert.equal(state.progress["7"].mastery, "learning");
+  assert.equal(state.progress["7"].mastery, "not_known");
   assert.equal(state.progress["7"].error_prone, true);
   assert.deepEqual(state.annotations, {});
 });

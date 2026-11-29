@@ -180,7 +180,15 @@ export class CxyonlyClient {
     const rawMime = String(response.headers?.get?.("content-type") || "image/jpeg").split(";")[0].trim().toLowerCase();
     const mime = rawMime === "image/jpg" ? "image/jpeg" : rawMime;
     if (!QR_ALLOWED_MIMES.has(mime)) throw new Error(`官方二维码返回了不支持的图片类型：${rawMime || "未知"}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    if (Number(response.headers?.get?.("content-length")) > QR_MAX_IMAGE_BYTES) throw new Error("官方二维码图片大小异常");
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of response.body || []) {
+      length += chunk.byteLength;
+      if (length > QR_MAX_IMAGE_BYTES) throw new Error("官方二维码图片大小异常");
+      chunks.push(chunk);
+    }
+    const bytes = Buffer.concat(chunks);
     if (!bytes.length || bytes.length > QR_MAX_IMAGE_BYTES) throw new Error("官方二维码图片大小异常");
     return `data:${mime};base64,${bytes.toString("base64")}`;
   }

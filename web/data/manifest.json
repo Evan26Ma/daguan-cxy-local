@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "total": 7853,
+  "total": 8073,
   "types": {
-    "subjective": 5590,
-    "single_choice": 2258,
+    "subjective": 5715,
+    "single_choice": 2353,
     "multiple_choice": 5
   },
   "shards": {
@@ -25,7 +25,7 @@
     },
     "模拟哥专区": {
       "file": "shards/模拟哥专区.json",
-      "count": 1252
+      "count": 1472
     },
     "未分类": {
       "file": "shards/未分类.json",

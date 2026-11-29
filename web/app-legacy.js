@@ -2,7 +2,7 @@
   "use strict";
 
   if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=181").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=182").catch(() => {});
   }
 
   const DATA = "./data";
@@ -50,10 +50,12 @@
   };
   const MASTERY_LABEL = {
     not_started: "未开始",
-    learning: "学习中",
+    not_known: "不会",
+    needs_practice: "不熟练",
     mastered: "已掌握",
   };
-  const SHORTCUT_DEFAULTS = Object.freeze({ up: "ArrowUp", down: "ArrowDown", answer: " ", mastery1: "1", mastery2: "2", mastery3: "3", error: "e", favorite: "f", ai: "a", note: "n", copy: "c", help: "?", escape: "Escape", focus: "F6" });
+  const MASTERY_CHOICES = Object.keys(MASTERY_LABEL);
+  const SHORTCUT_DEFAULTS = Object.freeze({ up: "ArrowUp", down: "ArrowDown", answer: " ", mastery1: "1", mastery2: "2", mastery3: "3", mastery4: "4", error: "e", favorite: "f", ai: "a", note: "n", copy: "c", help: "?", escape: "Escape", focus: "F6" });
 
   let uiPrefs = loadUiPrefs();
   let uiBackgroundUrl = "";
@@ -290,14 +292,24 @@
     toast("已回到只读预览模式");
   }
 
+  function canonicalMastery(value) {
+    if (value === "learning") return "needs_practice";
+    if (value === "forgot") return "not_known";
+    return Object.hasOwn(MASTERY_LABEL, value) ? value : "not_started";
+  }
+
+  function normalizeProgressEntry(value) {
+    const legacy = value.mastery === "forgot" || (value.mastery === "learning" && value.legacy_mastery === "forgot");
+    return { ...value, mastery: legacy ? "not_known" : canonicalMastery(value.mastery), error_prone: value.error_prone === true || legacy };
+  }
+
   function loadProgress() {
     try {
       const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}") || {};
       const out = {};
-      for (const [id, value] of Object.entries(raw)) {
+      for (const [id, value] of Object.entries(raw.progress || raw)) {
         if (!value || typeof value !== "object") continue;
-        const legacy = value.mastery === "forgot";
-        out[String(id)] = { ...value, mastery: legacy ? "learning" : ["not_started", "learning", "mastered"].includes(value.mastery) ? value.mastery : "not_started", error_prone: value.error_prone === true || legacy };
+        out[String(id)] = normalizeProgressEntry(value);
       }
       return out;
     } catch {
@@ -316,6 +328,10 @@
     let loaded = {};
     try { loaded = JSON.parse(localStorage.getItem(SHORTCUTS_KEY) || "{}") || {}; }
     catch { loaded = {}; }
+    if (!Object.hasOwn(loaded, "mastery4") && typeof loaded.mastery3 === "string" && loaded.mastery3 !== "3") {
+      loaded.mastery4 = loaded.mastery3;
+      delete loaded.mastery3;
+    }
     const out = { ...SHORTCUT_DEFAULTS, ...loaded };
     // Older builds could persist an empty answer shortcut. Keep Space as the
     // stable default and accept display-style values from old local storage.
@@ -324,7 +340,7 @@
   }
 
   const shortcuts = loadShortcuts();
-  const SHORTCUT_LABELS = Object.freeze({ focus: "进入 / 退出沉浸模式", up: "上一题", down: "下一题", answer: "显示 / 隐藏答案", mastery1: "标记未开始", mastery2: "标记学习中", mastery3: "标记已掌握", error: "切换易错", favorite: "切换收藏", ai: "打开 AI 解答", note: "打开题目批注", copy: "复制本题 Markdown", help: "显示快捷键帮助", escape: "关闭抽屉 / 退出沉浸" });
+  const SHORTCUT_LABELS = Object.freeze({ focus: "进入 / 退出沉浸模式", up: "上一题", down: "下一题", answer: "显示 / 隐藏答案", mastery1: "标记未开始", mastery2: "标记不会", mastery3: "标记不熟练", mastery4: "标记已掌握", error: "切换易错", favorite: "切换收藏", ai: "打开 AI 解答", note: "打开题目批注", copy: "复制本题 Markdown", help: "显示快捷键帮助", escape: "关闭抽屉 / 退出沉浸" });
 
   function shortcutDisplay(key) {
     const normalized = key === "Space" || key === "Spacebar" ? " " : key;
@@ -352,6 +368,7 @@
     Digit1: "1",
     Digit2: "2",
     Digit3: "3",
+    Digit4: "4",
     Digit4: "4",
     Slash: "?",
   });
@@ -830,8 +847,8 @@
     for (const [id, p] of Object.entries(b || {})) {
       if (!p || typeof p !== "object") continue;
       const cur = out[id];
-      if (!cur) out[id] = p;
-      else if (timestampOf(p.updated_at) >= timestampOf(cur.updated_at)) out[id] = { ...cur, ...p };
+      if (!cur) out[id] = normalizeProgressEntry(p);
+      else if (timestampOf(p.updated_at) >= timestampOf(cur.updated_at)) out[id] = normalizeProgressEntry({ ...cur, ...p });
     }
     return out;
   }
@@ -927,7 +944,8 @@
       for (const [id, entry] of Object.entries(journal.questions || {})) {
         const patch = entry && entry.patch;
         if (!patch || !Object.keys(patch).length) continue;
-        state.progress[String(id)] = { ...(state.progress[String(id)] || {}), ...patch };
+        const { reviewed_at, timeZone, ...fields } = patch;
+        state.progress[String(id)] = normalizeProgressEntry({ ...(state.progress[String(id)] || {}), ...fields });
         if (typeof patch.favorite === "boolean") {
           if (patch.favorite) state.favorites.add(String(id));
           else state.favorites.delete(String(id));
@@ -1110,6 +1128,10 @@
 
   function queueQuestionSync(id, patch) {
     const key = String(id);
+    if ("mastery" in patch && !patch.reviewed_at) patch = {
+      ...patch, reviewed_at: new Date().toISOString(),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
     serverQuestionQueue.set(key, { ...(serverQuestionQueue.get(key) || {}), ...patch });
     // 本机已写入、服务端未确认 → 记入待同步日志（内存队列刷新即丢，日志不丢）
     if (PendingSync) { try { PendingSync.queueQuestion(key, patch); } catch {} }
@@ -1805,9 +1827,10 @@ function videoExplanationMarkup(q) {
     const key = String(id);
     const cur = state.progress[key] || {};
     const at = Date.now();
-    const nextMastery = mastery === "forgot" ? "learning" : mastery;
-    if (['learning', 'mastered'].includes(nextMastery)) window.DaguanStudyActivity?.study(key, studyChapterDetails());
-    state.progress[key] = { ...cur, mastery: nextMastery, seen: true, last_practiced_at: at, updated_at: at, mastery_updated_at: at };
+    const nextMastery = canonicalMastery(mastery);
+    if (nextMastery !== "not_started") window.DaguanStudyActivity?.study(key, studyChapterDetails());
+    state.progress[key] = { ...cur, mastery: nextMastery, error_prone: nextMastery === "not_known" || cur.error_prone === true, seen: true, last_practiced_at: at, updated_at: at, mastery_updated_at: at };
+    delete state.progress[key].legacy_mastery;
     queueQuestionSync(key, { mastery: nextMastery, seen: true, last_practiced_at: at });
     saveProgress();
     refreshCardChrome(id);
@@ -1816,6 +1839,42 @@ function videoExplanationMarkup(q) {
       renderListStrip();
     }
     updateChapterHeader();
+  }
+
+  function toggleBlocked(id) {
+    if (!previewPrivateAllowed()) return;
+    const key = String(id);
+    const cur = state.progress[key] || {};
+    const blocked = cur.blocked !== true;
+    const at = Date.now();
+    state.progress[key] = { ...cur, blocked, blocked_updated_at: at, updated_at: at };
+    saveProgress();
+    queueQuestionSync(key, { blocked });
+    renderMasteryChips();
+    renderBlockedSettings();
+    if (state.view === "browse" && state.mode === "list" && !state.specialQueue) renderFeed(true);
+  }
+
+  function renderBlockedSettings() {
+    const list = $("#legacy-blocked-questions");
+    if (!list) return;
+    list.replaceChildren();
+    for (const [id, entry] of Object.entries(state.progress)) {
+      if (entry.blocked !== true) continue;
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.className = "btn ghost";
+      button.type = "button";
+      button.textContent = `恢复题号 ${id}`;
+      button.addEventListener("click", () => toggleBlocked(id));
+      row.append(button);
+      list.append(row);
+    }
+    if (!list.childElementCount) {
+      const row = document.createElement("li");
+      row.textContent = "暂无已拉黑题目。";
+      list.append(row);
+    }
   }
 
   function markSeen(id) {
@@ -1856,11 +1915,11 @@ function videoExplanationMarkup(q) {
       last_ok: !!ok,
       last_practiced_at: at,
       updated_at: at,
-      mastery: cur.mastery || "learning",
+      mastery: cur.mastery || "needs_practice",
       error_prone: ok ? cur.error_prone === true : true,
       ...autoPatch,
     };
-    queueQuestionSync(key, { mastery: state.progress[key].mastery, error_prone: state.progress[key].error_prone === true, seen: true, answered: true, last_ok: !!ok, last_practiced_at: at, ...autoPatch });
+    queueQuestionSync(key, { error_prone: state.progress[key].error_prone === true, seen: true, answered: true, last_ok: !!ok, last_practiced_at: at, ...autoPatch });
     if (automaticSingle) {
       saveFavorites();
       if (!serverStateAvailable) toast('作答状态尚未同步，已保留在本机，将自动重试');
@@ -2086,7 +2145,7 @@ function videoExplanationMarkup(q) {
       const tags = [p.mastery];
       if (p.error_prone) tags.push("易错");
       if (favHas(id)) tags.push("已收藏");
-      const mapped = { not_started: "未开始", learning: "学习中", mastered: "已掌握" };
+      const mapped = { ...MASTERY_LABEL, learning: "不熟练" };
       const norm = f["掌握状态"].map((t) => mapped[t] || t);
       if (!norm.some((t) => tags.includes(t))) return false;
     }
@@ -2097,11 +2156,11 @@ function videoExplanationMarkup(q) {
     return advFilterMatchAnnot(q.id, A || { src: sourceMeta(q).src, chapter: null, kps: [], type: null, methods: [], exam: sourceMeta(q).exam, format: null, difficulty: null });
   }
   function masteryFacetCounts() {
-    const c = { "未开始": 0, "学习中": 0, "已掌握": 0, "易错": 0, "已收藏": 0 };
+    const c = { "未开始": 0, "不会": 0, "不熟练": 0, "已掌握": 0, "易错": 0, "已收藏": 0 };
     const ann = (state.bankTags && state.bankTags.annotations) || {};
     for (const id of Object.keys(ann)) {
       const p = progressOf(id);
-      c[p.mastery === "mastered" ? "已掌握" : p.mastery === "learning" ? "学习中" : "未开始"] += 1;
+      c[MASTERY_LABEL[p.mastery]] += 1;
       if (p.error_prone) c["易错"] += 1;
       if (favHas(id)) c["已收藏"] += 1;
     }
@@ -2610,7 +2669,7 @@ function videoExplanationMarkup(q) {
       return false;
     }
 
-    const ids = state.catQuestions[String(node.id)] || [];
+    const ids = (state.catQuestions[String(node.id)] || []).filter(id => progressOf(id).blocked !== true);
     if (!ids.length) {
       if (!silent) toast("该小节暂无题目");
       return false;
@@ -2635,15 +2694,22 @@ function videoExplanationMarkup(q) {
     return true;
   }
 
-  async function openSpecial(kind) {
-    await ensureIndexes();
-    state.specialQueue = kind;
-    state.currentCatId = null;
-    paintTree();
-    setNavActive(kind);
+  async function loadRetestSummary() {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const response = await fetch(`./api/retest?${new URLSearchParams({ timeZone })}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("暂时无法读取复测计划");
+    return response.json();
+  }
 
-    const ids = Object.keys(state.progress).filter((id) => {
+  async function openSpecial(kind, retestIds = null) {
+    await ensureIndexes();
+    if (kind === "retest" && !retestIds) {
+      try { retestIds = (await loadRetestSummary()).due.map(row => row.id); }
+      catch (error) { toast(error.message); return; }
+    }
+    const ids = retestIds || Object.keys(state.progress).filter((id) => {
       const p = state.progress[id];
+      if (p.blocked === true) return false;
       if (kind === "todo") return p.mastery && p.mastery !== "mastered";
       if (kind === "forgot") return p.error_prone === true;
       return false;
@@ -2652,28 +2718,32 @@ function videoExplanationMarkup(q) {
     // also include seen-but-not-mastered for todo if none marked
     if (kind === "todo" && !ids.length) {
       for (const [id, p] of Object.entries(state.progress)) {
-        if (p.seen && p.mastery !== "mastered") ids.push(id);
+        if (p.seen && p.mastery !== "mastered" && p.blocked !== true) ids.push(id);
       }
     }
 
-    const title = kind === "forgot" ? "易错题" : "未掌握";
+    const title = kind === "retest" ? "到期复测" : kind === "forgot" ? "易错题" : "未掌握";
     state.crumb = title;
     els.crumb.textContent = title + " · 加载中…";
 
     if (!ids.length) {
-      toast(kind === "forgot" ? "还没有标记易错的题" : "还没有未掌握的题");
+      toast(kind === "retest" ? "当前没有到期的复测题" : kind === "forgot" ? "还没有标记易错的题" : "还没有未掌握的题");
       els.crumb.textContent = title;
       setView("home");
       return;
     }
 
-    let qs = await loadQueueQuestions(ids);
+    let qs = await loadQueueQuestions(ids.filter(id => progressOf(id).blocked !== true));
     qs = filterQuestions(qs);
     if (!qs.length) {
       toast("筛选后没有题目");
       setView("home");
       return;
     }
+    state.specialQueue = kind;
+    state.currentCatId = null;
+    paintTree();
+    setNavActive(kind);
     beginBrowse(qs, title, null);
   }
 
@@ -2817,6 +2887,7 @@ function videoExplanationMarkup(q) {
     feedLoading = true;
     const frag = document.createDocumentFragment();
     for (let i = start; i < end; i++) {
+      if (state.currentCatId && !state.specialQueue && progressOf(state.queue[i].id).blocked === true) continue;
       frag.appendChild(buildCard(state.queue[i], i));
     }
     els.qFeed.appendChild(frag);
@@ -2982,17 +3053,30 @@ function videoExplanationMarkup(q) {
     const masteryRow = document.createElement("div");
     masteryRow.className = "mastery-row dg-mastery-control";
     masteryRow.innerHTML = `<span class="mastery-label">掌握程度</span>`;
-    for (const [key, label] of Object.entries({ not_started: "未开始", learning: "学习中", mastered: "已掌握" })) {
+    for (const [index, key] of MASTERY_CHOICES.entries()) {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
-      chip.dataset.shortcutLabel = key === "not_started" ? "mastery1" : key === "learning" ? "mastery2" : "mastery3";
+      chip.dataset.shortcutLabel = `mastery${index + 1}`;
       chip.dataset.mastery = key;
-      chip.innerHTML = shortcutButtonMarkup(label, chip.dataset.shortcutLabel);
+      chip.innerHTML = shortcutButtonMarkup(MASTERY_LABEL[key], chip.dataset.shortcutLabel);
       if (key === mastery) chip.classList.add("active");
       chip.addEventListener("click", () => setMastery(q.id, key));
       masteryRow.appendChild(chip);
     }
+    const blockMenu = document.createElement("details");
+    blockMenu.innerHTML = '<summary>更多</summary>';
+    const blockButton = document.createElement("button");
+    blockButton.type = "button";
+    blockButton.className = "chip";
+    blockButton.textContent = progressOf(q.id).blocked ? "取消拉黑" : "拉黑本题";
+    blockButton.addEventListener("click", () => {
+      toggleBlocked(q.id);
+      blockMenu.open = false;
+      blockButton.textContent = progressOf(q.id).blocked ? "取消拉黑" : "拉黑本题";
+    });
+    blockMenu.append(blockButton);
+    masteryRow.append(blockMenu);
     const errorToggle = document.createElement("button");
     errorToggle.type = "button";
     errorToggle.className = "chip danger";
@@ -3221,6 +3305,8 @@ function videoExplanationMarkup(q) {
     document.querySelectorAll("#single-mastery .chip[data-mastery]").forEach((el) => {
       el.classList.toggle("active", el.dataset.mastery === cur);
     });
+    const button = $("#legacy-block-toggle");
+    if (button) button.textContent = progressOf(q.id).blocked ? "取消拉黑" : "拉黑本题";
   }
 
   function renderListStrip() {
@@ -3231,6 +3317,7 @@ function videoExplanationMarkup(q) {
     for (let i = start; i < end; i++) {
       const q = state.queue[i];
       const p = progressOf(q.id);
+      if (p.blocked && state.currentCatId && !state.specialQueue) continue;
       const b = document.createElement("button");
       b.type = "button";
       b.className = "dot";
@@ -3251,7 +3338,9 @@ function videoExplanationMarkup(q) {
   }
 
   async function go(delta) {
-    const next = state.index + delta;
+    let next = state.index + delta;
+    while (state.currentCatId && !state.specialQueue && next >= 0 && next < state.queue.length &&
+           progressOf(state.queue[next].id).blocked === true) next += delta;
     if ((next >= state.queue.length || next < 0) && state.currentCatId && !state.specialQueue) {
       if (chapterTransitioning) return;
       chapterTransitioning = true;
@@ -3455,7 +3544,7 @@ function videoExplanationMarkup(q) {
     for (const [id, p] of Object.entries(state.progress)) {
       if (p.mastery === "mastered") mastered.push(id);
       else if (p.error_prone === true) forgot.push(id);
-      else if (p.mastery === "learning") learning.push(id);
+      else if (p.mastery === "needs_practice" || p.mastery === "not_known") learning.push(id);
     }
     return { mastered, forgot, learning };
   }
@@ -3530,9 +3619,9 @@ function videoExplanationMarkup(q) {
     } else if (kind === "retest") {
       html = featureShell(
         "错题复测",
-        "重新面对曾经卡住的题目，用间隔复习把薄弱点变成稳定得分。",
-        `<button type="button" class="btn primary" id="feature-start-retest" ${buckets.forgot.length ? "" : "disabled"}>开始复测</button>`,
-        `<section class="feature-panel"><div class="feature-stat-grid">${featureStat("待复测", String(buckets.forgot.length), "道题", "gauge")}${featureStat("复测建议", buckets.forgot.length ? "现在" : "暂无", "基于本机记录", "calendar")}</div>${buckets.forgot.length ? `<div class="retest-callout"><strong>今天适合复习 ${Math.min(10, buckets.forgot.length)} 道错题</strong><span class="muted">先独立作答，再展开解析并重新标记掌握状态。</span></div>` : `<div class="empty-state"><span class="empty-icon">${iconMarkup("gauge")}</span><h2>暂无待复测题目</h2><p>把题目标记为“易错”后，它们会出现在这里。</p></div>`}</section>`
+        "先独立作答，再重新评价掌握程度。",
+        '<button type="button" class="btn primary" id="feature-start-retest" disabled>开始复测</button>',
+        '<section class="feature-panel" id="legacy-retest-status" role="status">正在读取复测计划…</section>'
       );
     } else if (kind === "paper") {
       html = featureShell(
@@ -3575,7 +3664,17 @@ function videoExplanationMarkup(q) {
     if (featureEyebrow) featureEyebrow.textContent = kind === "tools" ? "工具区" : "学习区";
     if (kind === "favorites") $("#feature-open-favorites")?.addEventListener("click", openFavoritesQueue);
     if (kind === "mastery") $("#feature-practice-mastery")?.addEventListener("click", () => openSpecial("todo"));
-    if (kind === "retest") $("#feature-start-retest")?.addEventListener("click", () => openSpecial("forgot"));
+    if (kind === "retest") {
+      const button = $("#feature-start-retest");
+      const panel = $("#legacy-retest-status");
+      void loadRetestSummary().then(summary => {
+        if (!panel.isConnected) return;
+        const due = [...summary.due].sort((a, b) => a.dueDay.localeCompare(b.dueDay));
+        panel.innerHTML = `<div class="feature-stat-grid">${featureStat("待复测", String(due.length), "道题", "gauge")}${featureStat("今日已完成", String(summary.completed.length), "道题", "calendar")}</div>`;
+        button.disabled = !due.length;
+        button.addEventListener("click", () => openSpecial("retest", due.map(row => row.id)));
+      }).catch(error => { if (panel.isConnected) panel.textContent = error.message; });
+    }
     if (kind === "paper") {
       $("#feature-generate-paper")?.addEventListener("click", () => {
         const count = Math.max(5, Math.min(50, Number($("#feature-paper-count")?.value || 20)));
@@ -3746,7 +3845,7 @@ function videoExplanationMarkup(q) {
     for (const [id, p] of Object.entries(state.progress)) {
       if (p.mastery === "mastered") map[id] = "m";
       else if (p.error_prone === true) map[id] = "f";
-      else if (p.mastery === "learning") map[id] = "l";
+      else if (p.mastery === "needs_practice") map[id] = "l";
     }
     return {
       format: "daguan-local-progress",
@@ -3930,17 +4029,13 @@ function videoExplanationMarkup(q) {
   function buildSyncDocument() {
     const states = {};
     for (const [id, p] of Object.entries(state.progress)) {
-      const mastery =
-        p.mastery === "mastered"
-          ? "mastered"
-          : p.mastery === "learning"
-              ? "needs_practice"
-              : "not_started";
+      const mastery = canonicalMastery(p.mastery);
       const favorite = isFavorite(id);
-      if (mastery === "not_started" && !favorite) continue;
+      if (mastery === "not_started" && !favorite && typeof p.blocked !== "boolean" && p.mastery_updated_at == null) continue;
       states[id] = {
         mastery,
         favorite,
+        ...(typeof p.blocked === "boolean" ? { blocked: p.blocked } : {}),
         updated_at: p.updated_at
           ? new Date(timestampOf(p.updated_at)).toISOString()
           : new Date().toISOString(),
@@ -4219,14 +4314,7 @@ function videoExplanationMarkup(q) {
   let reconcilePreview = null;
 
   function syncMasteryLabel(value) {
-    return {
-      mastered: "已掌握",
-      needs_practice: "学习中",
-      learning: "学习中",
-      not_known: "易错",
-      forgot: "易错",
-      not_started: "未开始",
-    }[value] || String(value || "状态变化");
+    return MASTERY_LABEL[canonicalMastery(value)] || String(value || "状态变化");
   }
 
   function syncQuestionPathMap() {
@@ -4379,10 +4467,7 @@ function videoExplanationMarkup(q) {
   }
 
   function remoteMasteryToLocal(value) {
-    if (value === "mastered") return "mastered";
-    if (value === "not_known") return "learning";
-    if (value === "needs_practice") return "learning";
-    return "not_started";
+    return canonicalMastery(value);
   }
 
   function summarizeRemoteSyncDocument(documentValue) {
@@ -4438,6 +4523,10 @@ function videoExplanationMarkup(q) {
           updated_at: Date.now(),
           remote_updated_at: remote.updated_at || remote.updatedAt || null,
         };
+        updated += 1;
+      }
+      if (typeof remote.blocked === "boolean" && remote.blocked !== (cur.blocked === true)) {
+        state.progress[id] = { ...(state.progress[id] || cur), blocked: remote.blocked, updated_at: Date.now() };
         updated += 1;
       }
       if (remote.favorite === true || remote.is_favorite === true || remote.favorited_at) {
@@ -4739,8 +4828,9 @@ function videoExplanationMarkup(q) {
       const key = String(id);
       if (!key || code == null) return;
       if (code === "m" || code === "mastered") map[key] = "mastered";
-      else if (code === "f" || code === "forgot" || code === "not_known") map[key] = "error_prone";
-      else if (code === "l" || code === "learning" || code === "needs_practice") map[key] = "learning";
+      else if (code === "error_prone") map[key] = "error_prone";
+      else if (code === "f" || code === "forgot" || code === "not_known") map[key] = "not_known";
+      else if (code === "l" || code === "learning" || code === "needs_practice") map[key] = "needs_practice";
     };
     if (data && data.states && typeof data.states === "object" && !Array.isArray(data.states)) {
       for (const [id, value] of Object.entries(data.states)) {
@@ -4786,7 +4876,7 @@ function videoExplanationMarkup(q) {
       const mastery = map[id];
       if (!mastery) continue;
       const cur = state.progress[id] || {};
-      state.progress[id] = { ...cur, mastery: mastery === "error_prone" ? "learning" : mastery, error_prone: mastery === "error_prone" ? true : cur.error_prone === true, seen: true, updated_at: Date.now() };
+      state.progress[id] = { ...cur, mastery: mastery === "error_prone" ? (cur.mastery || "needs_practice") : mastery, error_prone: mastery === "not_known" || mastery === "error_prone" || cur.error_prone === true, seen: true, updated_at: Date.now() };
       n += 1;
     }
     for (const id of favorites) state.favorites.add(String(id));
@@ -6019,6 +6109,12 @@ function videoExplanationMarkup(q) {
         setMastery(q.id, el.dataset.mastery);
       });
     });
+    $("#legacy-block-toggle")?.addEventListener("click", event => {
+      const q = currentQ();
+      if (q) toggleBlocked(q.id);
+      event.currentTarget.parentElement.open = false;
+    });
+    $("#legacy-blocked-settings")?.addEventListener("toggle", renderBlockedSettings);
 
     let searchTimer = null;
     els.search.addEventListener("focus", () => prefetchUrl(`${DATA}/search_index.json`), { once: true });
@@ -6037,15 +6133,14 @@ function videoExplanationMarkup(q) {
         if (shortcutMatches(key, shortcuts.up)) { e.preventDefault(); go(-1); return; }
         if (shortcutMatches(key, shortcuts.down)) { e.preventDefault(); go(1); return; }
         if (shortcutMatches(key, shortcuts.answer)) { e.preventDefault(); $("#btn-toggle-answer")?.click(); return; }
-        if (shortcutMatches(key, shortcuts.mastery1)) { e.preventDefault(); $("#single-mastery [data-mastery='not_started']")?.click(); return; }
-        if (shortcutMatches(key, shortcuts.mastery2)) { e.preventDefault(); $("#single-mastery [data-mastery='learning']")?.click(); return; }
-        if (shortcutMatches(key, shortcuts.mastery3)) { e.preventDefault(); $("#single-mastery [data-mastery='mastered']")?.click(); return; }
+        const level = MASTERY_CHOICES.find((_, index) => shortcutMatches(key, shortcuts[`mastery${index + 1}`]));
+        if (level) { e.preventDefault(); $(`#single-mastery [data-mastery='${level}']`)?.click(); return; }
         if (shortcutMatches(key, shortcuts.error)) { e.preventDefault(); $("#single-error-toggle")?.click(); return; }
         if (shortcutMatches(key, shortcuts.favorite)) { e.preventDefault(); $("#btn-toggle-favorite")?.click(); return; }
         if (shortcutMatches(key, shortcuts.ai)) { e.preventDefault(); openAiForQuestion(currentQ()); return; }
         if (shortcutMatches(key, shortcuts.note)) { e.preventDefault(); openNoteForQuestion(currentQ()); return; }
         if (shortcutMatches(key, shortcuts.copy)) { e.preventDefault(); if (currentQ()) copyQuestionMarkdown(currentQ()); return; }
-        if (shortcutMatches(key, shortcuts.help)) { e.preventDefault(); toast("↑/↓ 切题 · 空格 答案 · 1/2/3 掌握 · E 易错 · F 收藏 · A AI · N 批注 · C 复制 · Esc 关闭/退出"); return; }
+        if (shortcutMatches(key, shortcuts.help)) { e.preventDefault(); toast("↑/↓ 切题 · 空格 答案 · 1/2/3/4 掌握 · E 易错 · F 收藏 · A AI · N 批注 · C 复制 · Esc 关闭/退出"); return; }
         return;
       }
       if (state.view !== "browse" || state.mode !== "single") return;
