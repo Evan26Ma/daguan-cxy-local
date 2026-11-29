@@ -7,7 +7,7 @@
   <meta name="description" content="大观园数学题库本地静态刷题站" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./vendor/katex.min.css" />
-    <link rel="stylesheet" href="./legacy.css?v=96" />
+    <link rel="stylesheet" href="./legacy.css?v=97" />
   <link rel="stylesheet" href="./ai-services.css?v=1" />
   <link rel="stylesheet" href="./guides.css?v=2" />
   <link rel="stylesheet" href="./browser-retirement.css?v=1" />
@@ -64,7 +64,7 @@
         <button type="button" class="side-link" id="nav-forgot" data-nav="retest"><svg class="ui-icon"><use href="#icon-gauge"></use></svg><span>错题复测</span></button>
         <button type="button" class="side-link" id="nav-paper" data-nav="paper"><svg class="ui-icon"><use href="#icon-file"></use></svg><span>智能组卷</span></button>
         <button type="button" class="side-link" id="nav-notes" data-nav="notes"><svg class="ui-icon"><use href="#icon-note"></use></svg><span>题目笔记</span></button>
-        <button type="button" class="side-link utility-link" id="nav-sync" data-nav="sync"><svg class="ui-icon"><use href="#icon-cloud-upload"></use></svg><span>同步</span></button>
+        <button type="button" class="side-link utility-link" id="nav-sync" data-nav="sync"><svg class="ui-icon"><use href="#icon-cloud-upload"></use></svg><span>官网同步</span></button>
         <button type="button" class="side-link utility-link" id="nav-settings" data-nav="settings"><svg class="ui-icon"><use href="#icon-palette"></use></svg><span>外观</span></button>
       </div>
 
@@ -151,6 +151,9 @@
           <button type="button" class="btn ghost topbar-filter-trigger" id="btn-adv-filter-top" title="按题源、章节、知识点、题型等条件筛选">
             <svg class="ui-icon"><use href="#icon-grid"></use></svg><span>详细筛选</span>
           </button>
+          <button type="button" class="btn ghost topbar-sync-direct" id="btn-topbar-online-sync" title="微信扫码连接大观园官网，双向同步做题进度">
+            <svg class="ui-icon"><use href="#icon-cloud-upload"></use></svg><span>官网同步</span>
+          </button>
           <button type="button" class="btn ghost topbar-version-switch" id="btn-switch-new" aria-label="切换到新版">切新版</button>
           <div class="topbar-more-wrap">
             <button type="button" class="icon-btn topbar-more-trigger" id="btn-more" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg class="ui-icon"><use href="#icon-more"></use></svg><span>更多</span></button>
@@ -195,9 +198,9 @@
           <section class="home-sync" aria-labelledby="home-sync-title">
             <div class="home-sync-head">
               <div>
-                <p class="home-sync-kicker">数据同步中心</p>
-                <h2 id="home-sync-title">本地刷题，官网一键互通</h2>
-                <p class="muted home-sync-desc">刷题留在本地，中控台负责读取官网状态、保存进度和安全同步。</p>
+                <p class="home-sync-kicker">与大观园官网互通 · 支持微信扫码</p>
+                <h2 id="home-sync-title">微信扫码登录，官网进度一键互通</h2>
+                <p class="muted home-sync-desc">支持直接扫描大观园官方微信二维码绑定账号，双向同步掌握状态、收藏与最近学习。</p>
               </div>
               <div class="sync-status-badge" id="home-sync-badge" data-state="setup" role="status">
                 <span class="sync-status-dot" aria-hidden="true"></span>
@@ -603,26 +606,38 @@
     <section class="setup-step" data-setup-step="2" hidden>
       <span class="setup-step-number">2</span>
       <div class="setup-step-content">
-        <h3>配置大观园登录</h3>
-        <p>登录信息只提交给本机中控台，由中控台调用大观园登录接口。Token 不会返回给网页，也不会进入导出文件。</p>
-        <div class="setup-form-grid">
-          <div>
-            <label class="field-label" for="setup-login-code">登录码</label>
-            <input id="setup-login-code" class="import-area" type="password" placeholder="输入大观园登录码" autocomplete="one-time-code" />
-          </div>
-          <div>
-            <label class="field-label" for="setup-login-username">账号（可选）</label>
-            <input id="setup-login-username" class="import-area" placeholder="接口要求账号时填写" autocomplete="username" />
-          </div>
-          <div>
-            <label class="field-label" for="setup-login-password">密码（可选）</label>
-            <input id="setup-login-password" class="import-area" type="password" placeholder="接口要求密码时填写" autocomplete="current-password" />
+        <h3>微信扫码登录大观园</h3>
+        <p>打开手机微信扫描下方官方二维码即可完成登录；登录凭证只保存在本机中控台，不会进入导出文件。</p>
+        <div class="legacy-qr-stage" id="setup-qr-box">
+          <div class="legacy-qr-frame"><img id="setup-qr-image" alt="大观园官网微信扫码登录二维码" hidden /><span id="setup-qr-placeholder">正在加载二维码…</span></div>
+          <div class="legacy-qr-meta">
+            <strong id="setup-qr-hint" role="status" aria-live="polite">正在向官网获取微信登录二维码…</strong>
+            <button type="button" class="btn" id="btn-setup-qr-refresh">刷新二维码</button>
           </div>
         </div>
+        <details class="legacy-code-fallback">
+          <summary>扫码不便？改用公众号登录码</summary>
+          <div class="setup-form-grid">
+            <div>
+              <label class="field-label" for="setup-login-code">登录码</label>
+              <input id="setup-login-code" class="import-area" type="password" placeholder="输入大观园登录码" autocomplete="one-time-code" />
+            </div>
+            <div>
+              <label class="field-label" for="setup-login-username">账号（可选）</label>
+              <input id="setup-login-username" class="import-area" placeholder="接口要求账号时填写" autocomplete="username" />
+            </div>
+            <div>
+              <label class="field-label" for="setup-login-password">密码（可选）</label>
+              <input id="setup-login-password" class="import-area" type="password" placeholder="接口要求密码时填写" autocomplete="current-password" />
+            </div>
+          </div>
+          <div class="tutorial-actions" style="margin-top: 10px;">
+            <button type="button" class="btn primary" id="btn-setup-login">使用登录码验证</button>
+          </div>
+        </details>
         <p class="setup-feedback" id="setup-login-feedback" role="status" aria-live="polite"></p>
         <div class="tutorial-actions">
           <button type="button" class="btn" data-setup-prev="1">上一步</button>
-          <button type="button" class="btn primary" id="btn-setup-login">保存并登录</button>
         </div>
       </div>
     </section>
@@ -799,7 +814,7 @@
   <script defer src="./source-taxonomy.js?v=1"></script>
   <script defer src="./vendor/purify.min.js"></script>
   <script defer src="./safe-render.js?v=5"></script>
-  <script defer src="./app-legacy.js?v=128"></script>
+  <script defer src="./app-legacy.js?v=129"></script>
     <script defer src="./remote-access.js?v=2"></script>
   <script defer src="./browser-retirement.js?v=1"></script>
 </body>

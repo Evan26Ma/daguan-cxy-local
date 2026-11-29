@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="./assets/landing/local-mark.png" />
   <link rel="stylesheet" href="./design-tokens.css?v=3" />
   <link rel="stylesheet" href="./vendor/katex.min.css" />
-  <link rel="stylesheet" href="./styles-new.css?v=128" />
+  <link rel="stylesheet" href="./styles-new.css?v=129" />
   <link rel="stylesheet" href="./study-report.css?v=1" />
   <link rel="stylesheet" href="./study-journal.css?v=1" />
   <link rel="stylesheet" href="./ai-services.css?v=1" />
@@ -33,7 +33,13 @@
         </a>
       </div>
       <button type="button" class="btn btn-secondary topbar-search-trigger" id="btn-global-search" data-app-action="open-search" aria-label="全库搜索">⌕ <span>搜索题目</span><kbd>/</kbd></button>
-      <button type="button" class="btn btn-secondary topbar-version-switch" id="btn-switch-legacy" onclick="App.switchToLegacy()">切换旧版</button>
+      <div class="topbar-trailing">
+        <button type="button" class="btn btn-secondary topbar-sync-trigger" id="btn-topbar-sync" onclick="App.openSyncCenter()" title="微信扫码连接大观园官网，双向同步做题进度与收藏">
+          <span class="topbar-sync-dot" id="topbar-sync-dot" data-state="idle" aria-hidden="true"></span>
+          <span id="topbar-sync-label">官网同步</span>
+        </button>
+        <button type="button" class="btn btn-secondary topbar-version-switch" id="btn-switch-legacy" onclick="App.switchToLegacy()">切换旧版</button>
+      </div>
 
     </header>
 
@@ -83,6 +89,17 @@
             <span class="nav-text">记录</span>
           </button>
           <button type="button" class="nav-item" data-view="history"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-text">历史</span></button>
+
+          <button type="button" class="nav-item" data-view="sync">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+              <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/>
+              <path d="M21 21v-5h-5"/>
+            </svg>
+            <span class="nav-text">官网同步</span>
+            <span class="nav-sync-pill" id="nav-sync-pill" hidden></span>
+          </button>
 
           <button type="button" class="nav-item" data-view="tools">
             <svg class="nav-icon" viewBox="0 0 24 24">
@@ -167,7 +184,7 @@
   <script defer src="./new-state.js?v=2"></script>
   <script defer src="./new-ai.js?v=4"></script>
   <script defer src="./search-core.js?v=2"></script>
-  <script defer src="./app-new.js?v=164"></script>
+  <script defer src="./app-new.js?v=165"></script>
   <script defer src="./remote-access.js?v=2"></script>
   <script defer src="./browser-retirement.js?v=1"></script>
 </body>

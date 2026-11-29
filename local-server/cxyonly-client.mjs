@@ -22,6 +22,10 @@ function redactSecrets(value) {
     .map(([key, entry]) => [key, redactSecrets(entry)]));
 }
 
+const QR_ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const QR_MAX_IMAGE_BYTES = 512 * 1024;
+const QR_MAX_SESSIONS = 20;
+
 export class CxyonlyClient {
   constructor({ store, baseUrl = DEFAULT_BASE_URL, fetchImpl = fetch, timeoutMs = 20_000 } = {}) {
     this.store = store;
@@ -29,6 +33,7 @@ export class CxyonlyClient {
     this.fetchImpl = fetchImpl;
     this.timeoutMs = Math.max(1000, Number(timeoutMs) || 20_000);
     this.csrfToken = null;
+    this.qrSessions = new Map();
   }
 
   async fetchWithDiagnostics(url, options = {}) {
@@ -106,25 +111,7 @@ export class CxyonlyClient {
     return this.csrfToken;
   }
 
-  async login(credentials = {}) {
-    const payload = credentials.payload && typeof credentials.payload === "object"
-      ? credentials.payload
-      : credentials.code
-        ? { verification_code: String(credentials.code).trim(), login_mode: "new" }
-        : Object.fromEntries(Object.entries({
-            username: credentials.username,
-            password: credentials.password,
-          }).filter(([, value]) => value != null && String(value) !== ""));
-    if (!Object.keys(payload).length) throw new Error("请输入登录码或账号信息");
-    const response = await this.fetchWithDiagnostics(this.apiUrl("/auth/login"), {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const text = await response.text();
-    let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
-    if (!response.ok) throw new Error(textOf(data) || `登录失败（HTTP ${response.status}）`);
+  async saveTokenFromAuthResponse(data) {
     const token = tokenFrom(data);
     if (!token) throw new Error("登录成功响应中没有找到 Token，请检查大观园登录接口格式");
     const previous = await this.integration();
@@ -146,10 +133,175 @@ export class CxyonlyClient {
       updated_at: new Date().toISOString(),
       ...(previous?.last_pull_at ? { last_pull_at: previous.last_pull_at } : {}),
       ...(previous?.last_push_at ? { last_push_at: previous.last_push_at } : {}),
+      ...(previous?.last_reconcile_at ? { last_reconcile_at: previous.last_reconcile_at } : {}),
     });
-    this.csrfToken = null;
-    if (typeof data?.csrf_token === "string" && data.csrf_token) this.csrfToken = data.csrf_token;
+    const unwrapped = unwrapData(data);
+    this.csrfToken = typeof unwrapped?.csrf_token === "string" && unwrapped.csrf_token
+      ? unwrapped.csrf_token
+      : (typeof data?.csrf_token === "string" && data.csrf_token ? data.csrf_token : null);
     return { profile: safeProfile };
+  }
+
+  pruneQrSessions() {
+    const now = Date.now();
+    for (const [id, entry] of this.qrSessions) {
+      if (now >= entry.expiresAt) this.qrSessions.delete(id);
+    }
+    while (this.qrSessions.size >= QR_MAX_SESSIONS) {
+      const oldest = this.qrSessions.keys().next().value;
+      if (!oldest) break;
+      this.qrSessions.delete(oldest);
+    }
+  }
+
+  trustedQrImageUrl(rawUrl) {
+    let parsed;
+    try { parsed = new URL(String(rawUrl || ""), `${this.baseUrl}/`); }
+    catch { throw new Error("官网返回的二维码地址无效"); }
+    if (parsed.username || parsed.password) throw new Error("二维码地址包含非法凭据");
+    let baseOrigin = "";
+    try { baseOrigin = new URL(this.baseUrl).origin; } catch {}
+    if (baseOrigin && parsed.origin === baseOrigin) return parsed.href;
+    const host = parsed.hostname.toLowerCase();
+    const trustedHost = host === "mp.weixin.qq.com"
+      || host.endsWith(".weixin.qq.com")
+      || host === "cxyonly.fans"
+      || host.endsWith(".cxyonly.fans");
+    if (parsed.protocol !== "https:" || !trustedHost) {
+      throw new Error(`不受信任的二维码图片来源：${parsed.origin}`);
+    }
+    return parsed.href;
+  }
+
+  async fetchQrImageDataUrl(rawUrl) {
+    const target = this.trustedQrImageUrl(rawUrl);
+    const response = await this.fetchWithDiagnostics(target, { redirect: "error" });
+    if (!response.ok) throw new Error(`获取官方微信二维码失败（HTTP ${response.status}）`);
+    const rawMime = String(response.headers?.get?.("content-type") || "image/jpeg").split(";")[0].trim().toLowerCase();
+    const mime = rawMime === "image/jpg" ? "image/jpeg" : rawMime;
+    if (!QR_ALLOWED_MIMES.has(mime)) throw new Error(`官方二维码返回了不支持的图片类型：${rawMime || "未知"}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > QR_MAX_IMAGE_BYTES) throw new Error("官方二维码图片大小异常");
+    return `data:${mime};base64,${bytes.toString("base64")}`;
+  }
+
+  async createQrSession() {
+    this.pruneQrSessions();
+    const response = await this.fetchWithDiagnostics(this.apiUrl("/auth/wechat-qr/sessions"), {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+    });
+    const text = await response.text();
+    let payload = null;
+    try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
+    if (!response.ok) {
+      const error = new Error(textOf(payload) || `无法创建微信扫码会话（HTTP ${response.status}）`);
+      error.status = response.status;
+      throw error;
+    }
+    const session = unwrapData(payload);
+    const sessionId = String(session?.session_id || "").trim();
+    const pollToken = String(session?.poll_token || "").trim();
+    const qrImageUrl = String(session?.qr_image_url || "").trim();
+    const expiresAt = Date.parse(session?.expires_at || "");
+    if (!/^[A-Za-z0-9_-]{4,128}$/.test(sessionId) || !pollToken || !qrImageUrl || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+      throw new Error("官网返回的扫码会话格式无效或已过期");
+    }
+    const qrImageDataUrl = await this.fetchQrImageDataUrl(qrImageUrl);
+    const pollIntervalMs = Math.max(800, Math.min(10_000, Number(session?.poll_interval_ms) || 1500));
+    this.qrSessions.set(sessionId, { sessionId, pollToken, expiresAt, pollIntervalMs, consuming: null });
+    return {
+      sessionId,
+      qrImageDataUrl,
+      expiresAt: new Date(expiresAt).toISOString(),
+      pollIntervalMs,
+    };
+  }
+
+  async pollQrSession(sessionId) {
+    const id = String(sessionId || "").trim();
+    if (!/^[A-Za-z0-9_-]{4,128}$/.test(id)) {
+      const error = new Error("扫码会话 ID 无效");
+      error.status = 400;
+      throw error;
+    }
+    const entry = this.qrSessions.get(id);
+    if (!entry || Date.now() >= entry.expiresAt) {
+      this.qrSessions.delete(id);
+      return { status: "expired" };
+    }
+    if (entry.consuming) return entry.consuming;
+    const response = await this.fetchWithDiagnostics(this.apiUrl(`/auth/wechat-qr/sessions/${encodeURIComponent(id)}`), {
+      headers: { Accept: "application/json", "X-WeChat-QR-Poll-Token": entry.pollToken },
+    });
+    const text = await response.text();
+    let payload = null;
+    try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
+    if (response.status === 404 || response.status === 410) {
+      this.qrSessions.delete(id);
+      return { status: "expired" };
+    }
+    if (!response.ok) {
+      const error = new Error(textOf(payload) || `查询扫码状态失败（HTTP ${response.status}）`);
+      error.status = response.status;
+      throw error;
+    }
+    const data = unwrapData(payload);
+    if (data?.status === "expired") {
+      this.qrSessions.delete(id);
+      return { status: "expired" };
+    }
+    if (data?.status === "scanned") {
+      entry.consuming = (async () => {
+        const consumeResponse = await this.fetchWithDiagnostics(this.apiUrl(`/auth/wechat-qr/sessions/${encodeURIComponent(id)}/consume`), {
+          method: "POST",
+          headers: { Accept: "application/json", "X-WeChat-QR-Poll-Token": entry.pollToken },
+        });
+        const consumeText = await consumeResponse.text();
+        let consumePayload = null;
+        try { consumePayload = consumeText ? JSON.parse(consumeText) : null; } catch { consumePayload = null; }
+        if (!consumeResponse.ok) {
+          const error = new Error(textOf(consumePayload) || `确认扫码登录失败（HTTP ${consumeResponse.status}）`);
+          error.status = consumeResponse.status;
+          throw error;
+        }
+        const saved = await this.saveTokenFromAuthResponse(consumePayload);
+        this.qrSessions.delete(id);
+        return { status: "authenticated", profile: saved.profile };
+      })();
+      try {
+        return await entry.consuming;
+      } catch (error) {
+        entry.consuming = null;
+        throw error;
+      }
+    }
+    return {
+      status: String(data?.status || "pending"),
+      expiresAt: data?.expires_at || new Date(entry.expiresAt).toISOString(),
+    };
+  }
+
+  async login(credentials = {}) {
+    const payload = credentials.payload && typeof credentials.payload === "object"
+      ? credentials.payload
+      : credentials.code
+        ? { verification_code: String(credentials.code).trim(), login_mode: "new" }
+        : Object.fromEntries(Object.entries({
+            username: credentials.username,
+            password: credentials.password,
+          }).filter(([, value]) => value != null && String(value) !== ""));
+    if (!Object.keys(payload).length) throw new Error("请输入登录码或账号信息");
+    const response = await this.fetchWithDiagnostics(this.apiUrl("/auth/login"), {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+    if (!response.ok) throw new Error(textOf(data) || `登录失败（HTTP ${response.status}）`);
+    return this.saveTokenFromAuthResponse(data);
   }
 
   async status() {

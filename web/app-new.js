@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=180").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=181").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -630,8 +630,15 @@ class UIRenderer {
                 </div>
 
                 <section class="home-sync-card" aria-labelledby="home-sync-title">
-                    <div><p class="guide-kicker">官网同步</p><h2 id="home-sync-title">本地刷题，按需同步进度</h2><p id="home-sync-status" role="status">学习记录自动保存在本机。正在检查官网连接…</p></div>
-                    <div class="home-sync-actions"><button type="button" class="btn btn-primary" onclick="App.openSyncCenter()">同步进度</button><button type="button" class="btn btn-secondary" onclick="App.showUserGuide()">使用教程</button></div>
+                    <div>
+                        <p class="guide-kicker">与大观园官网互通 · 支持微信扫码</p>
+                        <h2 id="home-sync-title">扫码登录大观园官网，双向同步做题进度与收藏</h2>
+                        <p id="home-sync-status" role="status">学习记录实时保存在本机。打开微信扫一扫官方二维码即可跨设备同步进度。</p>
+                    </div>
+                    <div class="home-sync-actions">
+                        <button type="button" class="btn btn-primary" id="btn-home-open-sync" onclick="App.openSyncCenter()">扫码同步官网</button>
+                        <button type="button" class="btn btn-secondary" onclick="App.showUserGuide()">使用教程</button>
+                    </div>
                 </section>
 
                 <h2 class="text-section-title" style="margin-bottom: var(--spacing-l);">科目浏览</h2>
@@ -2272,35 +2279,10 @@ class UIRenderer {
                 <div class="card tool-card">
                     <div class="tool-row">
                         <div class="tool-info">
-                            <h2 class="text-section-title">官网同步</h2>
-                            <p>先检查本地和官网两边变化，确认后再同步。</p>
+                            <h2 class="text-section-title">官网同步（微信扫码）</h2>
+                            <p>抓取大观园官方微信二维码扫码绑定账号，先预览本地与官网差异，确认后再双向同步。</p>
                         </div>
-                        <button type="button" class="btn btn-secondary" id="sync-toggle-btn" onclick="App.openSyncCenter()">打开同步向导</button>
-                    </div>
-                    <div class="tool-panel sync-wizard hidden" id="sync-panel">
-                        <nav class="guide-step-nav" aria-label="官网同步步骤"><button type="button" data-guide-nav="sync" data-step="1">1 登录</button><button type="button" data-guide-nav="sync" data-step="2">2 只读检查</button><button type="button" data-guide-nav="sync" data-step="3">3 核对变化</button><button type="button" data-guide-nav="sync" data-step="4">4 确认写入</button></nav><p class="guide-step-live" id="sync-step-live" aria-live="polite"></p><button type="button" class="btn btn-text btn-sm" id="sync-restart">从头再看</button>
-                        <section data-guide-panel="sync" data-step="1" class="guide-panel"><h3>连接官网账号</h3><p>输入官网登录码；如果使用账号密码，请同时填写密码。先验证登录，后续检查只会读取数据。</p>
-                        <div class="sync-status" id="sync-status">正在检查官网连接…</div>
-                        <div class="tool-controls">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-status">检查状态</button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-login">配置登录</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="App.showUserGuide()">同步教程</button>
-                        </div>
-                        <form class="tool-controls hidden" id="sync-login-form">
-                            <label>登录码 / 账号
-                                <input type="text" id="sync-login-user" placeholder="官网登录码或用户名" autocomplete="off" />
-                            </label>
-                            <label>密码（登录码方式可留空）
-                                <input type="password" id="sync-login-pass" placeholder="账号密码方式时填写" autocomplete="off" />
-                            </label>
-                            <button type="submit" class="btn btn-primary btn-sm">保存登录配置</button>
-                        </form>
-                        </section><section data-guide-panel="sync" data-step="2" class="guide-panel"><h3>只读检查两边进度</h3><p>这一步读取本地和官网进度，不会写入。首次同步会先保留快照；日常同步也会先预览冲突。</p>
-                        <div class="tool-controls"><button type="button" class="btn btn-primary btn-sm" id="btn-sync-preview" disabled>检查同步内容</button></div></section><section data-guide-panel="sync" data-step="3" class="guide-panel"><h3>核对变化和冲突</h3><p>先看更新方向和题号。冲突可以选择保留较新状态、以官网为准或以本地为准；更改选择会重新检查。</p>
-                        <div class="sync-flow-card" id="sync-flow-card" data-state="idle" aria-live="polite"><strong id="sync-summary">还没有检查同步内容</strong><p id="sync-summary-note">检查会读取官网和本地进度，确认前不会修改学习进度。</p></div>
-                        <div id="sync-conflict-wrap" hidden><label for="sync-conflict-winner">冲突处理</label><select id="sync-conflict-winner"><option value="latest">保留更新时间较新的状态</option><option value="remote">以官网为准</option><option value="local">以本地为准</option></select></div>
-                        <details id="sync-detail" hidden><summary>查看变化题号</summary><div id="sync-detail-content"></div></details>
-                        <button type="button" class="btn btn-primary" id="sync-review-next" disabled>已核对，下一步</button></section><section data-guide-panel="sync" data-step="4" class="guide-panel"><h3>由你确认写入</h3><p>点击下方按钮才会应用本次预览。备份与冲突处理仍由现有同步流程执行；失败后重新检查再确认。</p><button type="button" class="btn btn-primary btn-sm" id="btn-sync-apply" hidden disabled>确认同步</button></section><div class="tool-result" id="sync-result" role="status"></div>
+                        <button type="button" class="btn btn-primary" id="sync-toggle-btn" onclick="App.openSyncCenter()">进入官网同步</button>
                     </div>
                 </div>
 
@@ -2320,20 +2302,130 @@ class UIRenderer {
         this.bindToolActions();
     }
 
+    static renderSyncCenter() {
+        const main = document.getElementById('app-main');
+        if (!main) return;
+        main.innerHTML = `
+            <div class="sync-center-page" id="sync-panel">
+                <header class="sync-center-header">
+                    <div>
+                        <p class="guide-kicker">大观园官网数据互通</p>
+                        <h1>官网同步中心</h1>
+                        <p class="text-meta">支持直接抓取官方微信二维码扫码登录，与 cxyonly.fans 双向同步做题进度、收藏与最近学习位置。</p>
+                        <div class="sync-center-badges">
+                            <span class="sync-pill" data-tone="brand">✓ 官方微信扫码直连</span>
+                            <span class="sync-pill">✓ 先只读预览，确认才写入</span>
+                            <span class="sync-pill">✓ 同步前自动保留双端备份</span>
+                        </div>
+                    </div>
+                    <div class="tool-controls">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('tools')">备份工具</button>
+                        <button type="button" class="btn btn-text btn-sm" onclick="App.showUserGuide()">同步说明</button>
+                    </div>
+                </header>
+
+                <section class="card sync-account-card" aria-labelledby="sync-account-heading">
+                    <div class="sync-card-head">
+                        <h2 id="sync-account-heading">1. 连接大观园官网账号</h2>
+                        <span class="sync-pill" id="sync-account-badge">正在检查连接…</span>
+                    </div>
+                    <div class="sync-status" id="sync-status" style="margin-bottom: 12px;">正在检查本地服务与官网连接状态…</div>
+
+                    <div class="sync-connected-bar" id="sync-connected-bar" hidden>
+                        <div>
+                            <strong id="sync-connected-user">已绑定大观园官网账号</strong>
+                            <p class="text-helper" id="sync-connected-meta" style="margin: 4px 0 0;">下方可直接点击「检查两边变化」核对最新进度。</p>
+                        </div>
+                        <div class="tool-controls">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-relogin">重新扫码 / 切换账号</button>
+                            <button type="button" class="btn btn-text btn-sm" id="btn-sync-logout">退出绑定</button>
+                        </div>
+                    </div>
+
+                    <div class="sync-qr-box" id="sync-qr-box">
+                        <div class="sync-qr-layout">
+                            <div class="sync-qr-frame" id="sync-qr-frame" data-state="loading">
+                                <div class="sync-qr-skeleton" id="sync-qr-skeleton">正在加载官方二维码…</div>
+                                <img id="sync-qr-image" class="sync-qr-image" alt="大观园官网微信扫码登录二维码" hidden />
+                                <div class="sync-qr-overlay" id="sync-qr-overlay" hidden>
+                                    <strong id="sync-qr-overlay-title">二维码已失效</strong>
+                                    <button type="button" class="btn btn-primary btn-sm" id="btn-sync-qr-refresh">刷新二维码</button>
+                                </div>
+                            </div>
+                            <div class="sync-qr-copy">
+                                <h3>打开手机微信扫一扫</h3>
+                                <p>直接扫描左侧大观园官方二维码完成登录（未关注服务号时按提示关注即可自动绑定原账号）。登录凭证仅保存在本机数据目录。</p>
+                                <p class="sync-qr-hint" id="sync-qr-hint" aria-live="polite">正在向大观园官网请求登录二维码…</p>
+                                <div class="tool-controls">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-qr-reload">刷新二维码</button>
+                                    <button type="button" class="btn btn-text btn-sm" id="btn-sync-login">扫码不便？改用公众号登录码</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="tool-controls hidden" id="sync-login-form" style="margin-top: 14px;">
+                        <label>公众号登录码 / 账号
+                            <input type="text" id="sync-login-user" placeholder="粘贴公众号回复「大观园」收到的登录码" autocomplete="off" />
+                        </label>
+                        <label>密码（登录码方式留空）
+                            <input type="password" id="sync-login-pass" placeholder="账号密码方式时填写" autocomplete="off" />
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-sm">验证并保存</button>
+                    </form>
+                </section>
+
+                <section class="card sync-reconcile-card" aria-labelledby="sync-reconcile-heading">
+                    <div class="sync-card-head">
+                        <h2 id="sync-reconcile-heading">2. 检查差异并确认同步</h2>
+                        <button type="button" class="btn btn-text btn-sm" id="btn-sync-status">刷新状态</button>
+                    </div>
+                    <div class="sync-flow-card" id="sync-flow-card" data-state="idle" aria-live="polite">
+                        <strong id="sync-summary">还没有检查同步内容</strong>
+                        <p id="sync-summary-note">扫码连接官网后点击「检查两边变化」，先只读对比掌握状态与收藏，确认无误再执行同步。</p>
+                    </div>
+                    <div class="sync-primary-bar">
+                        <button type="button" class="btn btn-primary" id="btn-sync-preview" disabled>检查两边变化</button>
+                        <button type="button" class="btn btn-primary" id="btn-sync-apply" hidden disabled>确认同步</button>
+                    </div>
+                    <div id="sync-conflict-wrap" hidden style="margin-top: 12px;">
+                        <label for="sync-conflict-winner">冲突处理策略</label>
+                        <select id="sync-conflict-winner">
+                            <option value="latest">保留更新时间较新的状态（推荐）</option>
+                            <option value="remote">冲突项以官网为准</option>
+                            <option value="local">冲突项以本地为准</option>
+                        </select>
+                    </div>
+                    <details id="sync-detail" hidden style="margin-top: 12px;">
+                        <summary>展开查看变化题号明细</summary>
+                        <div id="sync-detail-content"></div>
+                    </details>
+                    <div class="tool-result" id="sync-result" role="status"></div>
+                    <p class="text-helper" style="margin-top: 10px;">说明：官网同步范围包含题目掌握状态、收藏与最近学习位置；本机易错标记、个人批注及 AI 对话仅保留在本机，不会上传。</p>
+                </section>
+            </div>
+        `;
+        this.bindSyncCenterActions();
+        void App.syncStatus();
+    }
+
+    static bindSyncCenterActions() {
+        document.getElementById('btn-sync-status')?.addEventListener('click', () => App.syncStatus());
+        document.getElementById('btn-sync-login')?.addEventListener('click', () => App.syncOpenLogin());
+        document.getElementById('sync-login-form')?.addEventListener('submit', (event) => App.syncLogin(event));
+        document.getElementById('btn-sync-qr-refresh')?.addEventListener('click', () => App.startQrLogin());
+        document.getElementById('btn-sync-qr-reload')?.addEventListener('click', () => App.startQrLogin());
+        document.getElementById('btn-sync-relogin')?.addEventListener('click', () => App.syncShowQrSwitch());
+        document.getElementById('btn-sync-logout')?.addEventListener('click', () => App.syncLogout());
+        document.getElementById('btn-sync-preview')?.addEventListener('click', () => App.syncReconcilePreview());
+        document.getElementById('btn-sync-apply')?.addEventListener('click', () => App.syncReconcileApply());
+        document.getElementById('sync-conflict-winner')?.addEventListener('change', () => App.syncReconcilePreview());
+    }
+
     static bindToolActions() {
         document.getElementById('btn-generate-paper')?.addEventListener('click', () => App.generatePaper());
         document.getElementById('btn-export-go')?.addEventListener('click', () => App.exportQuestions());
         document.getElementById('btn-export-download')?.addEventListener('click', () => App.exportQuestions({ download: true }));
-        document.getElementById('btn-sync-status')?.addEventListener('click', () => App.syncStatus());
-        document.getElementById('btn-sync-login')?.addEventListener('click', () => App.syncOpenLogin());
-        document.getElementById('sync-login-form')?.addEventListener('submit', (event) => App.syncLogin(event));
-        document.getElementById('btn-sync-preview')?.addEventListener('click', () => App.syncReconcilePreview());
-        document.getElementById('btn-sync-apply')?.addEventListener('click', () => App.syncReconcileApply());
-        document.getElementById('sync-conflict-winner')?.addEventListener('change', () => App.syncReconcilePreview());
-        document.querySelectorAll('[data-guide-nav="sync"]').forEach(button => button.addEventListener('click', () => App.selectGuideStep('sync', button.dataset.step, 4)));
-        document.getElementById('sync-restart')?.addEventListener('click', () => App.selectGuideStep('sync', 1, 4));
-        document.getElementById('sync-review-next')?.addEventListener('click', () => App.selectGuideStep('sync', 4, 4));
-        App.selectGuideStep('sync', App.guideStep('sync', 4), 4);
         document.getElementById('migration-backup-saved')?.addEventListener('change', (event) => {
             const button = document.getElementById('btn-migration-apply');
             if (button) button.disabled = !event.target.checked;
@@ -2557,8 +2649,9 @@ class App {
             }).catch(() => {});
         }
 
-        // 渲染首页
+        // 渲染首页并刷新顶栏/导航的官网同步状态指示
         this.showHome();
+        void this.refreshHomeSyncStatus();
 
         // 从旧版切换而来：恢复同一道题（服务端 last-study；离线时回退 sessionStorage 旧版形状位置）
         if (urlParams.get('uiSwitch') === '1' && PreviewAccess.privateAllowed(false)) {
@@ -2998,6 +3091,9 @@ class App {
             }
         }
 
+        if (AppState.currentView === 'sync' && view !== 'sync') {
+            this.stopQrLogin();
+        }
         AppState.questionReturn = null;
         AppState.currentView = view;
 
@@ -3023,6 +3119,9 @@ class App {
                 break;
             case 'history':
                 await this.showHistory();
+                break;
+            case 'sync':
+                UIRenderer.renderSyncCenter();
                 break;
             case 'tools':
                 UIRenderer.renderTools();
@@ -3092,32 +3191,64 @@ class App {
         this.selectGuideStep('usage', this.guideStep('usage', 3), 3);
     }
 
+    static updateSyncEntryBadges(status) {
+        const dot = document.getElementById('topbar-sync-dot');
+        const topLabel = document.getElementById('topbar-sync-label');
+        const navPill = document.getElementById('nav-sync-pill');
+        const homeBtn = document.getElementById('btn-home-open-sync');
+        if (!status) {
+            if (dot) dot.dataset.state = 'idle';
+            if (topLabel) topLabel.textContent = '官网同步';
+            if (navPill) navPill.hidden = true;
+            return;
+        }
+        if (status.authenticated) {
+            if (dot) dot.dataset.state = status.needsFirstSync ? 'warning' : 'connected';
+            if (topLabel) topLabel.textContent = status.needsFirstSync ? '待首次同步' : '官网已连接';
+            if (navPill) {
+                navPill.hidden = false;
+                navPill.dataset.state = status.needsFirstSync ? 'warning' : 'connected';
+                navPill.textContent = status.needsFirstSync ? '待同步' : '已连接';
+            }
+            if (homeBtn) homeBtn.textContent = '检查并同步进度';
+        } else {
+            if (dot) dot.dataset.state = status.configured ? 'warning' : 'idle';
+            if (topLabel) topLabel.textContent = status.configured ? '重新扫码' : '官网同步';
+            if (navPill) {
+                navPill.hidden = false;
+                navPill.dataset.state = 'idle';
+                navPill.textContent = '扫码';
+            }
+            if (homeBtn) homeBtn.textContent = '扫码同步官网';
+        }
+    }
+
     static async refreshHomeSyncStatus() {
         const label = document.getElementById('home-sync-status');
-        if (!label) return;
         if (!PreviewAccess.privateAllowed(false)) {
-            label.textContent = '只读预览模式下，登录和同步需要先解锁。';
+            if (label) label.textContent = '只读预览模式下，扫码登录和官网同步需要先解锁。';
             return;
         }
         try {
             const status = await this.syncRequest('status');
-            if (!label.isConnected) return;
+            AppState.syncStatus = status;
+            this.updateSyncEntryBadges(status);
+            if (!label || !label.isConnected) return;
+            const user = status.profile?.username || status.profile?.nickname || '';
+            const lastAt = status.lastReconcileAt || status.lastPullAt || '';
             label.textContent = !status.authenticated
-                ? (status.configured ? '官网登录已失效，请重新配置。' : '首次使用需配置官网登录，之后每次先检查再确认。')
-                : status.needsFirstSync ? '官网进度尚未导入本地，点击“同步进度”开始。'
-                    : status.lastPullAt ? `已连接官网 · 上次同步 ${String(status.lastPullAt).slice(0, 16).replace('T', ' ')}` : '官网已连接，点击“同步进度”检查两边变化。';
+                ? (status.configured ? '官网登录已过期，点击右侧按钮用微信重新扫码即可恢复同步。' : '支持与大观园官网双向同步进度与收藏，打开微信扫一扫官方二维码即可绑定。')
+                : status.needsFirstSync
+                    ? `已绑定官网账号${user ? `（${user}）` : ''}，尚未导入首次进度，点击「检查并同步进度」开始。`
+                    : `已连接官网账号${user ? `（${user}）` : ''}${lastAt ? ` · 上次同步 ${String(lastAt).slice(0, 16).replace('T', ' ')}` : ' · 点击右侧按钮检查两边最新变化。'}`;
         } catch {
-            if (label.isConnected) label.textContent = '暂时无法检查官网连接；本地学习记录仍可使用。';
+            if (label && label.isConnected) label.textContent = '暂时无法检查官网连接；本地学习记录仍正常自动保存。';
         }
     }
 
     static async openSyncCenter() {
         if (!PreviewAccess.privateAllowed()) return;
-        await this.navigate('tools');
-        const panel = document.getElementById('sync-panel');
-        if (!panel) return;
-        if (panel.classList.contains('hidden')) this.toggleToolPanel('sync-panel');
-        document.getElementById('sync-toggle-btn')?.scrollIntoView({ block: 'center' });
+        await this.navigate('sync');
     }
 
     static normalizeSearchText(value) {
@@ -4266,9 +4397,29 @@ document.getElementById('btn-dl').addEventListener('click', function () {
     // ---- 官网同步（真实流程：状态 → 登录 → 预览 → 确认写入） ----
 
     static async syncRequest(action, payload = {}) {
+        if (action === 'qrPoll') {
+            const id = encodeURIComponent(String(payload?.sessionId || ''));
+            const response = await fetch(`./api/integrations/cxyonly/qr/session/${id}`, {
+                method: 'GET',
+                cache: 'no-store',
+                credentials: 'include',
+            });
+            const text = await response.text();
+            let data = null;
+            try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+            if (!response.ok) {
+                const error = new Error(data?.error || `扫码轮询失败（HTTP ${response.status}）`);
+                error.code = data?.code || '';
+                error.status = response.status;
+                throw error;
+            }
+            return data;
+        }
         const routes = {
             status: ['/integrations/cxyonly/status', 'GET'],
+            qrCreate: ['/integrations/cxyonly/qr/session', 'POST'],
             login: ['/integrations/cxyonly/login', 'POST'],
+            logout: ['/integrations/cxyonly/logout', 'POST'],
             pullPreview: ['/integrations/cxyonly/pull/preview', 'POST'],
             pullApply: ['/integrations/cxyonly/pull/apply', 'POST'],
             pushPreview: ['/integrations/cxyonly/push/preview', 'POST'],
@@ -4297,37 +4448,184 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         return data;
     }
 
+    static stopQrLogin() {
+        AppState.qrLoginToken = (Number(AppState.qrLoginToken) || 0) + 1;
+        if (AppState.qrPollTimer) { clearTimeout(AppState.qrPollTimer); AppState.qrPollTimer = null; }
+        if (AppState.qrCountdownTimer) { clearInterval(AppState.qrCountdownTimer); AppState.qrCountdownTimer = null; }
+    }
+
+    static setQrVisualState({ state, hint, imageUrl, overlayTitle }) {
+        const frame = document.getElementById('sync-qr-frame');
+        const skeleton = document.getElementById('sync-qr-skeleton');
+        const img = document.getElementById('sync-qr-image');
+        const overlay = document.getElementById('sync-qr-overlay');
+        const title = document.getElementById('sync-qr-overlay-title');
+        const hintEl = document.getElementById('sync-qr-hint');
+        if (frame) frame.dataset.state = state;
+        if (skeleton) skeleton.hidden = state !== 'loading';
+        if (img) {
+            if (imageUrl) img.src = imageUrl;
+            img.hidden = !img.getAttribute('src') || state === 'loading';
+        }
+        if (overlay) overlay.hidden = !(state === 'expired' || state === 'error');
+        if (title && overlayTitle) title.textContent = overlayTitle;
+        if (hintEl && hint) hintEl.textContent = hint;
+    }
+
+    static async startQrLogin() {
+        if (!PreviewAccess.privateAllowed(false)) return;
+        const box = document.getElementById('sync-qr-box');
+        if (!box || box.hidden) return;
+        this.stopQrLogin();
+        const token = AppState.qrLoginToken;
+        this.setQrVisualState({ state: 'loading', hint: '正在向大观园官网获取微信登录二维码…' });
+        try {
+            const session = await this.syncRequest('qrCreate', {});
+            if (token !== AppState.qrLoginToken || !document.getElementById('sync-qr-box')) return;
+            const expiresAt = Date.parse(session.expiresAt || '');
+            const pollIntervalMs = Math.max(800, Number(session.pollIntervalMs) || 1500);
+            const updateCountdown = () => {
+                const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+                if (left <= 0) {
+                    this.stopQrLogin();
+                    this.setQrVisualState({ state: 'expired', hint: '二维码已过期，请点击「刷新二维码」重新获取。', overlayTitle: '二维码已过期' });
+                    return;
+                }
+                const frame = document.getElementById('sync-qr-frame');
+                if (frame?.dataset.state === 'pending') {
+                    const hintEl = document.getElementById('sync-qr-hint');
+                    if (hintEl) hintEl.textContent = `请用微信扫一扫，${left} 秒内有效 · 扫码后自动登录`;
+                }
+            };
+            this.setQrVisualState({
+                state: 'pending',
+                imageUrl: session.qrImageDataUrl,
+                hint: `请用微信扫一扫，${Math.max(1, Math.ceil((expiresAt - Date.now()) / 1000))} 秒内有效 · 扫码后自动登录`,
+            });
+            AppState.qrCountdownTimer = setInterval(updateCountdown, 1000);
+
+            let transientErrors = 0;
+            const pollLoop = async () => {
+                if (token !== AppState.qrLoginToken || !document.getElementById('sync-qr-box')) return;
+                if (Date.now() >= expiresAt) {
+                    this.stopQrLogin();
+                    this.setQrVisualState({ state: 'expired', hint: '二维码已过期，请点击「刷新二维码」重新获取。', overlayTitle: '二维码已过期' });
+                    return;
+                }
+                try {
+                    const result = await this.syncRequest('qrPoll', { sessionId: session.sessionId });
+                    if (token !== AppState.qrLoginToken) return;
+                    transientErrors = 0;
+                    if (result.status === 'expired') {
+                        this.stopQrLogin();
+                        this.setQrVisualState({ state: 'expired', hint: '二维码已过期，请点击「刷新二维码」重新获取。', overlayTitle: '二维码已过期' });
+                        return;
+                    }
+                    if (result.status === 'authenticated') {
+                        this.stopQrLogin();
+                        this.setQrVisualState({ state: 'scanned', hint: '微信扫码成功，正在读取官网同步状态…' });
+                        toast(`微信扫码登录成功${result.profile?.username ? `：${result.profile.username}` : ''}`);
+                        await this.syncStatus({ skipQr: true });
+                        await this.syncReconcilePreview();
+                        return;
+                    }
+                    if (result.status === 'scanned') {
+                        this.setQrVisualState({ state: 'scanned', hint: '已扫码，正在确认登录…' });
+                    }
+                    AppState.qrPollTimer = setTimeout(pollLoop, pollIntervalMs);
+                } catch (error) {
+                    if (token !== AppState.qrLoginToken) return;
+                    transientErrors += 1;
+                    if (transientErrors >= 3) {
+                        this.stopQrLogin();
+                        this.setQrVisualState({
+                            state: 'error',
+                            hint: `扫码连接中断：${error.message || '网络异常'}。可点击刷新二维码，或改用公众号登录码。`,
+                            overlayTitle: '连接中断',
+                        });
+                        return;
+                    }
+                    AppState.qrPollTimer = setTimeout(pollLoop, pollIntervalMs);
+                }
+            };
+            AppState.qrPollTimer = setTimeout(pollLoop, pollIntervalMs);
+        } catch (error) {
+            if (token !== AppState.qrLoginToken) return;
+            this.setQrVisualState({
+                state: 'error',
+                hint: `暂时无法获取官方微信二维码：${error.message || String(error)}。可点击重试，或展开下方登录码方式。`,
+                overlayTitle: '获取二维码失败',
+            });
+            document.getElementById('sync-login-form')?.classList.remove('hidden');
+        }
+    }
+
+    static syncShowQrSwitch() {
+        const qrBox = document.getElementById('sync-qr-box');
+        if (qrBox) qrBox.hidden = false;
+        void this.startQrLogin();
+    }
+
+    static async syncLogout() {
+        if (!PreviewAccess.privateAllowed()) return;
+        this.stopQrLogin();
+        try {
+            await this.syncRequest('logout', {});
+            this.syncResetPreview();
+            toast('已退出官网账号绑定');
+            await this.syncStatus();
+        } catch (error) {
+            toast(`退出失败：${error.message || String(error)}`);
+        }
+    }
+
     static syncResultHtml(html) {
         const el = document.getElementById('sync-result');
         if (el) el.innerHTML = html;
     }
 
-    static async syncStatus() {
+    static async syncStatus(options = {}) {
         const statusEl = document.getElementById('sync-status');
         if (!PreviewAccess.privateAllowed()) return;
-        if (statusEl) statusEl.textContent = '正在检查本地中控台…';
+        if (statusEl) statusEl.textContent = '正在检查本地服务与大观园官网连接…';
         try {
             const status = await this.syncRequest('status');
             AppState.syncStatus = status;
-            if (document.getElementById('sync-panel') && !document.getElementById('sync-panel').classList.contains('hidden')) {
-                const savedStep = this.guideStep('sync', 4);
-                this.selectGuideStep('sync', status.authenticated ? (AppState.syncReconcilePreview?.previewId ? savedStep : 2) : 1, 4);
-            }
+            this.updateSyncEntryBadges(status);
+            const badge = document.getElementById('sync-account-badge');
+            const connectedBar = document.getElementById('sync-connected-bar');
+            const connectedUser = document.getElementById('sync-connected-user');
+            const connectedMeta = document.getElementById('sync-connected-meta');
+            const qrBox = document.getElementById('sync-qr-box');
+            const user = status.profile?.username || status.profile?.nickname || '';
+            const lastAt = status.lastReconcileAt || status.lastPullAt || '';
             const line = status.authenticated
-                ? (status.needsFirstSync ? '官网已配置，但还没导入过进度。可先「读取官网进度」。' : `官网已连接。${status.lastPullAt ? `上次同步：${String(status.lastPullAt).slice(0, 16).replace('T', ' ')}` : ''}`)
-                : (status.configured ? '登录已失效，请重新配置。' : '尚未配置官网登录。点击「配置登录」填入登录码或账号。');
+                ? (status.needsFirstSync ? '已绑定大观园官网账号，尚未导入首次进度。请点击下方「检查两边变化」开始。' : `官网已连接${user ? `（${user}）` : ''}。${lastAt ? `上次同步：${String(lastAt).slice(0, 16).replace('T', ' ')}` : '可随时点击下方按钮核对最新进度。'}`)
+                : (status.configured ? '官网登录状态已过期，请用微信重新扫码登录。' : '尚未绑定官网账号。请用手机微信扫描下方官方二维码直接登录。');
             if (statusEl) statusEl.textContent = line;
-            document.getElementById('btn-sync-preview').disabled = !status.authenticated;
+            if (badge) {
+                badge.textContent = status.authenticated ? `已连接${user ? ` · ${user}` : ''}` : (status.configured ? '登录已过期' : '待扫码绑定');
+                badge.dataset.tone = status.authenticated ? 'connected' : 'brand';
+            }
+            if (connectedBar) connectedBar.hidden = !status.authenticated;
+            if (connectedUser && status.authenticated) connectedUser.textContent = user ? `已绑定官网账号：${user}` : '已绑定大观园官网账号';
+            if (connectedMeta && status.authenticated) connectedMeta.textContent = lastAt ? `上次同步时间：${String(lastAt).slice(0, 16).replace('T', ' ')}` : '本地与官网已就绪，点击下方「检查两边变化」即可预览。';
+            const previewBtn = document.getElementById('btn-sync-preview');
+            if (previewBtn) previewBtn.disabled = !status.authenticated;
             if (!status.authenticated) {
-                document.getElementById('sync-login-form')?.classList.remove('hidden');
                 this.syncResetPreview();
+                if (qrBox) {
+                    qrBox.hidden = false;
+                    if (!options.skipQr) void this.startQrLogin();
+                }
             } else {
+                this.stopQrLogin();
+                if (qrBox) qrBox.hidden = true;
                 document.getElementById('sync-login-form')?.classList.add('hidden');
             }
         } catch (error) {
             if (statusEl) statusEl.textContent = `本地中控台未连接：${error.message}`;
             this.syncResultHtml(`<p>连接检查失败：${escapeHtml(error.message || String(error))}。请确认大观园正在运行后重试。</p>`);
-            this.selectGuideStep('sync', 1, 4);
             const preview = document.getElementById('btn-sync-preview');
             if (preview) preview.disabled = true;
             this.syncResetPreview();
@@ -4336,7 +4634,12 @@ document.getElementById('btn-dl').addEventListener('click', function () {
 
     static syncOpenLogin() {
         if (!PreviewAccess.privateAllowed()) return;
-        document.getElementById('sync-login-form')?.classList.remove('hidden');
+        const form = document.getElementById('sync-login-form');
+        if (!form) return;
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) {
+            document.getElementById('sync-login-user')?.focus();
+        }
     }
 
     static async syncLogin(event) {
@@ -4344,15 +4647,16 @@ document.getElementById('btn-dl').addEventListener('click', function () {
         if (!PreviewAccess.privateAllowed()) return;
         const username = String(document.getElementById('sync-login-user')?.value || '').trim();
         const pwd = String(document.getElementById('sync-login-pass')?.value || '');
-        if (!username) { this.syncResultHtml('<p class="text-helper">请输入登录码或用户名。</p>'); return; }
-        this.syncResultHtml('<p class="text-helper">正在保存登录配置…</p>');
+        if (!username) { this.syncResultHtml('<p class="text-helper">请输入公众号登录码或用户名。</p>'); return; }
+        this.syncResultHtml('<p class="text-helper">正在验证登录…</p>');
         try {
             const payload = pwd ? { username, password: pwd } : { code: username };
             await this.syncRequest('login', payload);
-            this.syncResultHtml('<p class="text-helper">登录配置已保存。请重新「检查状态」。</p>');
+            this.stopQrLogin();
+            this.syncResultHtml('<p class="text-helper">登录成功，正在检查两边进度…</p>');
             document.getElementById('sync-login-form')?.classList.add('hidden');
-            await this.syncStatus();
-            this.selectGuideStep('sync', 2, 4);
+            await this.syncStatus({ skipQr: true });
+            await this.syncReconcilePreview();
         } catch (error) {
             this.syncResultHtml(`<p class="text-helper">登录失败：${escapeHtml(error.message || String(error))}</p>`);
         }

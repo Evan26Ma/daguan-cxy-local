@@ -583,10 +583,17 @@ async function route(req, res) {
   if (pathname === "/api/integrations/cxyonly/status" && method === "GET") {
     const status = await client.status();
     const local = await store.readState();
-    return json(res, 200, { ...status, needsFirstSync: !local.remote_seeded_at });
+    return json(res, 200, { ...status, needsFirstSync: !local.remote_seeded_at, lastReconcileAt: (await store.readIntegration())?.last_reconcile_at || null });
+  }
+  if (pathname === "/api/integrations/cxyonly/qr/session" && method === "POST") {
+    return json(res, 200, { ok: true, ...(await client.createQrSession()) });
+  }
+  if (pathname.startsWith("/api/integrations/cxyonly/qr/session/") && method === "GET") {
+    const sessionId = decodeURIComponent(pathname.slice("/api/integrations/cxyonly/qr/session/".length));
+    return json(res, 200, { ok: true, ...(await client.pollQrSession(sessionId)) });
   }
   if (pathname === "/api/integrations/cxyonly/login" && method === "POST") return json(res, 200, { ok: true, ...(await client.login(await body(req))) });
-  if (pathname === "/api/integrations/cxyonly/logout" && method === "POST") { await store.clearIntegration(); return json(res, 200, { ok: true }); }
+  if (pathname === "/api/integrations/cxyonly/logout" && method === "POST") { client.csrfToken = null; await store.clearIntegration(); return json(res, 200, { ok: true }); }
   if (pathname === "/api/integrations/cxyonly/pull/preview" && method === "POST") return json(res, 200, await pullPreview());
   if (pathname === "/api/integrations/cxyonly/pull/apply" && method === "POST") return json(res, 200, await applyPull((await body(req)).previewId));
   if (pathname === "/api/integrations/cxyonly/push/preview" && method === "POST") return json(res, 200, await pushPreview());
