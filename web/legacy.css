@@ -3248,3 +3248,13 @@ body.focus-mode[data-view="browse"] #app.learning-shell .learning-shell__sidebar
 .image-zoom-stage { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
 .image-zoom-stage img { display: block; width: max-content; max-width: none; height: auto; margin: 0 auto; }
 @media print { .question-image-zoom { display: none !important; } }
+
+/* === 官网同步显眼入口与微信扫码登录 === */
+.topbar-sync-direct { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: var(--color-brand); border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-border)); }
+.legacy-qr-stage { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 14px 0; padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-subtle, #f8f9fa); }
+.legacy-qr-frame { width: 176px; height: 176px; border-radius: 10px; border: 1px solid var(--color-border); background: #fff; display: grid; place-items: center; padding: 8px; flex: 0 0 auto; }
+.legacy-qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.legacy-qr-frame img[hidden], .legacy-qr-frame span[hidden] { display: none !important; }
+.legacy-qr-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 200px; flex: 1; }
+.legacy-code-fallback { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-border); }
+.legacy-code-fallback > summary { cursor: pointer; font-size: .88rem; color: var(--color-foreground-muted); margin-bottom: 10px; }
