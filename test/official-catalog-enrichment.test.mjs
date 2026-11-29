@@ -125,12 +125,17 @@ test("WeChat QR proxies a supported image and persists only a verified login", a
       const { pathname } = new URL(url);
       if (pathname === "/api/auth/wechat-qr/sessions") {
         assert.equal(options.method, "POST");
-        return response({ data: { session_id: "remote-session", qr_image_url: "/qr.png", expires_in: 60 } });
+        return response({ data: { session_id: "remote-session", qr_image_url: "/qr.png", poll_token: "fixture-poll", expires_at: new Date(Date.now() + 60_000).toISOString() } });
       }
       if (pathname === "/qr.png") return new Response(Buffer.from("fake_png"), { headers: { "Content-Type": "image/png" } });
       if (pathname === "/api/auth/wechat-qr/sessions/remote-session") {
-        return lastState++ === 0 ? response({ data: { status: "scanned" } }) :
-          response({ data: { status: "confirmed", access_token: "fixture-token", csrf_token: "fixture-csrf" } });
+        assert.equal(options.headers["X-WeChat-QR-Poll-Token"], "fixture-poll");
+        return response({ data: { status: lastState++ === 0 ? "pending" : "scanned" } });
+      }
+      if (pathname === "/api/auth/wechat-qr/sessions/remote-session/consume") {
+        assert.equal(options.method, "POST");
+        assert.equal(options.headers["X-WeChat-QR-Poll-Token"], "fixture-poll");
+        return response({ data: { access_token: "fixture-token", csrf_token: "fixture-csrf" } });
       }
       if (pathname === "/api/auth/me") {
         assert.equal(options.headers.Authorization, "Bearer fixture-token");
@@ -139,24 +144,25 @@ test("WeChat QR proxies a supported image and persists only a verified login", a
       assert.fail(`unexpected request: ${pathname}`);
     },
   });
-  const created = await client.createWechatQrSession();
-  assert.match(created.qrUrl, /^data:image\/png;base64,/);
-  assert.notEqual(created.sessionId, "remote-session");
+  const created = await client.createQrSession();
+  assert.match(created.qrImageDataUrl, /^data:image\/png;base64,/);
+  assert.equal(created.sessionId, "remote-session");
+  assert.equal(Object.hasOwn(created, "pollToken"), false);
   assert.equal(stored, null);
-  assert.equal((await client.pollWechatQrSession(created.sessionId)).status, "scanned");
-  const complete = await client.pollWechatQrSession(created.sessionId);
-  assert.deepEqual(complete, { sessionId: created.sessionId, status: "authenticated", profile: { name: "fixture" } });
+  assert.equal((await client.pollQrSession(created.sessionId)).status, "pending");
+  const complete = await client.pollQrSession(created.sessionId);
+  assert.deepEqual(complete, { status: "authenticated", profile: { name: "fixture" } });
   assert.equal(stored.token, "fixture-token");
   assert.equal(client.csrfToken, "fixture-csrf");
-  assert.equal((await client.pollWechatQrSession(created.sessionId)).status, "expired");
+  assert.equal((await client.pollQrSession(created.sessionId)).status, "expired");
 });
 
 test("WeChat QR rejects an off-origin image before requesting it", async () => {
   const client = new CxyonlyClient({
     fetchImpl: async url => {
       assert.equal(new URL(url).pathname, "/api/auth/wechat-qr/sessions");
-      return response({ data: { session_id: "remote-session", qr_image_url: "https://untrusted.example/qr.png" } });
+      return response({ data: { session_id: "remote-session", qr_image_url: "https://untrusted.example/qr.png", poll_token: "fixture-poll", expires_at: new Date(Date.now() + 60_000).toISOString() } });
     },
   });
-  await assert.rejects(client.createWechatQrSession(), /二维码链接无效/);
+  await assert.rejects(client.createQrSession(), /不受信任的二维码图片来源/);
 });

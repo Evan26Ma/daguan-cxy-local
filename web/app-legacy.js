@@ -2,7 +2,7 @@
   "use strict";
 
   if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=180").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=182").catch(() => {});
   }
 
   const DATA = "./data";
@@ -3647,7 +3647,7 @@ function videoExplanationMarkup(q) {
     } else if (kind === "usage-guide") {
       html = featureShell("使用教程", "选一个任务，边看边操作。", "", `<div class="guide-page legacy-guide-page"><nav class="guide-step-nav" aria-label="教程任务"><button data-legacy-guide="usage" data-step="1">1 选题做题</button><button data-legacy-guide="usage" data-step="2">2 复习与批注</button><button data-legacy-guide="usage" data-step="3">3 备份与同步</button></nav><button class="btn" id="legacy-usage-restart">从头再看</button><section class="guide-panel" data-legacy-panel="usage" data-step="1"><h2>找到一章开始练习</h2><p>从首页选择科目，打开章节与小节。做完一题再展开答案和解析；有视频的题目还能查看讲解。</p><button class="btn primary" id="legacy-guide-library">去选题</button></section><section class="guide-panel" data-legacy-panel="usage" data-step="2"><h2>标记并回看</h2><p>在题目中收藏、标记易错或掌握，写下批注；再从收藏本、错题复测和题目笔记回看。</p><button class="btn primary" id="legacy-guide-review">去收藏本</button></section><section class="guide-panel" data-legacy-panel="usage" data-step="3"><h2>备份后再同步</h2><p>在进度工具下载 JSON 备份；官网同步会先读取并展示两边变化，你确认后才写入。</p><button class="btn primary" id="legacy-guide-sync">打开官网同步向导</button><button class="btn" id="legacy-guide-backup">打开本机备份</button></section></div>`);
     } else if (kind === "sync-guide") {
-      html = featureShell("官网同步向导", "登录、只读检查、核对变化、手动确认。你的进度不会自动上传。", "", `<div class="guide-page legacy-guide-page" id="legacy-sync-inline"><nav class="guide-step-nav" aria-label="官网同步步骤"><button data-legacy-guide="sync" data-step="1">1 登录</button><button data-legacy-guide="sync" data-step="2">2 只读检查</button><button data-legacy-guide="sync" data-step="3">3 核对变化</button><button data-legacy-guide="sync" data-step="4">4 确认写入</button></nav><button class="btn" id="legacy-sync-restart">从头再看</button><p id="legacy-sync-step-note" role="status"></p><section class="guide-panel" data-legacy-panel="sync" data-step="1"><h2>登录官网</h2><p>登录信息只交给本机服务。登录码方式只填第一项；账号密码方式填写后两项。</p><div class="remote-form-grid"><label>登录码<input id="legacy-sync-code" type="password" autocomplete="one-time-code"></label><label>账号<input id="legacy-sync-user" type="text" autocomplete="username"></label><label>密码<input id="legacy-sync-pass" type="password" autocomplete="current-password"></label></div><button class="btn primary" id="legacy-sync-login">保存并验证登录</button><p id="legacy-sync-login-status" role="status"></p></section><section class="guide-panel" data-legacy-panel="sync" data-step="2"><h2>只读检查两边进度</h2><p>点击下方「检查同步内容」会读取本地和官网状态；此时不会写入。首次同步也先走这一步。</p></section><section class="guide-panel" data-legacy-panel="sync" data-step="3"><h2>核对变化与冲突</h2><p>展开章节和题号明细，检查更新方向。若有冲突，可在高级选项更改策略并重新检查。</p><button class="btn primary" id="legacy-sync-reviewed">已核对，下一步</button></section><section class="guide-panel" data-legacy-panel="sync" data-step="4"><h2>确认写入</h2><p>只有点击「确认同步」才会应用。同步前会保留快照；失败后重新检查再试。</p></section><div id="legacy-sync-mount"></div></div>`);
+      html = featureShell("官网同步中心", "支持直接扫描大观园官方微信二维码绑定账号，先预览差异、手动确认后同步。", "", `<div class="guide-page legacy-guide-page" id="legacy-sync-inline"><nav class="guide-step-nav" aria-label="官网同步步骤"><button data-legacy-guide="sync" data-step="1">1 微信扫码</button><button data-legacy-guide="sync" data-step="2">2 只读检查</button><button data-legacy-guide="sync" data-step="3">3 核对变化</button><button data-legacy-guide="sync" data-step="4">4 确认写入</button></nav><button class="btn" id="legacy-sync-restart">重新扫码 / 切换账号</button><p id="legacy-sync-step-note" role="status"></p><section class="guide-panel" data-legacy-panel="sync" data-step="1"><h2>微信扫码连接大观园官网</h2><p>打开手机微信扫描下方官方二维码直接登录（未关注服务号时按提示关注即可自动绑定）。登录凭证仅保存在本机服务。</p><div class="legacy-qr-stage" id="legacy-qr-box"><div class="legacy-qr-frame"><img id="legacy-qr-image" alt="大观园官网微信扫码登录二维码" hidden><span id="legacy-qr-placeholder">正在加载二维码…</span></div><div class="legacy-qr-meta"><strong id="legacy-qr-hint" role="status" aria-live="polite">正在向大观园官网请求微信二维码…</strong><button type="button" class="btn" id="legacy-qr-refresh">刷新二维码</button></div></div><details class="legacy-code-fallback"><summary>扫码不便？改用公众号登录码</summary><div class="remote-form-grid"><label>登录码<input id="legacy-sync-code" type="password" autocomplete="one-time-code"></label><label>账号<input id="legacy-sync-user" type="text" autocomplete="username"></label><label>密码<input id="legacy-sync-pass" type="password" autocomplete="current-password"></label></div><button class="btn primary" id="legacy-sync-login" style="margin-top:10px;">使用登录码验证</button></details><p id="legacy-sync-login-status" role="status"></p></section><section class="guide-panel" data-legacy-panel="sync" data-step="2"><h2>只读检查两边进度</h2><p>点击下方「检查同步内容」会读取本地和官网状态；此时不会写入。首次同步也先走这一步。</p></section><section class="guide-panel" data-legacy-panel="sync" data-step="3"><h2>核对变化与冲突</h2><p>展开章节和题号明细，检查更新方向。若有冲突，可在高级选项更改策略并重新检查。</p><button class="btn primary" id="legacy-sync-reviewed">已核对，下一步</button></section><section class="guide-panel" data-legacy-panel="sync" data-step="4"><h2>确认写入</h2><p>只有点击「确认同步」才会应用。同步前会保留快照；失败后重新检查再试。</p></section><div id="legacy-sync-mount"></div></div>`);
     } else if (kind === "remote-guide") {
       html = featureShell("外网浏览器访问", "在自己的手机或电脑上使用同一份学习记录。关闭窗口留在托盘时继续，退出应用即断开。", "", `<div class="guide-page legacy-guide-page"><div class="guide-card-entry"><div><strong>先保护访问入口</strong><p>设置至少 12 位外网访问密码，再开启临时地址或配置固定域名。</p></div><div class="guide-actions"><input id="legacy-remote-password" type="password" placeholder="新访问密码" autocomplete="new-password" aria-label="新访问密码"><input id="legacy-remote-old-password" type="password" placeholder="修改时输入原密码" autocomplete="current-password" aria-label="原密码"><button class="btn" id="legacy-remote-save-password">设置 / 修改密码</button><button class="btn" id="legacy-remote-revoke">撤销全部登录</button></div></div><div class="guide-card-entry"><div><strong>临时随机地址</strong><p>开启后会验证公网登录页，验证通过才显示可复制地址。</p></div><div class="guide-actions"><button class="btn primary" id="legacy-remote-quick">开启临时地址</button><button class="btn" id="legacy-remote-stop">断开连接</button><a id="legacy-remote-url" target="_blank" rel="noopener noreferrer" hidden></a></div></div><nav class="guide-step-nav" aria-label="固定域名配置步骤"><button data-legacy-guide="remote" data-step="1">1 接入域名</button><button data-legacy-guide="remote" data-step="2">2 准备令牌</button><button data-legacy-guide="remote" data-step="3">3 创建并检查</button><button data-legacy-guide="remote" data-step="4">4 取得地址</button></nav><button class="btn" id="legacy-remote-restart">从头再看</button><section class="guide-panel" data-legacy-panel="remote" data-step="1"><h2>接入自己的域名</h2><p>由你购买域名并添加到 Cloudflare。按照控制台给出的名称服务器，到购买平台修改 NS；Cloudflare 显示「活动」后继续。</p><div class="guide-diagram"><span>域名购买平台<br><small>修改 NS</small></span><b>→</b><span>Cloudflare<br><small>状态：活动</small></span><b>→</b><span>大观园<br><small>下一步连接</small></span></div><span id="legacy-cloudflare-link-slot"></span><label class="guide-check"><input id="legacy-domain-ready" type="checkbox">我已看到域名状态为「活动」</label><button class="btn primary" id="legacy-domain-next">下一步</button></section><section class="guide-panel" data-legacy-panel="remote" data-step="2"><h2>准备限权 API 令牌</h2><ol><li>账户首页复制 Account ID；域名概览复制 Zone ID。</li><li>在 API 令牌创建自定义令牌，只给 Account · Cloudflare Tunnel · Edit 和 Zone · DNS · Edit，区域限定为该域名。</li><li>令牌只用于本次创建，不长期保存。请勿使用 Global API Key。</li></ol><button class="btn primary" id="legacy-token-next">下一步</button></section><section class="guide-panel" data-legacy-panel="remote" data-step="3"><h2>创建并检查</h2><p>下方显示创建 Tunnel、设置路由、添加 DNS 和公网验证的真实阶段。</p><div class="remote-form-grid"><label>你接入的域名<input id="legacy-remote-zone" placeholder="example.com"></label><label>想用的子域名<input id="legacy-remote-subdomain" placeholder="study"></label><label>Account ID<input id="legacy-remote-account-id" placeholder="从账户首页复制"></label><label>Zone ID<input id="legacy-remote-zone-id" placeholder="从域名概览复制"></label><label class="remote-token-field">限权 API 令牌<input id="legacy-remote-api-token" type="password" placeholder="本次创建后不保存" autocomplete="off"></label></div><div class="guide-actions"><button class="btn primary" id="legacy-remote-setup">创建固定地址</button><button class="btn" id="legacy-remote-download">下载 cloudflared</button><button class="btn" id="legacy-remote-recheck">重新检查</button></div></section><section class="guide-panel" data-legacy-panel="remote" data-step="4"><h2>取得地址与管理连接</h2><p id="legacy-remote-result">正在检查配置…</p><div class="guide-actions"><a class="btn primary" id="legacy-remote-named-url" target="_blank" rel="noopener noreferrer" hidden>打开固定地址</a><button class="btn" id="legacy-remote-enable">连接 / 恢复</button><button class="btn" id="legacy-remote-disable">停用</button></div><p>停用只断开本机连接，Cloudflare 上的 Tunnel 和 DNS 保留。</p></section><div class="guide-stage" id="legacy-remote-stage" role="status" aria-live="polite">等待操作</div></div>`);
     } else {
@@ -3724,17 +3724,25 @@ function videoExplanationMarkup(q) {
       $("#legacy-sync-mount")?.appendChild(dialog);
       dialog.classList.add("legacy-sync-inline");
       dialog.setAttribute("open", "");
-      $("#legacy-sync-restart")?.addEventListener("click", () => setLegacyGuideStep("sync", 1));
+      $("#legacy-sync-restart")?.addEventListener("click", () => { setLegacyGuideStep("sync", 1); void startLegacyInlineQr(); });
+      $("#legacy-qr-refresh")?.addEventListener("click", () => void startLegacyInlineQr());
       $("#legacy-sync-reviewed")?.addEventListener("click", () => setLegacyGuideStep("sync", 4));
       $("#legacy-sync-login")?.addEventListener("click", async () => {
         const code = $("#legacy-sync-code").value.trim(), username = $("#legacy-sync-user").value.trim(), password = $("#legacy-sync-pass").value;
         const feedback = $("#legacy-sync-login-status");
         if (!code && !(username && password)) { feedback.textContent = "请输入登录码，或同时填写账号和密码。"; return; }
         feedback.textContent = "正在验证登录…";
-        try { await syncRequest("login", { code, username, password }); $("#legacy-sync-code").value = ""; $("#legacy-sync-pass").value = ""; feedback.textContent = "登录成功。"; setLegacyGuideStep("sync", 2); refreshHomeSyncCard(); }
+        try { stopLegacyQrFlow(); await syncRequest("login", { code, username, password }); $("#legacy-sync-code").value = ""; $("#legacy-sync-pass").value = ""; feedback.textContent = "登录成功。"; setLegacyGuideStep("sync", 2); refreshHomeSyncCard(); }
         catch (error) { feedback.textContent = `登录失败：${error.message || String(error)}`; }
       });
-      void syncRequest("status").then(status => { if (!status.authenticated) setLegacyGuideStep("sync", 1); else if (!reconcilePreview && Number(localStorage.getItem("daguan_legacy_sync_step_v1")) > 2) setLegacyGuideStep("sync", 2); }).catch(error => { $("#legacy-sync-step-note").textContent = `连接检查失败：${error.message || String(error)}`; });
+      void syncRequest("status").then(status => {
+        if (!status.authenticated) {
+          setLegacyGuideStep("sync", 1);
+          void startLegacyInlineQr();
+        } else if (!reconcilePreview && Number(localStorage.getItem("daguan_legacy_sync_step_v1")) > 2) {
+          setLegacyGuideStep("sync", 2);
+        }
+      }).catch(error => { $("#legacy-sync-step-note").textContent = `连接检查失败：${error.message || String(error)}`; });
     }
     if (kind === "remote-guide") bindLegacyRemoteGuide();
   }
@@ -3795,6 +3803,7 @@ function videoExplanationMarkup(q) {
     if (kind === "sync") {
       const root = $("#legacy-sync-inline");
       if (root) root.dataset.step = String(step);
+      if (step !== 1) stopLegacyQrFlow();
       const note = $("#legacy-sync-step-note");
       if (note) note.textContent = `第 ${step} 步，共 4 步`;
       const reviewed = $("#legacy-sync-reviewed");
@@ -3876,14 +3885,14 @@ function videoExplanationMarkup(q) {
   }
 
   function refreshHomeSyncCard() {
-    setHomeSyncCard("setup", "正在检查本地中控台", "首次使用完成一次登录配置，之后点击“同步进度”即可。\n");
+    setHomeSyncCard("setup", "正在检查本地中控台", "支持直接扫描大观园官方微信二维码绑定账号，之后点击“同步进度”即可。\n");
     syncRequest("status").then((result) => {
       if (result.authenticated) {
-        setHomeSyncCard(result.needsFirstSync ? "warning" : "ready", result.needsFirstSync ? "需要首次同步" : "大观园已连接", result.needsFirstSync ? "官网进度还没有导入本地，点击“同步进度”开始。" : result.lastPullAt ? `上次同步：${result.lastPullAt}` : "点击“同步进度”检查两边变化。");
+        setHomeSyncCard(result.needsFirstSync ? "warning" : "ready", result.needsFirstSync ? "需要首次同步" : "大观园官网已连接", result.needsFirstSync ? "官网进度还没有导入本地，点击“同步进度”开始。" : (result.lastReconcileAt || result.lastPullAt) ? `上次同步：${String(result.lastReconcileAt || result.lastPullAt).slice(0, 16).replace("T", " ")}` : "点击“同步进度”检查两边变化。");
       } else if (result.configured) {
-        setHomeSyncCard("warning", "需要重新登录", "本地中控台还在运行，但大观园 Token 已失效。");
+        setHomeSyncCard("warning", "登录已过期，请重新扫码", "点击“同步进度”用手机微信扫一扫官方二维码即可恢复。");
       } else {
-        setHomeSyncCard("setup", "尚未完成登录配置", "点击“同步进度”开始首次配置，输入一次大观园登录信息即可。");
+        setHomeSyncCard("setup", "支持微信扫码同步官网", "点击“同步进度”，打开微信扫一扫官方二维码即可绑定大观园账号。");
       }
     }).catch(() => {
       setHomeSyncCard("warning", "本地服务暂不可用", "请确认桌面版正在运行；本机学习记录仍会保留。");
@@ -3911,6 +3920,8 @@ function videoExplanationMarkup(q) {
     if (label) label.textContent = `第 ${setupStep} 步，共 5 步`;
     if (name) name.textContent = SETUP_STEP_NAMES[setupStep];
     if (fill) fill.style.width = `${(setupStep / 5) * 100}%`;
+    if (setupStep === 2) void startSetupWizardQr();
+    else stopLegacyQrFlow();
   }
 
   function openSetupWizard(step = 1) {
@@ -4065,10 +4076,124 @@ function videoExplanationMarkup(q) {
     return data;
   }
 
+  let legacyQrToken = 0;
+  let legacyQrPollTimer = null;
+  let legacyQrCountdownTimer = null;
+
+  function stopLegacyQrFlow() {
+    legacyQrToken += 1;
+    if (legacyQrPollTimer) { clearTimeout(legacyQrPollTimer); legacyQrPollTimer = null; }
+    if (legacyQrCountdownTimer) { clearInterval(legacyQrCountdownTimer); legacyQrCountdownTimer = null; }
+  }
+
+  async function runLegacyQrFlow({ imgSelector, placeholderSelector, hintSelector, onAuthenticated }) {
+    stopLegacyQrFlow();
+    const token = legacyQrToken;
+    const imgEl = () => $(imgSelector);
+    const placeholderEl = () => $(placeholderSelector);
+    const hintEl = () => $(hintSelector);
+    if (!hintEl()) return;
+    if (imgEl()) imgEl().hidden = true;
+    if (placeholderEl()) { placeholderEl().hidden = false; placeholderEl().textContent = "正在加载二维码…"; }
+    hintEl().textContent = "正在向大观园官网获取微信二维码…";
+    try {
+      const session = await syncRequest("qrCreate", {});
+      if (token !== legacyQrToken || !hintEl()) return;
+      const expiresAt = Date.parse(session.expiresAt || "");
+      const pollIntervalMs = Math.max(800, Number(session.pollIntervalMs) || 1500);
+      if (imgEl()) { imgEl().src = session.qrImageDataUrl; imgEl().hidden = false; }
+      if (placeholderEl()) placeholderEl().hidden = true;
+      const updateLeft = () => {
+        const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+        if (!hintEl()) { stopLegacyQrFlow(); return; }
+        if (left <= 0) {
+          stopLegacyQrFlow();
+          hintEl().textContent = "二维码已过期，请点击「刷新二维码」重新获取。";
+          return;
+        }
+        hintEl().textContent = `请用手机微信扫一扫（${left} 秒内有效）`;
+      };
+      updateLeft();
+      legacyQrCountdownTimer = setInterval(updateLeft, 1000);
+      let failures = 0;
+      const poll = async () => {
+        if (token !== legacyQrToken || !hintEl()) return;
+        if (Date.now() >= expiresAt) {
+          stopLegacyQrFlow();
+          hintEl().textContent = "二维码已过期，请点击「刷新二维码」重新获取。";
+          return;
+        }
+        try {
+          const res = await syncRequest("qrPoll", { sessionId: session.sessionId });
+          if (token !== legacyQrToken) return;
+          failures = 0;
+          if (res.status === "expired") {
+            stopLegacyQrFlow();
+            hintEl().textContent = "二维码已过期，请点击「刷新二维码」重新获取。";
+            return;
+          }
+          if (res.status === "authenticated") {
+            stopLegacyQrFlow();
+            hintEl().textContent = `微信扫码登录成功${res.profile?.username ? `：${res.profile.username}` : ""}`;
+            refreshHomeSyncCard();
+            await onAuthenticated(res);
+            return;
+          }
+          if (res.status === "scanned" && hintEl()) hintEl().textContent = "已扫码，正在完成登录…";
+          legacyQrPollTimer = setTimeout(poll, pollIntervalMs);
+        } catch (error) {
+          if (token !== legacyQrToken) return;
+          failures += 1;
+          if (failures >= 3) {
+            stopLegacyQrFlow();
+            if (hintEl()) hintEl().textContent = `扫码连接中断：${error.message || "网络异常"}，请刷新二维码或使用登录码。`;
+            return;
+          }
+          legacyQrPollTimer = setTimeout(poll, pollIntervalMs);
+        }
+      };
+      legacyQrPollTimer = setTimeout(poll, pollIntervalMs);
+    } catch (error) {
+      if (token !== legacyQrToken || !hintEl()) return;
+      if (placeholderEl()) { placeholderEl().hidden = false; placeholderEl().textContent = "获取失败"; }
+      hintEl().textContent = `无法获取官方微信二维码：${error.message || String(error)}。可点击刷新或改用登录码。`;
+    }
+  }
+
+  function startLegacyInlineQr() {
+    return runLegacyQrFlow({
+      imgSelector: "#legacy-qr-image",
+      placeholderSelector: "#legacy-qr-placeholder",
+      hintSelector: "#legacy-qr-hint",
+      onAuthenticated: async () => {
+        toast("微信扫码登录成功");
+        setLegacyGuideStep("sync", 2);
+        try { await runReconcilePreview(); } catch {}
+      },
+    });
+  }
+
+  function startSetupWizardQr() {
+    return runLegacyQrFlow({
+      imgSelector: "#setup-qr-image",
+      placeholderSelector: "#setup-qr-placeholder",
+      hintSelector: "#setup-qr-hint",
+      onAuthenticated: async () => {
+        toast("微信扫码登录成功");
+        showSetupStep(3);
+      },
+    });
+  }
+
   function syncRequest(action, payload = {}) {
+    if (action === "qrPoll") {
+      return localApi(`/integrations/cxyonly/qr/session/${encodeURIComponent(String(payload?.sessionId || ""))}`, { method: "GET" });
+    }
     const routes = {
       status: ["/integrations/cxyonly/status", "GET"],
+      qrCreate: ["/integrations/cxyonly/qr/session", "POST"],
       login: ["/integrations/cxyonly/login", "POST"],
+      logout: ["/integrations/cxyonly/logout", "POST"],
       pullPreview: ["/integrations/cxyonly/pull/preview", "POST"],
       pullApply: ["/integrations/cxyonly/pull/apply", "POST"],
       pushPreview: ["/integrations/cxyonly/push/preview", "POST"],
@@ -4299,6 +4424,7 @@ function videoExplanationMarkup(q) {
       `收藏字段变化：${s.favoriteChanges || 0} 项`,
       `活动日历：已读取 ${preview.activityImpact?.remoteActivityDays ?? "未知"} 天；官网写入可能计入今日刷题数 ${preview.activityImpact?.possibleTodayWrites || 0} 项`,
       `题库：${preview.catalog?.total || "未知"} 题（${preview.catalog?.version || "未标记版本"}）`,
+      ...(preview.catalog?.refreshed?.warning ? [`提示：${preview.catalog.refreshed.warning}`] : []),
       preview.unknownIds?.length ? `未知题号将保留并报告：${preview.unknownIds.slice(0, 12).join(", ")}${preview.unknownIds.length > 12 ? "…" : ""}` : "没有未知题号",
     ].join("\n");
   }
@@ -5601,6 +5727,7 @@ function videoExplanationMarkup(q) {
     };
 
     $("#btn-top-online-sync")?.addEventListener("click", (event) => openOnlineSyncPanel("", event.currentTarget));
+    $("#btn-topbar-online-sync")?.addEventListener("click", (event) => openOnlineSyncPanel("", event.currentTarget));
     $("#nav-sync")?.addEventListener("click", (event) => openOnlineSyncPanel("", event.currentTarget));
 
     const btnTutorial = $("#btn-tutorial");
@@ -5667,6 +5794,7 @@ function videoExplanationMarkup(q) {
     if (btnSetupHealth) btnSetupHealth.addEventListener("click", checkLocalHealth);
     const btnSetupLogin = $("#btn-setup-login");
     if (btnSetupLogin) btnSetupLogin.addEventListener("click", setupLogin);
+    $("#btn-setup-qr-refresh")?.addEventListener("click", () => void startSetupWizardQr());
     const btnSetupTest = $("#btn-setup-test-connection");
     if (btnSetupTest) btnSetupTest.addEventListener("click", testSetupConnection);
     const btnSetupMigrate = $("#btn-setup-migrate");

@@ -77,7 +77,7 @@ test("新版官网同步先双向预览，确认后应用服务端结果", async
   sandbox.fetch = async (url, options) => {
     calls.push({ url, body: JSON.parse(options.body) });
     const result = url.endsWith("/preview")
-      ? { previewId: "p1", winner: "latest", summary: { remoteQuestionCount: 2, localQuestionCount: 1, conflictQuestionCount: 1 }, localChanges: [{ questionId: 1 }], remoteOperations: [{ questionId: 2 }], unknownIds: [] }
+      ? { previewId: "p1", winner: "latest", summary: { remoteQuestionCount: 2, localQuestionCount: 1, conflictQuestionCount: 1 }, localChanges: [{ questionId: 1 }], remoteOperations: [{ questionId: 2 }], unknownIds: [], catalog: { total: 7853, refreshed: { ok: false, warning: "题库更新失败，本次按本地已有题库继续：连接超时" } } }
       : { state: { progress: { 1: { mastery: "mastered" } }, favorites: ["1"], picked: [], revision: 8 }, appliedLocal: 1, succeeded: 1, failed: 0, unknownIds: [], verified: true };
     return { ok: true, text: async () => JSON.stringify(result) };
   };
@@ -89,6 +89,7 @@ test("新版官网同步先双向预览，确认后应用服务端结果", async
   assert.equal(elements.get("btn-sync-apply").hidden, false);
   assert.equal(elements.get("sync-conflict-wrap").hidden, false);
   assert.match(elements.get("sync-summary").textContent, /官网将更新本地 2 道题/);
+  assert.match(elements.get("sync-result").innerHTML, /题库更新失败，本次按本地已有题库继续/);
 
   await App.syncReconcileApply();
   assert.match(calls[1].url, /reconcile\/apply$/);

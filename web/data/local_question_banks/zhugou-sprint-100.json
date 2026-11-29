@@ -9,7 +9,6 @@
   "placements": [
     {
       "parentCategoryId": 2501,
-      "fallbackParentCategoryPath": [2500,"数一"],
       "fallbackParentCategoryId": 9910005,
       "rootCategory": {
         "id": 9900910,
@@ -56,7 +55,6 @@
     },
     {
       "parentCategoryId": 2502,
-      "fallbackParentCategoryPath": [2500,"数二"],
       "fallbackParentCategoryId": 9910003,
       "rootCategory": {
         "id": 9900920,
@@ -85,7 +83,6 @@
     },
     {
       "parentCategoryId": 2503,
-      "fallbackParentCategoryPath": [2500,"数三"],
       "fallbackParentCategoryId": 9910008,
       "rootCategory": {
         "id": 9900900,
