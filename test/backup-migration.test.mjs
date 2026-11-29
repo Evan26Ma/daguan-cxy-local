@@ -45,7 +45,7 @@ test("legacy backup migration merges each question and annotation by modificatio
   assert.equal(merged.state.progress["10"].mastery, "mastered");
   assert.equal(merged.state.progress["11"].mastery, "mastered");
   assert.equal(merged.state.progress["12"].mastery, "learning", "timestamp ambiguity keeps the target row");
-  assert.equal(merged.state.progress["13"].mastery, "learning");
+  assert.equal(merged.state.progress["13"].mastery, "needs_practice");
   assert.equal("ai_draft" in merged.state.progress["13"], false);
   assert.deepEqual(Array.from(merged.state.favorites), ["10"]);
   assert.equal(merged.state.annotations["10"].markdown, "newer note");

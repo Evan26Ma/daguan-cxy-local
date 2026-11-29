@@ -17,6 +17,10 @@ const read = relative => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 const payload = JSON.parse(read('web/data/explanations-v2.json'));
 const idIndex = JSON.parse(read('web/data/id_index.json'));
+// 本地题库（local_question_banks）在同步时才并入 id_index，其题号同样可以带 v2 精讲。
+const overlayIds = new Set(fs.readdirSync(path.join(ROOT, 'web/data/local_question_banks'))
+  .filter(file => file.endsWith('.json'))
+  .flatMap(file => JSON.parse(read(`web/data/local_question_banks/${file}`)).questions.map(question => String(question.id))));
 // 文本题干题与图片题干题各取一条做端到端验证。
 const TEXT_ID = 129;
 const IMAGE_ID = 6099;
@@ -63,7 +67,7 @@ test('v2 补写解析的数据契约', () => {
 
   let steps = 0;
   for (const [id, entry] of Object.entries(payload.explanations)) {
-    assert.ok(Object.hasOwn(idIndex, id), `#${id} 不在题库 id_index 里`);
+    assert.ok(Object.hasOwn(idIndex, id) || overlayIds.has(id), `#${id} 不在题库 id_index 或本地题库里`);
     assert.match(String(entry.difficulty || ''), /^(基础|中等|较难)$/, `#${id} difficulty 非法`);
     assert.ok(!isBlank(entry.answerFinal), `#${id} 缺 answerFinal`);
     assert.ok(Array.isArray(entry.steps) && entry.steps.length >= 2, `#${id} 步骤少于 2 步`);

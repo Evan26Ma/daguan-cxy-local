@@ -7,12 +7,17 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { createStore } from "./store.mjs";
 import { CxyonlyClient } from "./cxyonly-client.mjs";
 import { refreshCatalog } from "./catalog.mjs";
-import { applyLocalChanges, buildPullMerge, buildReconcilePlan, localToAndroidDocument, mergeMigratedState, normalizeLocalState, nowIso, remoteStatesDocument } from "./sync-format.mjs";
+import { applyLocalChanges, buildPullMerge, buildReconcilePlan, localToAndroidDocument, mergeMigratedState, normalizeLocalState, normalizeMastery, nowIso, remoteStatesDocument } from "./sync-format.mjs";
 import { createAiService } from "./ai-service.mjs";
 import { acquireServiceInstance, serviceOwnerUrl, SERVICE_API_PROTOCOL, waitForServiceOwner } from "./instance-lock.mjs";
 import { createQuestionBankUpdater } from "./question-bank-updater.mjs";
 import { createVisitHistory } from "./visit-history.mjs";
 import { createStudyActivity } from "./study-activity.mjs";
+import { DEFAULT_TIME_ZONE, setRetestConfirmation, summarizeRetest, updateRetest } from "./retest-service.mjs";
+import { createExamService } from "./exam-service.mjs";
+import { createNotesListsService } from "./notes-lists-service.mjs";
+import { createExamGrader } from "./exam-grading.mjs";
+import { createExamImageLoader } from "./exam-assets.mjs";
 
 const ROOT = path.resolve(process.env.DAGUAN_ROOT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const WEB_ROOT = path.resolve(process.env.DAGUAN_WEB_ROOT || path.join(ROOT, "web"));
@@ -38,10 +43,29 @@ const catalogTasks = new Map();
 let knownIdsPromise;
 let syncLock = Promise.resolve();
 const ai = createAiService({ store });
+const notesLists = createNotesListsService({ dataDir: store.dataDir, knownIds });
 let serviceInstance = null;
 const stateEventClients = new Set();
 let requestGracefulShutdown = null;
 let questionBank = null;
+let exams = null;
+let examGrader = null;
+const autoGradeAttempts = new Set();
+
+function examJson(res, status, value) {
+  return json(res, status, { ...value, serverTime: Date.now() });
+}
+
+async function maybeAutoGrade(session) {
+  if (!session || session.status !== "submitted" || !session.profileId || session.grading?.status !== "idle" || autoGradeAttempts.has(session.id)) return;
+  autoGradeAttempts.add(session.id);
+  try { await examGrader.start(session.id, { profileId: session.profileId }); }
+  catch (error) {
+    await exams.mutate(session.id, raw => {
+      if (raw.grading?.status === "idle") raw.grading = { ...raw.grading, error: String(error.message || error) };
+    });
+  }
+}
 
 function json(res, status, value) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -51,7 +75,7 @@ function json(res, status, value) {
 function errorJson(res, error, status = 500) {
   if (res.writableEnded || res.destroyed) return;
   if (res.headersSent) { res.end(); return; }
-  const code = error?.code === "AUTH_EXPIRED" ? 401 : Number(error?.status) || status;
+  const code = error?.code === "AUTH_EXPIRED" ? 401 : Number(error?.status || error?.statusCode) || status;
   json(res, code, { ok: false, code: error?.code || null, error: String(error?.message || error), current: error?.current || undefined });
 }
 
@@ -89,7 +113,7 @@ function hasPreviewAccess(req) {
 }
 
 function privateApiPath(pathname) {
-  return pathname === "/api/state" || pathname.startsWith("/api/state/") || pathname.startsWith("/api/visit-history") || pathname.startsWith("/api/study-activity") || pathname.startsWith("/api/ai/") || pathname.startsWith("/api/integrations/cxyonly/");
+  return pathname === "/api/notes-lists" || pathname.startsWith("/api/notes-lists/") || pathname === "/api/exams" || pathname.startsWith("/api/exams/") || pathname === "/api/retest" || pathname === "/api/retest/settings" || pathname === "/api/state" || pathname.startsWith("/api/state/") || pathname.startsWith("/api/visit-history") || pathname.startsWith("/api/study-activity") || pathname.startsWith("/api/ai/") || pathname.startsWith("/api/integrations/cxyonly/");
 }
 
 function requirePreviewAccess(req, res) {
@@ -378,7 +402,7 @@ async function route(req, res) {
       previewMode: PREVIEW_MODE,
       configured: Boolean(PREVIEW_KEY),
       unlocked,
-      privateFeatures: ["收藏", "错题", "掌握度", "批注", "进度备份", "官网同步", "AI 服务与历史"],
+      privateFeatures: ["收藏", "错题", "掌握度", "批注", "进度备份", "官网同步", "AI 服务与历史", "模拟考试与阅卷"],
     });
   }
   if (pathname === "/api/access/unlock" && method === "POST") {
@@ -408,6 +432,51 @@ async function route(req, res) {
     return task ? json(res, 200, task) : json(res, 404, { ok: false, error: "题库刷新任务不存在" });
   }
   if (privateApiPath(pathname) && !requirePreviewAccess(req, res)) return;
+  if (pathname === "/api/notes-lists" && method === "GET") return json(res, 200, { data: await notesLists.read() });
+  if (pathname === "/api/notes-lists" && method === "POST") return json(res, 200, await notesLists.mutate(await body(req)));
+  if (pathname === "/api/notes-lists/preview" && method === "POST") return json(res, 200, await notesLists.preview((await body(req)).questionIds));
+  if (pathname === "/api/notes-lists/attachments" && method === "POST") return json(res, 201, await notesLists.uploadAttachment((await body(req)).dataUrl));
+  if (pathname.startsWith("/api/notes-lists/attachments/") && method === "GET") {
+    const image = await notesLists.readAttachment(pathname.slice("/api/notes-lists/attachments/".length));
+    res.writeHead(200, { "Content-Type": image.mime, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    return res.end(image.bytes);
+  }
+  if (pathname.startsWith("/api/exams/")) {
+    if (!exams || !examGrader) return examJson(res, 503, { error: "考试服务正在准备，请稍后重试" });
+    if (pathname === "/api/exams/papers" && method === "GET") return examJson(res, 200, { papers: await exams.listPapers() });
+    if (pathname === "/api/exams/papers/custom" && method === "POST") return examJson(res, 200, { paper: await exams.previewCustomPaper(await body(req)) });
+    const paperMatch = /^\/api\/exams\/papers\/(.+)$/.exec(pathname);
+    if (paperMatch && method === "GET") return examJson(res, 200, { paper: await exams.previewPaper(decodeURIComponent(paperMatch[1])) });
+    if (pathname === "/api/exams/sessions" && method === "GET") return examJson(res, 200, { sessions: await exams.listSessions() });
+    if (pathname === "/api/exams/sessions" && method === "POST") return examJson(res, 201, { session: await exams.start(await body(req)) });
+    const attachmentMatch = /^\/api\/exams\/(?:sessions\/([0-9a-f-]{36})\/attachments\/([0-9a-f-]{36})|attachments\/([0-9a-f-]{36})\/([0-9a-f-]{36}))$/.exec(pathname);
+    if (attachmentMatch && method === "GET") {
+      const item = await exams.getAttachment(attachmentMatch[1] || attachmentMatch[3], attachmentMatch[2] || attachmentMatch[4]);
+      const content = await fs.readFile(item.path);
+      res.writeHead(200, { "Content-Type": item.mime, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+      return res.end(content);
+    }
+    const sessionMatch = /^\/api\/exams\/sessions\/([0-9a-f-]{36})(?:\/(submit|attachments|grade|cancel-grading|scores))?$/.exec(pathname);
+    if (sessionMatch) {
+      const [, id, action] = sessionMatch;
+      if (!action && method === "GET") {
+        const session = await exams.getSession(id);
+        await maybeAutoGrade(session);
+        return examJson(res, 200, { session: await exams.getSession(id) });
+      }
+      if (!action && method === "PATCH") return examJson(res, 200, { session: await exams.patchSession(id, await body(req)) });
+      if (action === "submit" && method === "POST") {
+        const session = await exams.submit(id, await body(req));
+        await maybeAutoGrade(session);
+        return examJson(res, 200, { session: await exams.getSession(id) });
+      }
+      if (action === "attachments" && method === "POST") return examJson(res, 201, await exams.uploadAttachment(id, await body(req)));
+      if (action === "grade" && method === "POST") return examJson(res, 202, { session: await examGrader.start(id, await body(req)) });
+      if (action === "cancel-grading" && method === "POST") return examJson(res, 200, { session: await examGrader.cancel(id) });
+      if (action === "scores" && method === "PATCH") return examJson(res, 200, { session: await exams.updateScore(id, await body(req)) });
+    }
+    return examJson(res, 404, { error: "考试接口不存在" });
+  }
   if (pathname === "/api/study-activity" && method === "GET") return json(res, 200, await studyActivity.summary({ days: url.searchParams.get('days') || 1, timeZone: url.searchParams.get('timeZone') || 'Asia/Hong_Kong' }));
   if (pathname === "/api/study-activity/journal" && method === "GET") return json(res, 200, await studyActivity.journal({ end: url.searchParams.get('end') || undefined, timeZone: url.searchParams.get('timeZone') || 'Asia/Hong_Kong' }));
   if (pathname === "/api/study-activity/export" && method === "GET") return json(res, 200, await studyActivity.export());
@@ -424,6 +493,20 @@ async function route(req, res) {
   if (pathname === "/api/visit-history" && method === "DELETE") { await visitHistory.clear(); broadcastHistory(); return json(res, 200, { ok: true }); }
   if (pathname === "/api/visit-history/merge" && method === "POST") { const count = await visitHistory.merge((await body(req)).entries); broadcastHistory(); return json(res, 200, { ok: true, count }); }
   if (pathname.startsWith("/api/visit-history/") && method === "DELETE") { await visitHistory.remove(pathname.slice("/api/visit-history/".length)); broadcastHistory(); return json(res, 200, { ok: true }); }
+  if (pathname === "/api/retest" && method === "GET") {
+    const current = await store.readState();
+    return json(res, 200, summarizeRetest(current, { timeZone: url.searchParams.get("timeZone") || DEFAULT_TIME_ZONE }));
+  }
+  if (pathname === "/api/retest/settings" && method === "PATCH") {
+    const incoming = await body(req);
+    const expectedRevision = req.headers["if-match"] != null ? Number(req.headers["if-match"]) : incoming.revision;
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) return json(res, 409, { ok: false, code: "REVISION_REQUIRED", error: "复测设置写入必须携带 revision" });
+    const saved = await withLock(async () => {
+      const current = await store.readState();
+      return writeState({ ...current, retest: setRetestConfirmation(current.retest, incoming.confirmationDays) }, { expectedRevision });
+    });
+    return json(res, 200, { ok: true, revision: saved.revision, retest: saved.retest });
+  }
   if (pathname === "/api/state/events" && method === "GET") {
     res.writeHead(200, {
       "Content-Type": "text/event-stream; charset=utf-8",
@@ -443,7 +526,10 @@ async function route(req, res) {
     const incoming = await body(req);
     const expectedRevision = req.headers["if-match"] != null ? Number(req.headers["if-match"]) : Number(incoming.revision);
     if (!Number.isInteger(expectedRevision) || expectedRevision < 0) return json(res, 409, { ok: false, code: "REVISION_REQUIRED", error: "整份状态写入必须携带 revision；请改用逐题接口" });
-    const saved = await withLock(() => writeState(localStateShape(incoming), { expectedRevision, studyImport: true }));
+    const saved = await withLock(async () => {
+      const current = await store.readState();
+      return writeState(localStateShape({ ...incoming, retest: incoming.retest ?? current.retest }), { expectedRevision, studyImport: true });
+    });
     return json(res, 200, { ok: true, state: saved, revision: saved.revision });
   }
   if (pathname.startsWith("/api/state/questions/") && !pathname.endsWith("/annotation") && method === "PATCH") {
@@ -463,11 +549,15 @@ async function route(req, res) {
       }
       const progress = { ...(current.progress || {}) };
       const entry = { ...(progress[questionId] || {}) };
+      const favorites = new Set(current.favorites || []);
       const at = incoming.updated_at || nowIso();
+      let mastery;
       if (incoming.mastery != null) {
-        if (!["not_started", "learning", "mastered", "forgot"].includes(incoming.mastery)) throw Object.assign(new Error("掌握状态无效"), { status: 400 });
-        entry.mastery = incoming.mastery === "forgot" ? "learning" : incoming.mastery;
-        if (incoming.mastery === "forgot") entry.error_prone = true;
+        mastery = normalizeMastery(incoming.mastery, null);
+        if (!mastery) throw Object.assign(new Error("掌握状态无效"), { status: 400 });
+        entry.mastery = mastery;
+        delete entry.legacy_mastery;
+        if (mastery === "not_known") entry.error_prone = true;
         entry.mastery_updated_at = at;
         entry.seen = incoming.seen !== false;
       }
@@ -477,11 +567,24 @@ async function route(req, res) {
       if (incoming.last_practiced_at != null) entry.last_practiced_at = incoming.last_practiced_at;
       if (incoming.error_prone != null) { entry.error_prone = incoming.error_prone === true; entry.error_prone_updated_at = at; }
       if (incoming.favorite != null || incoming.is_favorite != null) { entry.favorite = incoming.favorite ?? incoming.is_favorite === true; entry.favorite_updated_at = at; }
+      if (incoming.blocked != null) {
+        if (typeof incoming.blocked !== "boolean") throw Object.assign(new Error("拉黑状态无效"), { status: 400 });
+        entry.blocked = incoming.blocked;
+        entry.blocked_updated_at = at;
+      }
+      const reviewedAt = incoming.reviewed_at == null ? Date.now() : Date.parse(incoming.reviewed_at);
+      if (!Number.isFinite(reviewedAt) || reviewedAt > Date.now() + 60000) throw Object.assign(new Error("复测时间无效"), { status: 400 });
+      const { retest, restore } = updateRetest(current, questionId, {
+        mastery, action: incoming.retest_action, blocked: entry.blocked === true,
+        now: reviewedAt, timeZone: incoming.timeZone || DEFAULT_TIME_ZONE,
+      });
+      if (restore) Object.assign(entry, restore, { mastery_updated_at: at });
       entry.updated_at = at;
       progress[questionId] = entry;
-      const favorites = new Set(current.favorites || []);
-      if (entry.favorite) favorites.add(questionId); else favorites.delete(questionId);
-      return writeState({ ...current, progress, favorites: [...favorites].sort((a, b) => Number(a) - Number(b)) }, { expectedRevision: current.revision, studyAction: true });
+      if (typeof entry.favorite === "boolean") {
+        if (entry.favorite) favorites.add(questionId); else favorites.delete(questionId);
+      }
+      return writeState({ ...current, progress, retest, favorites: [...favorites].sort((a, b) => Number(a) - Number(b)) }, { expectedRevision: current.revision, studyAction: true });
     });
     return json(res, 200, { ok: true, revision: saved.revision, state: saved });
   }
@@ -554,6 +657,10 @@ async function route(req, res) {
     return json(res, 200, await ai.remove(id, incoming.clearHistory === true));
   }
   if (pathname === "/api/ai/chat" && method === "POST") return ai.streamChat(req, res, await body(req));
+  if (pathname === "/api/ai/photo-transcription" && method === "POST") {
+    const { profileId, image } = await body(req);
+    return json(res, 200, { text: await ai.transcribeQuestionImage(profileId, image, AbortSignal.timeout(90_000)) });
+  }
   if (pathname === "/api/ai/diagram" && method === "POST") return json(res, 200, { ok: true, ...(await ai.diagram(await body(req))) });
   if (pathname.startsWith("/api/ai/runs/") && method === "DELETE") return json(res, 200, { ok: ai.stop(pathname.slice("/api/ai/runs/".length)) });
   if (pathname.startsWith("/api/ai/conversations/") && method === "GET") {
@@ -569,6 +676,9 @@ async function route(req, res) {
     const local = await store.readState();
     return json(res, 200, { ...status, needsFirstSync: !local.remote_seeded_at });
   }
+  if (pathname === "/api/integrations/cxyonly/wechat-qr/sessions" && method === "POST") return json(res, 201, { ok: true, ...(await client.createWechatQrSession()) });
+  const qrSession = /^\/api\/integrations\/cxyonly\/wechat-qr\/sessions\/([a-z0-9-]{36})$/.exec(pathname);
+  if (qrSession && method === "GET") return json(res, 200, { ok: true, ...(await client.pollWechatQrSession(qrSession[1])) });
   if (pathname === "/api/integrations/cxyonly/login" && method === "POST") return json(res, 200, { ok: true, ...(await client.login(await body(req))) });
   if (pathname === "/api/integrations/cxyonly/logout" && method === "POST") { await store.clearIntegration(); return json(res, 200, { ok: true }); }
   if (pathname === "/api/integrations/cxyonly/pull/preview" && method === "POST") return json(res, 200, await pullPreview());
@@ -675,6 +785,7 @@ if (!lease?.acquired) {
     questionBank = await createQuestionBankUpdater({
       dataDir: store.dataDir, bundledDataDir: path.join(WEB_ROOT, "data"),
       enabled: process.env.DAGUAN_AUTO_UPDATE_BANK === "1",
+      getAuthToken: async () => (await store.readIntegration())?.token || null,
       onUpdate: (pointer) => {
         knownIdsPromise = null;
         const event = `event: bank-updated\ndata: ${JSON.stringify({ activeId: pointer.id, total: pointer.total })}\n\n`;
@@ -682,6 +793,16 @@ if (!lease?.acquired) {
           try { response.write(event); } catch { stateEventClients.delete(response); }
         }
       },
+    });
+    exams = await createExamService({
+      dataDir: store.dataDir, bundledDataDir: path.join(WEB_ROOT, "data"),
+      getActiveBankId: () => questionBank.status().activeId,
+      getProgress: async () => (await store.readState()).progress,
+      bankRoot: id => questionBank.dataRoot(id),
+    });
+    examGrader = createExamGrader({
+      exams, ai,
+      loadImage: createExamImageLoader({ dataDir: store.dataDir, bundledDataDir: path.join(WEB_ROOT, "data"), bankRoot: id => questionBank.dataRoot(id) }),
     });
     await new Promise((resolve, reject) => {
       const onError = (error) => { server.off("listening", onListening); reject(error); };
@@ -696,6 +817,12 @@ if (!lease?.acquired) {
   }
   console.log(`SERVICE_INSTANCE_READY http://${HOST}:${PORT}/ ${serviceInstance.instanceId}`);
   questionBank.start();
+  examGrader.resumePending().catch(error => console.warn(`阅卷恢复失败：${error.message}`));
+  const examSweep = setInterval(() => {
+    exams.listSessions().then(sessions => Promise.all(sessions.filter(session => session.status === "submitted").map(maybeAutoGrade)))
+      .catch(error => console.warn(`考试状态检查失败：${error.message}`));
+  }, 15_000);
+  examSweep.unref();
   openBrowser(`http://${HOST}:${PORT}/index.html${process.env.DAGUAN_BROWSER_PACKAGE === "1" ? "?browserPackage=1" : ""}`);
 
   let shuttingDown = false;
@@ -706,7 +833,10 @@ if (!lease?.acquired) {
       try { response.write("event: server-stopping\ndata: {}\n\n"); response.end(); } catch {}
     }
     stateEventClients.clear();
+    clearInterval(examSweep);
     server.close(async () => {
+      await examGrader?.close();
+      await exams?.close();
       await questionBank?.stop();
       await lease.release();
       process.exit(0);

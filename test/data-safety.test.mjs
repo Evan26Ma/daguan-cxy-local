@@ -30,7 +30,7 @@ for (const remoteAt of ['invalid', null, '2026-10-01T00:00:00Z']) {
   test(`older or unknown remote time preserves valid local progress: ${remoteAt}`, () => {
     const result = buildPullMerge({ progress: { 1: { mastery: 'learning', updated_at: iso } } },
       [{ question_id: 1, mastery: 'mastered', updated_at: remoteAt }]);
-    assert.equal(result.state.progress[1].mastery, 'learning');
+    assert.equal(result.state.progress[1].mastery, 'needs_practice');
   });
 }
 test('corrupt state is preserved and cannot be overwritten', async t => {

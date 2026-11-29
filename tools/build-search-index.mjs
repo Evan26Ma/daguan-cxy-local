@@ -61,7 +61,7 @@ async function pinyinAliases(names) {
   return aliases;
 }
 
-export async function buildSearchIndex(dir = dataDir) {
+export async function buildSearchIndex(dir = dataDir, { reuseAliases = false } = {}) {
   const S = await loadSearchCore();
   const manifest = await readJson(join(dir, "manifest.json"));
   const categories = await readJson(join(dir, "categories.json"));
@@ -85,7 +85,7 @@ export async function buildSearchIndex(dir = dataDir) {
   for (const meta of Object.values(manifest.shards || {})) {
     for (const q of await readJson(join(dir, meta.file))) {
       const A = ann.annotations?.[String(q.id)] || {};
-      const options = (q.options || []).map((o) => (typeof o === "string" ? o : `${o.label || ""} ${o.text || o.content || ""}`)).join(" ");
+      const options = (q.options || []).map((o) => (typeof o === "string" ? o : `${o.label || ""} ${o.content_md || o.text || o.content || ""}`)).join(" ");
       const tags = [
         q.source, q.category_path, A.exam, A.year, A.src, A.format, A.type, A.difficulty,
         ...(A.kps || []), ...(A.methods || []),
@@ -110,7 +110,7 @@ export async function buildSearchIndex(dir = dataDir) {
     version: 2,
     generated: new Date().toISOString().slice(0, 10),
     fields: ["id", "src", "path", "type", "stem", "t", "a", "x", "g", "order", "serial"],
-    aliases: await pinyinAliases(tagNames),
+    aliases: reuseAliases ? (existsSync(aliasCache) ? await readJson(aliasCache) : {}) : await pinyinAliases(tagNames),
     docs,
   };
 }

@@ -438,7 +438,7 @@ test('#129 无原生字段时照常加载并渲染 v2；导出对原生题输出
     await DataService.ensureExplanationsV2();
     let doc = null;
     const realOpen = window.open;
-    window.open = () => ({ document: { write: html => { doc = html; }, close() {} } });
+    window.open = () => ({ document: { write: html => { doc = html; }, close() {}, getElementById() { return {}; } } });
     try {
       App.exportQuestionList([nativeClone], '原生导出', { withAnswers: true, withExpl: true });
       const nativeDoc = doc;

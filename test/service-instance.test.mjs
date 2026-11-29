@@ -444,7 +444,7 @@ test("服务退出释放实例锁；进程崩溃后重启恢复同一份记录",
   const secondPort = await unusedPort();
   const second = startServer(dataDir, secondPort, "desktop");
   await waitReady(second, secondPort);
-  assert.equal((await jsonRequest(secondPort, "/api/state")).value.progress["31004"].mastery, "learning");
+  assert.equal((await jsonRequest(secondPort, "/api/state")).value.progress["31004"].mastery, "needs_practice");
   await stop(second, "SIGKILL");
   assert.ok(await fs.readFile(lockPath, "utf8"), "crashed process leaves a stale lease to recover");
 

@@ -5,6 +5,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY web/ ./web/
 COPY local-server/ ./local-server/
+COPY shared/ ./shared/
+COPY tools/build-exam-truth.mjs tools/build-search-index.mjs tools/exam-number-truth.json tools/exam-number-overrides.json tools/pinyin-aliases.json ./tools/
 RUN mkdir -p /app/data/cxyonly-backups
 
 ENV HOST=0.0.0.0

@@ -122,7 +122,7 @@
     async restore(data, progress) {
       if (!data && progress) {
         const baseline = {};
-        for (const [id, p] of Object.entries(progress)) if (p && (p.seen || p.answered || p.last_practiced_at || ['learning', 'mastered', 'forgot'].includes(p.mastery))) baseline[id] = { failed: false };
+        for (const [id, p] of Object.entries(progress)) if (p && (p.seen || p.answered || p.last_practiced_at || ['learning', 'mastered', 'forgot', 'not_known', 'needs_practice'].includes(p.mastery))) baseline[id] = { failed: false };
         data = { version: 1, started_at: new Date().toISOString(), events: {}, baseline, importedBaseline: true };
       }
       if (!data) return;

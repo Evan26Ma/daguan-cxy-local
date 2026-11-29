@@ -311,9 +311,11 @@
               <div class="mastery-row" id="single-mastery">
                 <span class="mastery-label">掌握程度</span>
                 <button type="button" class="chip" data-mastery="not_started" data-shortcut-label="mastery1">未开始<kbd class="shortcut-hint" data-shortcut-hint="mastery1">1</kbd></button>
-                <button type="button" class="chip" data-mastery="learning" data-shortcut-label="mastery2">学习中<kbd class="shortcut-hint" data-shortcut-hint="mastery2">2</kbd></button>
-                <button type="button" class="chip" data-mastery="mastered" data-shortcut-label="mastery3">已掌握<kbd class="shortcut-hint" data-shortcut-hint="mastery3">3</kbd></button>
+                <button type="button" class="chip" data-mastery="not_known" data-shortcut-label="mastery2">不会<kbd class="shortcut-hint" data-shortcut-hint="mastery2">2</kbd></button>
+                <button type="button" class="chip" data-mastery="needs_practice" data-shortcut-label="mastery3">不熟练<kbd class="shortcut-hint" data-shortcut-hint="mastery3">3</kbd></button>
+                <button type="button" class="chip" data-mastery="mastered" data-shortcut-label="mastery4">已掌握<kbd class="shortcut-hint" data-shortcut-hint="mastery4">4</kbd></button>
                 <button type="button" class="chip danger" id="single-error-toggle" data-shortcut-label="error" aria-pressed="false">易错<kbd class="shortcut-hint" data-shortcut-hint="error">E</kbd></button>
+                <details><summary>更多</summary><button type="button" id="legacy-block-toggle" class="chip">拉黑本题</button></details>
               </div>
               <div class="answer-box hidden" id="answer-box">
                 <div class="answer-block">
@@ -758,6 +760,7 @@
       <label class="appearance-field" for="ui-bg-overlay"><span>背景遮罩 <output id="ui-bg-overlay-value">78%</output></span><input id="ui-bg-overlay" type="range" min="0.55" max="0.95" step="0.01" value="0.78" /></label>
     </div>
     <section class="ai-settings-section" id="ai-services-settings" aria-label="AI 服务配置"></section>
+    <details id="legacy-blocked-settings"><summary>已拉黑题目管理</summary><ul id="legacy-blocked-questions"></ul></details>
     <section class="shortcut-settings" aria-labelledby="shortcut-settings-title">
       <div class="ai-settings-heading"><div><p class="dialog-kicker">沉浸操作</p><h3 id="shortcut-settings-title">沉浸模式快捷键</h3><p class="muted">点击按键后直接按下新键。输入框、批注和 AI 对话中会自动停用题目快捷键。</p></div><button type="button" class="btn ghost" id="btn-shortcuts-reset">恢复默认</button></div>
       <div id="shortcut-list" class="shortcut-list"></div>
@@ -792,14 +795,14 @@
   <script defer src="./ai-settings.js?v=1"></script>
   <script defer src="./ai-panel-layout.js?v=1"></script>
   <script defer src="./section-celebration.js?v=1"></script>
-  <script defer src="./choice-grading.js?v=1"></script>
+  <script defer src="./choice-grading.js?v=2"></script>
   <script defer src="./data-bank-client.js?v=1"></script>
     <script defer src="./visit-history-client.js?v=1"></script>
-  <script defer src="./study-activity-client.js?v=2"></script>
+  <script defer src="./study-activity-client.js?v=3"></script>
   <script defer src="./source-taxonomy.js?v=1"></script>
   <script defer src="./vendor/purify.min.js"></script>
   <script defer src="./safe-render.js?v=5"></script>
-  <script defer src="./app-legacy.js?v=127"></script>
+  <script defer src="./app-legacy.js?v=128"></script>
     <script defer src="./remote-access.js?v=2"></script>
   <script defer src="./browser-retirement.js?v=1"></script>
 </body>

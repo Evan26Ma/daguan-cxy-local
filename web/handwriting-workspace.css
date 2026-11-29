@@ -1,0 +1,304 @@
+.daguan-ink-ready > .question-meta-row {
+    flex-wrap: wrap;
+}
+
+.daguan-ink-ready .question-actions,
+.daguan-ink-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
+}
+
+.daguan-ink-ready .question-actions {
+    flex-shrink: 1;
+    margin-inline-start: auto;
+}
+
+.daguan-sketch-host {
+    position: relative;
+    display: flow-root;
+    isolation: isolate;
+}
+
+.daguan-sketch-host.is-inking {
+    outline: 1px dashed var(--border-control);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.daguan-sketch-bar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-panel);
+}
+
+.daguan-ink-canvas {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.daguan-ink-canvas:is([data-ink-input="all"], [data-ink-input="pen"], [data-ink-input="move"]) {
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+}
+
+.daguan-ink-canvas[data-ink-input="all"] {
+    touch-action: none;
+}
+
+.daguan-ink-canvas:is([data-ink-input="pen"], [data-ink-input="move"]) {
+    touch-action: pan-y pinch-zoom;
+}
+
+.daguan-ink-canvas[data-ink-input="move"] {
+    cursor: grab;
+}
+
+.daguan-ink-canvas[data-ink-dragging] {
+    cursor: grabbing;
+}
+
+.daguan-focus-paper {
+    display: flex;
+    flex: 0 0 clamp(330px, 32vw, 560px);
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-inline-start: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+.daguan-focus-paper [hidden],
+.daguan-focus-paper[hidden],
+.daguan-sketch-bar [hidden],
+.daguan-sketch-bar[hidden] {
+    display: none;
+}
+
+.daguan-paper-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.daguan-paper-head h2 {
+    margin: 0;
+    font-size: calc(16px * var(--ui-font-scale, 1));
+    line-height: 1.25;
+}
+
+.daguan-ink-tools,
+.daguan-ink-colors,
+.daguan-ink-history,
+.daguan-paper-pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.daguan-ink-tools,
+.daguan-paper-pages {
+    padding: 7px 10px;
+    font-size: calc(12px * var(--ui-font-scale, 1));
+}
+
+.daguan-ink-history {
+    margin-inline-start: auto;
+}
+
+.daguan-paper-pages {
+    border-top: 1px solid var(--border-default);
+}
+
+.daguan-paper-pages > label {
+    margin-inline-start: auto;
+}
+
+.daguan-paper-page-number {
+    min-inline-size: 5ch;
+    color: var(--text-secondary);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.daguan-ink-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.daguan-ink-size input {
+    width: 60px;
+    margin: 0;
+    accent-color: var(--brand-orange);
+}
+
+.daguan-ink-button,
+.daguan-ink-tools select,
+.daguan-paper-pages select {
+    min-height: 30px;
+    padding: 4px 7px;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: calc(12px * var(--ui-font-scale, 1));
+    cursor: pointer;
+}
+
+.daguan-ink-button:disabled,
+.daguan-ink-tools select:disabled,
+.daguan-paper-pages select:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.daguan-ink-button:is(:hover:not(:disabled), [aria-pressed="true"]) {
+    background: var(--bg-nav);
+    border-color: var(--border-control);
+}
+
+.daguan-ink-primary {
+    color: var(--brand-text-on-white);
+    font-weight: 700;
+}
+
+.daguan-ink-swatch {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    min-height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.daguan-ink-swatch::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1px solid color-mix(in srgb, var(--color-surface) 42%, var(--ink-swatch));
+    border-radius: 100%;
+    background: var(--ink-swatch);
+}
+
+.daguan-ink-swatch:is(:hover, [aria-pressed="true"]) {
+    border-color: var(--border-control);
+    background: var(--bg-nav);
+}
+
+.daguan-ink-ready button:focus-visible,
+.daguan-focus-paper :is(button, select, input):focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 2px;
+}
+
+.daguan-ink-error:not(:empty) {
+    display: block;
+    padding: 4px 10px;
+    font-size: calc(12px * var(--ui-font-scale, 1));
+    color: var(--color-danger);
+}
+
+.daguan-ink-error:empty {
+    display: none;
+}
+
+.daguan-paper-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 9px 10px 12px;
+    border-top: 1px solid var(--border-default);
+    background: var(--bg-nav);
+}
+
+.daguan-paper-surface {
+    --daguan-paper-rule: color-mix(in srgb, var(--text-secondary) 27%, transparent);
+    position: relative;
+    min-height: 1px;
+    outline: 1px solid var(--border-default);
+    border-radius: 2px;
+    background: var(--bg-surface);
+    background-size: 22px 22px;
+}
+
+.daguan-paper-surface[data-ink-pattern="grid"] {
+    background-image: linear-gradient(to bottom, var(--daguan-paper-rule) 1px, transparent 1px),
+                      linear-gradient(to right, var(--daguan-paper-rule) 1px, transparent 1px);
+}
+
+.daguan-paper-surface[data-ink-pattern="lines"] {
+    background-image: linear-gradient(to bottom, var(--daguan-paper-rule) 1px, transparent 1px);
+}
+
+.daguan-paper-foot {
+    padding: 7px 10px;
+    border-top: 1px solid var(--border-default);
+}
+
+@media (max-width: 1130px) {
+    .daguan-focus-paper {
+        position: fixed;
+        z-index: 1190;
+        inset: auto 0 var(--statusbar-height, 0px);
+        height: min(64vh, 530px);
+        height: min(64dvh, 530px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border: 1px solid var(--border-default);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -12px 30px #0003;
+    }
+}
+
+@media (pointer: coarse) {
+    .daguan-ink-button,
+    .daguan-ink-tools select,
+    .daguan-paper-pages select,
+    .daguan-ink-actions .action-btn,
+    .daguan-ink-swatch {
+        min-height: 40px;
+    }
+
+    .daguan-ink-actions .action-btn { min-height: 44px; }
+
+    .daguan-ink-swatch {
+        width: 34px;
+    }
+}
+
+@media print {
+    .daguan-ink-actions,
+    .daguan-sketch-bar,
+    .daguan-ink-canvas,
+    .daguan-focus-paper {
+        display: none !important;
+    }
+}

@@ -491,7 +491,7 @@ test("旧版只在独立收藏键记录的收藏：新版识别且掌握/易错�
   assert.equal(StorageService.getProgress().progress["3356"].favorite, true);
 });
 
-test("新版按指定状态直接保存三种掌握程度，易错标记独立保存并同步", async () => {
+test("新版按指定状态直接保存四种掌握程度，易错标记独立保存并同步", async () => {
   const { sandbox, storage, document } = createContext();
   const { App, StorageService, StateSync, PreviewAccess } = sandbox.window;
   PreviewAccess.privateAllowed = () => true;
@@ -501,12 +501,15 @@ test("新版按指定状态直接保存三种掌握程度，易错标记独立�
   const queued = [];
   StateSync.queueQuestion = (qid, patch) => queued.push({ qid: String(qid), patch: { ...patch } });
 
-  for (const mastery of ["not_started", "learning", "mastered"]) {
+  for (const mastery of ["not_started", "not_known", "needs_practice", "mastered"]) {
     App.setQuestionMastery("734", mastery);
     assert.equal(StorageService.getProgress().progress["734"].mastery, mastery, `直接选择 ${mastery} 应落盘`);
     assert.deepEqual(queued.at(-1), { qid: "734", patch: { mastery } });
   }
 
+  assert.equal(StorageService.isMistake("734"), true, "标记不会时保留易错记录");
+  await App.toggleQuestionMistake("734");
+  assert.equal(StorageService.isMistake("734"), false);
   await App.toggleQuestionMistake("734");
   assert.equal(StorageService.isMistake("734"), true);
   assert.equal(StorageService.getProgress().progress["734"].mastery, "mastered", "切换易错不应改动掌握状态");
@@ -514,13 +517,13 @@ test("新版按指定状态直接保存三种掌握程度，易错标记独立�
 
   App.setQuestionMastery("734", "learning");
   assert.equal(StorageService.isMistake("734"), true, "设置掌握状态不应清除易错标记");
-  assert.equal(StorageService.getProgress().progress["734"].mastery, "learning");
+  assert.equal(StorageService.getProgress().progress["734"].mastery, "needs_practice");
   const persisted = JSON.parse(storage.get("daguan_local_progress_v1"))["734"];
-  assert.equal(persisted.mastery, "learning");
+  assert.equal(persisted.mastery, "needs_practice");
   assert.equal(persisted.error_prone, true);
 });
 
-test("单题和多题渲染都提供三态直选、独立易错按钮和当前状态", async () => {
+test("单题和多题渲染都提供四档直选、独立易错按钮和当前状态", async () => {
   const { sandbox, document } = createContext();
   const { App, AppState, PreviewAccess, StateSync, StorageService, UIRenderer } = sandbox.window;
   const main = { innerHTML: "" };
@@ -560,21 +563,21 @@ test("单题和多题渲染都提供三态直选、独立易错按钮和当前�
   const controlsIndex = singleMarkup.indexOf("question-mastery-controls");
   assert.ok(controlsIndex > singleMarkup.indexOf("question-options"), "单题状态操作应位于题干和选项之后");
   assert.ok(controlsIndex < singleMarkup.indexOf("answer-section"), "单题状态操作应位于答案解析之前");
-  assert.match(singleMarkup, /question-mastery-badge mastery-learning">学习中/);
+  assert.match(singleMarkup, /question-mastery-badge mastery-needs_practice">不熟练/);
   assert.match(singleMarkup, /question-mistake-badge[^>]*>易错/);
 
   const getStatusButtons = markup => (markup.match(/<button\b[^>]*>/g) || []);
   const masteryButtons = getStatusButtons(singleMarkup).filter(tag => /\bdata-mastery-choice=/.test(tag));
-  assert.deepEqual(masteryButtons.map(tag => tag.match(/\bdata-mastery-choice="([^"]+)"/)?.[1]), ["not_started", "learning", "mastered"]);
-  assert.match(masteryButtons[1], /aria-pressed="true"/);
+  assert.deepEqual(masteryButtons.map(tag => tag.match(/\bdata-mastery-choice="([^"]+)"/)?.[1]), ["not_started", "not_known", "needs_practice", "mastered"]);
+  assert.match(masteryButtons[2], /aria-pressed="true"/);
   assert.match(singleMarkup, /class="mastery-btn question-mistake-toggle active"[^>]*aria-pressed="true"/);
 
   const queued = [];
   PreviewAccess.privateAllowed = () => true;
   StateSync.queueQuestion = (qid, patch) => queued.push({ qid: String(qid), patch: { ...patch } });
-  const masteredHandler = masteryButtons[2].match(/\bonclick="([^"]+)"/)?.[1];
+  const masteredHandler = masteryButtons[3].match(/\bonclick="([^"]+)"/)?.[1];
   assert.ok(masteredHandler, "掌握按钮应直接绑定到指定状态写入");
-  assert.match(masteryButtons[2], /data-question-id="734"/);
+  assert.match(masteryButtons[3], /data-question-id="734"/);
   assert.equal(masteredHandler, "App.setQuestionMastery(this.dataset.questionId, this.dataset.masteryChoice)");
   App.setQuestionMastery("734", "mastered");
   assert.equal(StorageService.getProgress().progress["734"].mastery, "mastered");
@@ -594,8 +597,8 @@ test("单题和多题渲染都提供三态直选、独立易错按钮和当前�
   assert.match(multiMarkup, /question-mastery-badge mastery-mastered">已掌握/);
   assert.match(multiMarkup, /question-mistake-badge[^>]*>易错/);
   const multiButtons = getStatusButtons(multiMarkup).filter(tag => /\bdata-mastery-choice=/.test(tag));
-  assert.deepEqual(multiButtons.map(tag => tag.match(/\bdata-mastery-choice="([^"]+)"/)?.[1]), ["not_started", "learning", "mastered"]);
-  assert.match(multiButtons[2], /aria-pressed="true"/);
+  assert.deepEqual(multiButtons.map(tag => tag.match(/\bdata-mastery-choice="([^"]+)"/)?.[1]), ["not_started", "not_known", "needs_practice", "mastered"]);
+  assert.match(multiButtons[3], /aria-pressed="true"/);
   const mistakeHandler = getStatusButtons(multiMarkup).find(tag => /\bclass="[^"]*question-mistake-toggle/.test(tag))?.match(/\bonclick="([^"]+)"/)?.[1];
   assert.ok(mistakeHandler, "多题卡易错按钮应独立绑定易错切换");
   assert.equal(mistakeHandler, "App.toggleQuestionMistake(this.dataset.questionId)");
@@ -722,8 +725,8 @@ test("恢复备份兼容三种旧格式，非法文件抛错", () => {
 
   const map = App.parseBackupText(JSON.stringify({ format: "daguan-local-progress", version: 3, map: { 6: "f", 7: "l" }, favorites: [6] }));
   assert.equal(map.kind, "map");
-  assert.equal(map.map["6"], "error_prone");
-  assert.equal(map.map["7"], "learning");
+  assert.equal(map.map["6"], "not_known");
+  assert.equal(map.map["7"], "needs_practice");
   assert.deepEqual(Array.from(map.favorites), ["6"]);
 
   const states = App.parseBackupText(JSON.stringify({ states: { 8: { mastery: "mastered", favorite: true } } }));

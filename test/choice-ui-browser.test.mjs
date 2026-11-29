@@ -55,13 +55,13 @@ for(const ui of ['new','old'])for(const mode of ['single','multi'])test(`${ui} $
  assert.equal(await options.locator('.choice-option-tag').filter({hasText:'你的选择'}).count(),1);
  assert.equal(await page.locator(ui==='new'?'.answer-section':mode==='single'?'#answer-box':'#q-feed .q-card .answer-box').isVisible(),true);
  await waitState(page,s=>s.progress?.['32']?.last_ok===false && s.progress['32'].favorite===true);
- let s=await page.evaluate(async()=>await(await fetch('./api/state')).json());assert.ok(s.progress['32'],JSON.stringify(s));assert.equal(s.progress['32'].mastery,'learning');assert.equal(s.progress['32'].error_prone,true);
+ let s=await page.evaluate(async()=>await(await fetch('./api/state')).json());assert.ok(s.progress['32'],JSON.stringify(s));assert.equal(s.progress['32'].mastery,'not_known');assert.equal(s.progress['32'].error_prone,true);
  await options.nth(1).click();await root.locator('.choice-feedback').filter({hasText:'回答正确'}).waitFor();
  assert.equal(await options.filter({has:page.locator('.choice-option-tag')}).count(),1);
  await waitState(page,s=>s.progress?.['32']?.last_ok===true);
  s=await page.evaluate(async()=>await(await fetch('./api/state')).json());assert.equal(s.progress['32'].mastery,'mastered');assert.equal(s.progress['32'].favorite,true);assert.equal(s.progress['32'].error_prone,true);
  const at=s.progress['32'].last_practiced_at;await options.nth(1).click();await page.waitForTimeout(500);s=await page.evaluate(async()=>await(await fetch('./api/state')).json());assert.equal(s.progress['32'].last_practiced_at,at);
- await options.nth(0).click();await waitState(page,s=>s.progress?.['32']?.mastery==='learning');
+ await options.nth(0).click();await waitState(page,s=>s.progress?.['32']?.mastery==='not_known');
  assert.deepEqual(errors,[]);
 });
 
@@ -105,7 +105,7 @@ for(const ui of ['new','old'])test(`${ui}: 离线作答刷新后恢复并自动�
  assert.equal(cached.last_ok,false);assert.equal(cached.favorite,true);assert.equal(cached.error_prone,true);
  await page.unroute(pattern);
  const saved=await waitState(page,s=>s.progress?.['32']?.last_ok===false);
- assert.equal(saved.progress['32'].mastery,'learning');assert.equal(saved.progress['32'].favorite,true);assert.equal(saved.progress['32'].error_prone,true);
+ assert.equal(saved.progress['32'].mastery,'not_known');assert.equal(saved.progress['32'].favorite,true);assert.equal(saved.progress['32'].error_prone,true);
  assert.deepEqual(errors,[]);
 });
 

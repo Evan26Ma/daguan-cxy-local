@@ -107,9 +107,12 @@ test("用户修正题号后立即生效", () => {
   assert.equal(r.hits.length, 23);
 });
 
-test("每套真题题号 1..N 连续且不重复", () => {
+test("真题主卷题号连续，图片附卷的原始题号不重复", () => {
   for (const p of examData.papers) {
     const nos = p.items.map((x) => x[0]).sort((a, b) => a - b);
-    assert.deepEqual(nos, Array.from({ length: nos.length }, (_, i) => i + 1), p.key);
+    assert.equal(new Set(nos).size, nos.length, p.key);
+    if (!String(p.variant).endsWith("img")) {
+      assert.deepEqual(nos, Array.from({ length: nos.length }, (_, i) => i + 1), p.key);
+    }
   }
 });

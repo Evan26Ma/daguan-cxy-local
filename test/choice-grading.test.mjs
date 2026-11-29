@@ -14,7 +14,7 @@ test('可靠单选才自动判断，不解析答案文字或多标签', () => {
 });
 test('选错降级并收藏易错，改对保留标记与作答时间', () => {
  const wrong=rules.patch(false,{mastery:'mastered'},false,10);
- assert.equal(wrong.mastery,'learning');assert.equal(wrong.favorite,true);assert.equal(wrong.error_prone,true);
+ assert.equal(wrong.mastery,'not_known');assert.equal(wrong.favorite,true);assert.equal(wrong.error_prone,true);
  const correct=rules.patch(true,wrong,true,20);
  assert.equal(correct.mastery,'mastered');assert.equal(correct.favorite,true);assert.equal(correct.error_prone,true);
  assert.equal(correct.last_ok,true);assert.equal(correct.last_practiced_at,20);

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 export const STUDY_RANGES = [1, 3, 7, 30, 365];
-const learned = p => !!p && !!(p.seen || p.answered || p.last_practiced_at || ['learning', 'mastered', 'forgot'].includes(p.mastery));
+const learned = p => !!p && !!(p.seen || p.answered || p.last_practiced_at || ['learning', 'mastered', 'forgot', 'not_known', 'needs_practice'].includes(p.mastery));
 const fail = message => Object.assign(new Error(message), { status: 400 });
 
 export function normalizeStudyEvent(raw) {
@@ -30,7 +30,7 @@ export function studyDay(at, timeZone = 'Asia/Hong_Kong') {
   if (Number(values.hour) < 4) date.setUTCDate(date.getUTCDate() - 1);
   return date.toISOString().slice(0, 10);
 }
-const shiftDay = (key, offset) => { const d = new Date(`${key}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+export const shiftDay = (key, offset) => { const d = new Date(`${key}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
 
 export function summarizeStudy(data, { days = 1, timeZone = 'Asia/Hong_Kong', now = Date.now(), onStudy } = {}) {
   days = Number(days);

@@ -23,7 +23,7 @@ export default {
       /(?:^|[/\\])android(?:[/\\]|$)/i,
       /(?:^|[/\\])docs(?:[/\\]|$)/i,
       /(?:^|[/\\])test(?:[/\\]|$)/i,
-      /(?:^|[/\\])tools(?:[/\\]|$)/i,
+      /^\/tools\/(?!(?:build-exam-truth\.mjs|build-search-index\.mjs|exam-number-truth\.json|exam-number-overrides\.json|pinyin-aliases\.json)$)/i,
       /(?:^|[/\\])scripts(?:[/\\]|$)/i,
       /(?:^|[/\\])packaging(?:[/\\]|$)/i,
       /(?:^|[/\\])sync-extension(?:[/\\]|$)/i,

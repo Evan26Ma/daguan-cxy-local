@@ -1,0 +1,5779 @@
+{
+  "id": "zhou-yangxin-2027-math3",
+  "version": 1,
+  "parentCategoryId": 2503,
+  "fallbackParentCategoryPath": [2500,"数三"],
+  "shard": "模拟哥专区",
+  "fallbackParentCategoryId": 9910008,
+  "rootCategory": {
+    "id": 9900700,
+    "name": "周洋鑫三套卷（2027·含解析）"
+  },
+  "chapters": [
+    {
+      "id": 9900701,
+      "number": 1,
+      "name": "第1套",
+      "questionCount": 22
+    },
+    {
+      "id": 9900702,
+      "number": 2,
+      "name": "第2套",
+      "questionCount": 22
+    },
+    {
+      "id": 9900703,
+      "number": 3,
+      "name": "第3套",
+      "questionCount": 22
+    }
+  ],
+  "sourcePdfSha256": [
+    "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+    "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce"
+  ],
+  "questions": [
+    {
+      "id": 99007001,
+      "stem": "曲线 $y=\\frac{x^2}{x-1}-\\sqrt{x^2+2x+5}$ 在 $x\\to-\\infty$ 时的斜渐近线为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$y=2x-2$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$y=-2x+2$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$y=2x+1$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$y=2x+2$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第1题解析](assets/bb7546a6742423bf0ee6fb83aeb583276972f47eeb986152652f22d0812ea948.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第1题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 1,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 1,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "51002d80804b9b4f5e2e6f5ab8513b0afc3fe98420ddf7f3673780d3b42fb392.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              72.113,
+              360.567,
+              118.365
+            ],
+            "bbox_px": [
+              50,
+              290,
+              1450,
+              476
+            ]
+          }
+        ],
+        "answer_pages": [
+          3
+        ],
+        "answer_crops": [
+          {
+            "image": "bb7546a6742423bf0ee6fb83aeb583276972f47eeb986152652f22d0812ea948.png",
+            "page": 3,
+            "bbox_pdf_points": [
+              12.433,
+              139.999,
+              360.567,
+              439.643
+            ],
+            "bbox_px": [
+              50,
+              563,
+              1450,
+              1768
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007002,
+      "stem": "设函数\n\n$$\nf(x)=\\begin{cases}\n(x+1)e^{x-1}, & 0\\le x<1,\\\\\n-1, & x=1,\\\\\nx+1+\\ln x, & 1<x\\le 2,\n\\end{cases}\n\\qquad F(x)=\\int_0^x f(t)\\,\\mathrm{d}t,\n$$\n\n则",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$F(x)$ 在 $[0,2]$ 上存在间断点。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$F(x)$ 在 $[0,2]$ 上连续，但在 $x=1$ 处不可导。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$F(x)$ 在 $(0,2)$ 上可导，且 $F'(1)=-1$。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$F(x)$ 在 $(0,2)$ 上可导，且 $F'(1)=2$。"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第2题解析（1）](assets/f0b4b8718988c8b5f1701577c92934b61bcec1e0bf80ea8816bdd949f1f41c5d.png)\n\n![2027周洋鑫三套卷·数三·第1套·第2题解析（2）](assets/68b94aac3bc236f254445d74a28cee72f1e1cbe79900b20a269e33ddfd36c6b2.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第2题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 2,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 2,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "e7c09f6715dedcc782f8f83e8ef7e557e7b92d7e9af8f6fc951f60c44786e51e.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              126.571,
+              360.567,
+              213.356
+            ],
+            "bbox_px": [
+              50,
+              509,
+              1450,
+              858
+            ]
+          }
+        ],
+        "answer_pages": [
+          3,
+          4
+        ],
+        "answer_crops": [
+          {
+            "image": "f0b4b8718988c8b5f1701577c92934b61bcec1e0bf80ea8816bdd949f1f41c5d.png",
+            "page": 3,
+            "bbox_pdf_points": [
+              12.433,
+              444.616,
+              360.567,
+              491.117
+            ],
+            "bbox_px": [
+              50,
+              1788,
+              1450,
+              1975
+            ]
+          },
+          {
+            "image": "68b94aac3bc236f254445d74a28cee72f1e1cbe79900b20a269e33ddfd36c6b2.png",
+            "page": 4,
+            "bbox_pdf_points": [
+              12.433,
+              37.797,
+              360.567,
+              414.527
+            ],
+            "bbox_px": [
+              50,
+              152,
+              1450,
+              1667
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007003,
+      "stem": "设函数 $y=y(x)$ 满足 $y''+4y'+5y=0$，且 $y(0)=0$，$y'(0)=1$。若实数 $a$ 使反常积分\n\n$$\n\\int_0^{+\\infty}e^{ax}y(x)\\,\\mathrm{d}x=\\frac12,\n$$\n\n则 $a=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$-1$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$0$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$2$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第3题解析（1）](assets/ca3abee2dfdf32a9e6e8ca82da2153b64f982643146251575acf84936df8c5a8.png)\n\n![2027周洋鑫三套卷·数三·第1套·第3题解析（2）](assets/750fe7e913e3fdc928fbdc4bdaeba7e598ce5d04afdf51a538bc2813694db370.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第3题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 3,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 3,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "541224b262d580cf5a7aea104d96ed5102cc8cafbda0bb1b15760e0cf7ff4255.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              218.827,
+              360.567,
+              266.819
+            ],
+            "bbox_px": [
+              50,
+              880,
+              1450,
+              1073
+            ]
+          }
+        ],
+        "answer_pages": [
+          4,
+          5
+        ],
+        "answer_crops": [
+          {
+            "image": "ca3abee2dfdf32a9e6e8ca82da2153b64f982643146251575acf84936df8c5a8.png",
+            "page": 4,
+            "bbox_pdf_points": [
+              12.433,
+              418.506,
+              360.567,
+              490.371
+            ],
+            "bbox_px": [
+              50,
+              1683,
+              1450,
+              1972
+            ]
+          },
+          {
+            "image": "750fe7e913e3fdc928fbdc4bdaeba7e598ce5d04afdf51a538bc2813694db370.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              39.289,
+              360.567,
+              203.161
+            ],
+            "bbox_px": [
+              50,
+              158,
+              1450,
+              817
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007004,
+      "stem": "设函数\n\n$$\nf(x,y)=\\begin{cases}\ny^2\\sin\\frac{x}{y^2}, & y\\ne 0,\\\\\n0, & y=0,\n\\end{cases}\n$$\n\n在 $(0,0)$ 处",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$f(x,y)$ 可微，但 $\\frac{\\partial f}{\\partial x}$ 不连续。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$f(x,y)$ 可微，且 $\\frac{\\partial f}{\\partial x}$ 连续。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$f(x,y)$ 不可微，但 $\\frac{\\partial f}{\\partial x}$ 连续。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$f(x,y)$ 不可微，且 $\\frac{\\partial f}{\\partial x}$ 不连续。"
+        }
+      ],
+      "answer": "A",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第4题解析（1）](assets/93e98cf11419ae23676563a1edb6c01bb97d599e9eab8e007e93b8ca1d9f9349.png)\n\n![2027周洋鑫三套卷·数三·第1套·第4题解析（2）](assets/f8603344bb6d7967c1973a402eded9155a415d097cdefa1faa189b52dbf9a2a3.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第4题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 4,
+      "correct_labels": [
+        "A"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 4,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "ccbec0e1653de6b0a31be30e90da84c11cd212fd67a0b0d0137dc220a2e57a2e.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              275.771,
+              360.567,
+              349.128
+            ],
+            "bbox_px": [
+              50,
+              1109,
+              1450,
+              1404
+            ]
+          }
+        ],
+        "answer_pages": [
+          5,
+          6
+        ],
+        "answer_crops": [
+          {
+            "image": "93e98cf11419ae23676563a1edb6c01bb97d599e9eab8e007e93b8ca1d9f9349.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              207.637,
+              360.567,
+              495.095
+            ],
+            "bbox_px": [
+              50,
+              835,
+              1450,
+              1991
+            ]
+          },
+          {
+            "image": "f8603344bb6d7967c1973a402eded9155a415d097cdefa1faa189b52dbf9a2a3.png",
+            "page": 6,
+            "bbox_pdf_points": [
+              12.433,
+              39.289,
+              360.567,
+              147.459
+            ],
+            "bbox_px": [
+              50,
+              158,
+              1450,
+              593
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007005,
+      "stem": "设 $A$ 为三阶实对称矩阵，满足 $A^2-A-2E=O$，$\\operatorname{tr}(A)=0$，其中 $E$ 为三阶单位矩阵。若 $A$ 与 $A^2-tE$ 合同但不相似，则实数 $t$ 的取值范围为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$(1,4)$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$(1,2)\\cup(2,4)$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$(-\\infty,1)\\cup(4,+\\infty)$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$(1,3)\\cup(3,4)$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第5题解析](assets/25f8898d3e4af769b6f983939ae101dc293587dfaf4b2f7468a82e43f8317207.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第5题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 5,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 5,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "cdb88516e27b3fcbcd9d58c43b7b36963c4a3319fda1f47da92a8af6cffadaf6.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              356.588,
+              360.567,
+              407.813
+            ],
+            "bbox_px": [
+              50,
+              1434,
+              1450,
+              1640
+            ]
+          }
+        ],
+        "answer_pages": [
+          6
+        ],
+        "answer_crops": [
+          {
+            "image": "25f8898d3e4af769b6f983939ae101dc293587dfaf4b2f7468a82e43f8317207.png",
+            "page": 6,
+            "bbox_pdf_points": [
+              12.433,
+              152.184,
+              360.567,
+              393.391
+            ],
+            "bbox_px": [
+              50,
+              612,
+              1450,
+              1582
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007006,
+      "stem": "考虑下列矩阵\n\n$$\n\\begin{gathered}\n(1)\\ \\begin{pmatrix}1&0&2\\\\0&3&4\\\\2&4&5\\end{pmatrix}\n\\qquad\n(2)\\ \\begin{pmatrix}3&2&-2\\\\-7&-1&7\\\\4&2&-3\\end{pmatrix}\n\\\\[6pt]\n(3)\\ \\begin{pmatrix}1&2&-1\\\\0&1&0\\\\-1&2&1\\end{pmatrix}\n\\qquad\n(4)\\ \\begin{pmatrix}-1&0&1\\\\-2&0&2\\\\3&0&-3\\end{pmatrix}\n\\end{gathered}\n$$\n\n其中能相似对角化的矩阵个数为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$2$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$3$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$4$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第6题解析（1）](assets/2209b2eda7d76435bbdfd7eebba0f31865ff8cadd1ab08637e74bea1cc594c39.png)\n\n![2027周洋鑫三套卷·数三·第1套·第6题解析（2）](assets/b3eeaf0eb9c722663086eb0d51f5520f9e74230c0cdd914876533ce85d0036f1.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第6题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 6,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 6,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          2
+        ],
+        "source_crops": [
+          {
+            "image": "c8ea57b84cb54007648fc1f4fd574f20e8ef29f1533c9654f8e1893a478d10ee.png",
+            "page": 2,
+            "bbox_pdf_points": [
+              12.433,
+              414.03,
+              360.567,
+              490.122
+            ],
+            "bbox_px": [
+              50,
+              1665,
+              1450,
+              1971
+            ]
+          }
+        ],
+        "answer_pages": [
+          6,
+          7
+        ],
+        "answer_crops": [
+          {
+            "image": "2209b2eda7d76435bbdfd7eebba0f31865ff8cadd1ab08637e74bea1cc594c39.png",
+            "page": 6,
+            "bbox_pdf_points": [
+              12.433,
+              393.391,
+              360.567,
+              488.381
+            ],
+            "bbox_px": [
+              50,
+              1582,
+              1450,
+              1964
+            ]
+          },
+          {
+            "image": "b3eeaf0eb9c722663086eb0d51f5520f9e74230c0cdd914876533ce85d0036f1.png",
+            "page": 7,
+            "bbox_pdf_points": [
+              12.433,
+              38.543,
+              360.567,
+              343.16
+            ],
+            "bbox_px": [
+              50,
+              155,
+              1450,
+              1380
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007007,
+      "stem": "设 $A,B$ 为四阶实矩阵，$E$ 为四阶单位矩阵，且 $r(A-E)=r(B+E)=1$，则下列结论中不一定成立的是",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$r(A+B)\\le 2$。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$A$ 与 $B$ 至少有 2 个线性无关的公共特征向量。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$r(AB+E)=3$。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$A$ 与 $B$ 存在公共特征向量且对应的特征值不同。"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第7题解析（1）](assets/4ec3937b8b1ca5db5615f0f8d0b460c48cc22264449376572dfa749d950321a0.png)\n\n![2027周洋鑫三套卷·数三·第1套·第7题解析（2）](assets/ba57dc0b1f4cf88c9badbaa1e362c5fc90efab2b311cdf9aea0f23af20ebfa00.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第7题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 7,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 7,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "68dce557e8ea0edd6acc744442a7f1d89c1279eb01c2ee950c1e7cecf98df104.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              37.797,
+              360.567,
+              87.282
+            ],
+            "bbox_px": [
+              50,
+              152,
+              1450,
+              351
+            ]
+          }
+        ],
+        "answer_pages": [
+          7,
+          8
+        ],
+        "answer_crops": [
+          {
+            "image": "4ec3937b8b1ca5db5615f0f8d0b460c48cc22264449376572dfa749d950321a0.png",
+            "page": 7,
+            "bbox_pdf_points": [
+              12.433,
+              346.89,
+              360.567,
+              502.307
+            ],
+            "bbox_px": [
+              50,
+              1395,
+              1450,
+              2020
+            ]
+          },
+          {
+            "image": "ba57dc0b1f4cf88c9badbaa1e362c5fc90efab2b311cdf9aea0f23af20ebfa00.png",
+            "page": 8,
+            "bbox_pdf_points": [
+              12.433,
+              39.787,
+              360.567,
+              291.935
+            ],
+            "bbox_px": [
+              50,
+              160,
+              1450,
+              1174
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007008,
+      "stem": "某检测装置每次试验输出一个随机读数 $X$，其概率密度为\n\n$$\nf(x)=\\begin{cases}\n\\frac{x}{2}, & 0<x<2,\\\\\n0, & \\text{其他}.\n\\end{cases}\n$$\n\n各次试验的读数相互独立且同分布。连续进行试验，当已获得的读数中既有小于 $1$ 的，又有大于 $\\sqrt{2}$ 的时停止。记 $Y$ 为停止时的试验次数，则 $P\\{Y\\le 3\\}=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\frac{3}{32}$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac{7}{32}$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac{9}{32}$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\frac{15}{32}$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第8题解析（1）](assets/65fb06d67f73950cac9a63fb003c0f5d3e4815912c9bb2365af5bf2d45eb7256.png)\n\n![2027周洋鑫三套卷·数三·第1套·第8题解析（2）](assets/a95610ed1417f6acaafac2b504bc801e3d3980f292e5c3d30ff7f6aebad6275d.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第8题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 8,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 8,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "4a2b20298bce85b0adea188344590634573a2ab784f1aba9a48e51dfe07cb810.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              93.747,
+              360.567,
+              168.845
+            ],
+            "bbox_px": [
+              50,
+              377,
+              1450,
+              679
+            ]
+          }
+        ],
+        "answer_pages": [
+          8,
+          9
+        ],
+        "answer_crops": [
+          {
+            "image": "65fb06d67f73950cac9a63fb003c0f5d3e4815912c9bb2365af5bf2d45eb7256.png",
+            "page": 8,
+            "bbox_pdf_points": [
+              12.433,
+              291.935,
+              360.567,
+              493.852
+            ],
+            "bbox_px": [
+              50,
+              1174,
+              1450,
+              1986
+            ]
+          },
+          {
+            "image": "a95610ed1417f6acaafac2b504bc801e3d3980f292e5c3d30ff7f6aebad6275d.png",
+            "page": 9,
+            "bbox_pdf_points": [
+              12.433,
+              37.3,
+              360.567,
+              163.871
+            ],
+            "bbox_px": [
+              50,
+              150,
+              1450,
+              659
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007009,
+      "stem": "在二维随机变量 $(X,Y)$ 中，$X$ 的边缘概率密度为\n\n$$\nf_X(x)=\\begin{cases}\n2e^{-2x}, & x>0,\\\\\n0, & \\text{其他}.\n\\end{cases}\n$$\n\n在给定 $X=x$（$x>0$）的条件下，$Y$ 的条件概率密度为\n\n$$\nf_{Y\\mid X}(y\\mid x)=\\begin{cases}\ne^{-(y-x)}, & y>x,\\\\\n0, & \\text{其他}.\n\\end{cases}\n$$\n\n则协方差 $\\operatorname{Cov}(X,Y)=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$0$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac14$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac34$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$1$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第9题解析](assets/ad6b82b4389f9a152dfab527294bff002767eee70a962720d7388ac9790f64ca.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第9题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 9,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 9,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "7e16c81ac79838631dfe05ca690482dd9a2eafe9a7d8d2e5c99445e3a12124b6.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              175.31,
+              360.567,
+              241.455
+            ],
+            "bbox_px": [
+              50,
+              705,
+              1450,
+              971
+            ]
+          }
+        ],
+        "answer_pages": [
+          9
+        ],
+        "answer_crops": [
+          {
+            "image": "ad6b82b4389f9a152dfab527294bff002767eee70a962720d7388ac9790f64ca.png",
+            "page": 9,
+            "bbox_pdf_points": [
+              12.433,
+              163.871,
+              360.567,
+              466.996
+            ],
+            "bbox_px": [
+              50,
+              659,
+              1450,
+              1878
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007010,
+      "stem": "某生产线生产的零件长度 $X$（单位为 mm）服从正态分布 $N(50,2^2)$，长度超过 54.66 mm 的零件称为超长件。随机抽取 200 个零件，假设各零件的长度相互独立。利用泊松定理，抽取的零件中至多有一个超长件的概率近似为（附标准正态分布函数 $\\Phi(2.33)\\approx 0.99$）",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$e^{-2}$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$2e^{-2}$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$3e^{-2}$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$1-3e^{-2}$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第10题解析（1）](assets/e6f60be6262896cd742f995b8dc55a94721636e8ca940342bbdc8ec29802467d.png)\n\n![2027周洋鑫三套卷·数三·第1套·第10题解析（2）](assets/22539f522bfb29e3ec1d80dadfcfe2494282467cc3df99dd20c9ff9dd2fe5f7c.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第10题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 10,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 10,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "c9d5566bfcb8ca2433ef43085411b68df574628ed4e5266511096bbe1d5436da.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              244.439,
+              360.567,
+              293.924
+            ],
+            "bbox_px": [
+              50,
+              983,
+              1450,
+              1182
+            ]
+          }
+        ],
+        "answer_pages": [
+          9,
+          10
+        ],
+        "answer_crops": [
+          {
+            "image": "e6f60be6262896cd742f995b8dc55a94721636e8ca940342bbdc8ec29802467d.png",
+            "page": 9,
+            "bbox_pdf_points": [
+              12.433,
+              466.996,
+              360.567,
+              492.609
+            ],
+            "bbox_px": [
+              50,
+              1878,
+              1450,
+              1981
+            ]
+          },
+          {
+            "image": "22539f522bfb29e3ec1d80dadfcfe2494282467cc3df99dd20c9ff9dd2fe5f7c.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              39.787,
+              360.567,
+              224.546
+            ],
+            "bbox_px": [
+              50,
+              160,
+              1450,
+              903
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007011,
+      "stem": "差分方程 $\\Delta y_t-2y_t=3^{t+1}$ 的通解为 $y_t=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$(C+t)3^t$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第11题解析](assets/b31772c56072216d1e97d692a6bdb2f49066c8233d7e63fb566159ca50b2a34c.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第11题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 11,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 11,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "8ae5623f07ed23ddfbabd99bf25e4c4ec2fc31d8a0d0c50bbfe353ba764035f4.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              314.563,
+              360.567,
+              327.991
+            ],
+            "bbox_px": [
+              50,
+              1265,
+              1450,
+              1319
+            ]
+          }
+        ],
+        "answer_pages": [
+          10
+        ],
+        "answer_crops": [
+          {
+            "image": "b31772c56072216d1e97d692a6bdb2f49066c8233d7e63fb566159ca50b2a34c.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              243.693,
+              360.567,
+              340.176
+            ],
+            "bbox_px": [
+              50,
+              980,
+              1450,
+              1368
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007012,
+      "stem": "设函数\n\n$$\nf(x)=\\lim_{n\\to\\infty}\\frac{(ax+b)e^{nx}+x^2-x+2}{1+e^{nx}},\n$$\n\n其中 $a,b$ 为常数。若 $f(x)$ 在 $x=0$ 处可导，则 $a+b=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$1$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第12题解析（1）](assets/5fb3fe64ec58b7f1baaa8b6d605d117a9ba70c44c18cdc64ffb35107ad1d3d2b.png)\n\n![2027周洋鑫三套卷·数三·第1套·第12题解析（2）](assets/ba73741ca616635e29674e784a2a4e4262d9aa7bebc6a8765bb0f569f88415e0.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第12题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 12,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 12,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "f81de07ab7665fe78ce368bb58d845cb321c618ac9a7e086687d08b3a7c32c63.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              333.213,
+              360.567,
+              365.789
+            ],
+            "bbox_px": [
+              50,
+              1340,
+              1450,
+              1471
+            ]
+          }
+        ],
+        "answer_pages": [
+          10,
+          11
+        ],
+        "answer_crops": [
+          {
+            "image": "5fb3fe64ec58b7f1baaa8b6d605d117a9ba70c44c18cdc64ffb35107ad1d3d2b.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              343.409,
+              360.567,
+              490.371
+            ],
+            "bbox_px": [
+              50,
+              1381,
+              1450,
+              1972
+            ]
+          },
+          {
+            "image": "ba73741ca616635e29674e784a2a4e4262d9aa7bebc6a8765bb0f569f88415e0.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              44.76,
+              360.567,
+              98.969
+            ],
+            "bbox_px": [
+              50,
+              180,
+              1450,
+              398
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007013,
+      "stem": "当 $|x|<1$ 时，幂级数\n\n$$\n\\sum_{n=1}^{\\infty}\\frac{(-1)^{n-1}n}{(n+1)(n+2)}x^{n+2}\n$$\n\n的和函数为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$(x+2)\\ln(1+x)-2x$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第13题解析](assets/e5ca934360fec272b59e4c22e6c25c62bc2086f1eea8eb8da75ef6f2a2185397.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第13题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 13,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 13,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "b33a29b0d32c6d276494e7c3613e9ebf9ebaaa2c690d38fb737195718d9d4669.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              372.005,
+              360.567,
+              392.147
+            ],
+            "bbox_px": [
+              50,
+              1496,
+              1450,
+              1577
+            ]
+          }
+        ],
+        "answer_pages": [
+          11
+        ],
+        "answer_crops": [
+          {
+            "image": "e5ca934360fec272b59e4c22e6c25c62bc2086f1eea8eb8da75ef6f2a2185397.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              100.461,
+              360.567,
+              303.871
+            ],
+            "bbox_px": [
+              50,
+              404,
+              1450,
+              1222
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007014,
+      "stem": "设函数 $f(u,v)$ 具有连续的一阶偏导数，且满足\n\n$$\n\\frac{\\partial f}{\\partial u}+2u\\frac{\\partial f}{\\partial v}=2uf(u,v)+2uv,\n\\qquad f(0,0)=1.\n$$\n\n令 $F(x)=f(x,x^2)$，则 $F(x)=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$2e^{x^2}-x^2-1$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第14题解析（1）](assets/3bdad466d36c2fafcdf18e5248e6a44c02c89c9b6d2db90ba32d06e63622ad1a.png)\n\n![2027周洋鑫三套卷·数三·第1套·第14题解析（2）](assets/527ba80653d1df70a78128db58573aa8b645da5b2aaa0b8f5c7ba3e023674f03.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第14题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 14,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 14,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "af53a8d626f9e95397ada4cfa8521b5c29fe623ee6201a88d193bc9e7ea765e3.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              397.867,
+              360.567,
+              430.193
+            ],
+            "bbox_px": [
+              50,
+              1600,
+              1450,
+              1730
+            ]
+          }
+        ],
+        "answer_pages": [
+          11,
+          12
+        ],
+        "answer_crops": [
+          {
+            "image": "3bdad466d36c2fafcdf18e5248e6a44c02c89c9b6d2db90ba32d06e63622ad1a.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              307.352,
+              360.567,
+              451.33
+            ],
+            "bbox_px": [
+              50,
+              1236,
+              1450,
+              1815
+            ]
+          },
+          {
+            "image": "527ba80653d1df70a78128db58573aa8b645da5b2aaa0b8f5c7ba3e023674f03.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              44.263,
+              360.567,
+              116.376
+            ],
+            "bbox_px": [
+              50,
+              178,
+              1450,
+              468
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007015,
+      "stem": "设 $A,B$ 均为三阶矩阵，且 $A$ 不可逆。若 $AB+5B=O$，$r(B)=2$，则 $|A+6E|=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$6$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第15题解析](assets/53b2c3ede6ed33802738eec8c10414c80eb0ba3a30ca0604616ad2f66f3a63c1.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第15题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 15,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 15,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "1474331df61fb3416f768c6a554b651181edda8121fd5fe500f12f5cfe64f434.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              431.437,
+              360.567,
+              447.6
+            ],
+            "bbox_px": [
+              50,
+              1735,
+              1450,
+              1800
+            ]
+          }
+        ],
+        "answer_pages": [
+          12
+        ],
+        "answer_crops": [
+          {
+            "image": "53b2c3ede6ed33802738eec8c10414c80eb0ba3a30ca0604616ad2f66f3a63c1.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              116.873,
+              360.567,
+              246.18
+            ],
+            "bbox_px": [
+              50,
+              470,
+              1450,
+              990
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007016,
+      "stem": "设 $A,B,C$ 为三个两两独立的随机事件，且 $P(A)=\\frac12$，$P(B)=\\frac13$，$P(C)=\\frac14$，$P(ABC)=0$。已知 $A,B,C$ 中至少有一个事件发生，则其中恰有一个事件发生的条件概率为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$\\frac{8}{17}$",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第16题解析](assets/70945b3b488b52b54cb26a1bc766e4313081d38f5328f8c6807d519d26e85862.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第16题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 16,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 16,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          5
+        ],
+        "source_crops": [
+          {
+            "image": "99502a739f0578fb07870d45aea7b64a1aeca493ad34d0a18e980461efea1e14.png",
+            "page": 5,
+            "bbox_pdf_points": [
+              12.433,
+              449.838,
+              360.567,
+              483.657
+            ],
+            "bbox_px": [
+              50,
+              1809,
+              1450,
+              1945
+            ]
+          }
+        ],
+        "answer_pages": [
+          12
+        ],
+        "answer_crops": [
+          {
+            "image": "70945b3b488b52b54cb26a1bc766e4313081d38f5328f8c6807d519d26e85862.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              251.402,
+              360.567,
+              488.63
+            ],
+            "bbox_px": [
+              50,
+              1011,
+              1450,
+              1965
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007017,
+      "stem": "求二元函数 $f(x,y)=x(x-y)^2+3x^5-5x^3$ 的极值。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第17题解析](assets/515c797efecda95d55e323451d19505afbf6263f2ceb55db3f694f8d772ef079.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第17题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 17,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 17,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          6
+        ],
+        "source_crops": [
+          {
+            "image": "52ea43c52078209d292773c748eb1af26232f00c350e394fcd0a82782e4706ad.png",
+            "page": 6,
+            "bbox_pdf_points": [
+              12.433,
+              54.707,
+              360.567,
+              80.568
+            ],
+            "bbox_px": [
+              50,
+              220,
+              1450,
+              324
+            ]
+          }
+        ],
+        "answer_pages": [
+          13
+        ],
+        "answer_crops": [
+          {
+            "image": "515c797efecda95d55e323451d19505afbf6263f2ceb55db3f694f8d772ef079.png",
+            "page": 13,
+            "bbox_pdf_points": [
+              12.433,
+              68.881,
+              360.567,
+              333.213
+            ],
+            "bbox_px": [
+              50,
+              277,
+              1450,
+              1340
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007018,
+      "stem": "设 $a>0$，曲线弧 $C$ 的极坐标方程为 $r=\\frac{a}{1+\\cos\\theta}$，$-\\frac{\\pi}{2}\\le\\theta\\le\\frac{\\pi}{2}$。记曲线弧 $C$ 与其两端点的连线段围成的平面区域为 $D$。将区域 $D$ 绕极轴旋转一周，求所得旋转体的体积 $V$。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第18题解析（1）](assets/0096c18c359346c3de4e185c4bd3abe66a903660838c8feb9fa38a3674d284f1.png)\n\n![2027周洋鑫三套卷·数三·第1套·第18题解析（2）](assets/d5e80847dab227a7f31a46554b491c7676b23760c4c9434dc2a35d49ca240886.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第18题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 18,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 18,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          6
+        ],
+        "source_crops": [
+          {
+            "image": "49f8b78a714df29869b3294a1153bf24c5ee3883630248ace8bae6e6a9ddc7d1.png",
+            "page": 6,
+            "bbox_pdf_points": [
+              12.433,
+              210.123,
+              360.567,
+              256.127
+            ],
+            "bbox_px": [
+              50,
+              845,
+              1450,
+              1030
+            ]
+          }
+        ],
+        "answer_pages": [
+          13,
+          14
+        ],
+        "answer_crops": [
+          {
+            "image": "0096c18c359346c3de4e185c4bd3abe66a903660838c8feb9fa38a3674d284f1.png",
+            "page": 13,
+            "bbox_pdf_points": [
+              12.433,
+              333.213,
+              360.567,
+              430.193
+            ],
+            "bbox_px": [
+              50,
+              1340,
+              1450,
+              1730
+            ]
+          },
+          {
+            "image": "d5e80847dab227a7f31a46554b491c7676b23760c4c9434dc2a35d49ca240886.png",
+            "page": 14,
+            "bbox_pdf_points": [
+              12.433,
+              41.527,
+              360.567,
+              82.06
+            ],
+            "bbox_px": [
+              50,
+              167,
+              1450,
+              330
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007019,
+      "stem": "设函数 $F(y)=\\int_0^y(1+u^2)e^{-u^2/2}\\,\\mathrm{d}u$，其在值域上的反函数记为 $y=f(x)$，并记 $a=F(1)$。\n\n（1）求曲线 $y=f(x)$ 在 $x=a$ 处的切线方程。\n\n（2）求曲线 $y=f(x)$ 的所有拐点。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第19题解析](assets/0016ab4d8d99ff8e970189820c7ed0299053afe453e1fc58738fe966c928c7c0.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第19题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 19,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 19,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          7
+        ],
+        "source_crops": [
+          {
+            "image": "f2731f4d3ccece1184b4bf0c34bf7075dd323e0ec90d85171c695bbf0b77f990.png",
+            "page": 7,
+            "bbox_pdf_points": [
+              12.433,
+              40.284,
+              360.567,
+              95.985
+            ],
+            "bbox_px": [
+              50,
+              162,
+              1450,
+              386
+            ]
+          }
+        ],
+        "answer_pages": [
+          14
+        ],
+        "answer_crops": [
+          {
+            "image": "0016ab4d8d99ff8e970189820c7ed0299053afe453e1fc58738fe966c928c7c0.png",
+            "page": 14,
+            "bbox_pdf_points": [
+              12.433,
+              84.298,
+              360.567,
+              398.613
+            ],
+            "bbox_px": [
+              50,
+              339,
+              1450,
+              1603
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007020,
+      "stem": "设平面区域 $D=\\{(x,y)\\mid 2\\le e^{x^2+y^2}+x^2y^2\\le 4\\}$，计算\n\n$$\nI=\\iint_D\\frac{x^2e^{x^2+y^2}+x^2y^2+xy}{x^2+y^2}\\,\\mathrm{d}x\\,\\mathrm{d}y.\n$$",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第20题解析（1）](assets/8ca1873df60352c94dad6b640f2b81b5fe40043fa255b09bd60539412a2fee52.png)\n\n![2027周洋鑫三套卷·数三·第1套·第20题解析（2）](assets/5fe8d7caf1b42185b10b2707b37fe2932adaa5199cc49fad6d4087defb31fe07.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第20题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 20,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 20,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          7
+        ],
+        "source_crops": [
+          {
+            "image": "a67213afede68af3160c30729ff68de5b8c8b56a5ab8fd4952df470425a6365a.png",
+            "page": 7,
+            "bbox_pdf_points": [
+              12.433,
+              234.741,
+              360.567,
+              269.306
+            ],
+            "bbox_px": [
+              50,
+              944,
+              1450,
+              1083
+            ]
+          }
+        ],
+        "answer_pages": [
+          14,
+          15
+        ],
+        "answer_crops": [
+          {
+            "image": "8ca1873df60352c94dad6b640f2b81b5fe40043fa255b09bd60539412a2fee52.png",
+            "page": 14,
+            "bbox_pdf_points": [
+              12.433,
+              398.613,
+              360.567,
+              490.619
+            ],
+            "bbox_px": [
+              50,
+              1603,
+              1450,
+              1973
+            ]
+          },
+          {
+            "image": "5fe8d7caf1b42185b10b2707b37fe2932adaa5199cc49fad6d4087defb31fe07.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              39.041,
+              360.567,
+              275.274
+            ],
+            "bbox_px": [
+              50,
+              157,
+              1450,
+              1107
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007021,
+      "stem": "设 $A$ 为三阶实对称矩阵，$\\alpha$ 与 $A\\alpha$ 均为三维单位列向量，且 $\\alpha^{\\mathrm T}A\\alpha=0$，$A^3\\alpha=4A\\alpha$。记 $P=(\\alpha,A\\alpha,A^2\\alpha)$。\n\n（1）计算 $P^{\\mathrm T}P$，并求 $P^{-1}AP$。\n\n（2）求正交变换 $\\mathbf{x}=Q\\mathbf{y}$，将二次型 $f(\\mathbf{x})=\\mathbf{x}^{\\mathrm T}A\\mathbf{x}$ 化为标准形。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第21题解析（1）](assets/691105a53e460d245641b216c5ae7fd662ccc7116ba74bd72351649ac51e53cf.png)\n\n![2027周洋鑫三套卷·数三·第1套·第21题解析（2）](assets/ee14f89c629b55ba11c616d25858de262a3845a3836b28b4bfc5961768b1237d.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第21题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 21,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 21,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          8
+        ],
+        "source_crops": [
+          {
+            "image": "2d172b92356511f378663ca24ee3d10699a24001fadfe04e7afa42176586235e.png",
+            "page": 8,
+            "bbox_pdf_points": [
+              12.433,
+              41.03,
+              360.567,
+              91.758
+            ],
+            "bbox_px": [
+              50,
+              165,
+              1450,
+              369
+            ]
+          }
+        ],
+        "answer_pages": [
+          15,
+          16
+        ],
+        "answer_crops": [
+          {
+            "image": "691105a53e460d245641b216c5ae7fd662ccc7116ba74bd72351649ac51e53cf.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              275.274,
+              360.567,
+              493.603
+            ],
+            "bbox_px": [
+              50,
+              1107,
+              1450,
+              1985
+            ]
+          },
+          {
+            "image": "ee14f89c629b55ba11c616d25858de262a3845a3836b28b4bfc5961768b1237d.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              37.797,
+              360.567,
+              436.41
+            ],
+            "bbox_px": [
+              50,
+              152,
+              1450,
+              1755
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007022,
+      "stem": "某自动投放装置将物件投放至传送带，物件落点相对于传送带中心线的横向偏移量记为 $X$，向右偏移为正，向左偏移为负。在给定工作模式下，假设 $X$ 的概率密度为\n\n$$\nf(x;\\theta)=\\begin{cases}\n\\frac{3x^2}{2\\theta^3}, & |x|\\le\\theta,\\\\\n0, & \\text{其他}.\n\\end{cases}\n$$\n\n其中未知参数 $\\theta>0$ 表示该装置落点横向偏移量的最大绝对值。为估计 $\\theta$，独立进行 $n$ 次投放试验，所得偏移量 $X_1,X_2,\\ldots,X_n$ 构成来自总体 $X$ 的简单随机样本。\n\n（1）求 $\\theta$ 的矩估计量 $\\hat{\\theta}_1$ 及最大似然估计量 $\\hat{\\theta}_2$。\n\n（2）求 $E(\\hat{\\theta}_2)$。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第1套·第22题解析（1）](assets/d700a60714c3773a83108f8f96d3984bb041d9a02c17192c1cffdc3a3dc4a2fb.png)\n\n![2027周洋鑫三套卷·数三·第1套·第22题解析（2）](assets/baa43c51d79fd554da2f39fffc68481a0d489d4d597443ce8810ea50e75fb3ff.png)",
+      "source": "2027周洋鑫三套卷·数三·第1套·第22题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900701,
+      "category_ids": [
+        9900701
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第1套",
+      "serial": 22,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 1,
+        "number": 22,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          8
+        ],
+        "source_crops": [
+          {
+            "image": "2d4bed094decde8734a1062b863afa6b6d5c3e264a793398c73808d44d26c4c2.png",
+            "page": 8,
+            "bbox_pdf_points": [
+              12.433,
+              206.891,
+              360.567,
+              332.716
+            ],
+            "bbox_px": [
+              50,
+              832,
+              1450,
+              1338
+            ]
+          }
+        ],
+        "answer_pages": [
+          16,
+          17
+        ],
+        "answer_crops": [
+          {
+            "image": "d700a60714c3773a83108f8f96d3984bb041d9a02c17192c1cffdc3a3dc4a2fb.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              440.14,
+              360.567,
+              495.593
+            ],
+            "bbox_px": [
+              50,
+              1770,
+              1450,
+              1993
+            ]
+          },
+          {
+            "image": "baa43c51d79fd554da2f39fffc68481a0d489d4d597443ce8810ea50e75fb3ff.png",
+            "page": 17,
+            "bbox_pdf_points": [
+              12.433,
+              39.041,
+              360.567,
+              411.792
+            ],
+            "bbox_px": [
+              50,
+              157,
+              1450,
+              1656
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007023,
+      "stem": "已知函数 $f(x)=\\frac{\\ln(1-x)}{1+x}$ 在 $x=0$ 处的 3 次泰勒多项式为 $ax+bx^2+cx^3$，则",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$a=-1,\\ b=\\frac12,\\ c=-\\frac76$。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$a=-1,\\ b=-\\frac12,\\ c=\\frac76$。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$a=-1,\\ b=\\frac12,\\ c=-\\frac56$。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$a=-1,\\ b=-\\frac12,\\ c=\\frac56$。"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第1题解析](assets/dc3eef8a92b305dce24c21bb60b23f91712b00bf4786e16214a255c104d4afad.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第1题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 1,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 1,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "dfe8f4d061725efee3f66345c53869f1ae7d0474ce8edf6d85eeaab664200d1f.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              65.399,
+              360.567,
+              123.339
+            ],
+            "bbox_px": [
+              50,
+              263,
+              1450,
+              496
+            ]
+          }
+        ],
+        "answer_pages": [
+          18
+        ],
+        "answer_crops": [
+          {
+            "image": "dc3eef8a92b305dce24c21bb60b23f91712b00bf4786e16214a255c104d4afad.png",
+            "page": 18,
+            "bbox_pdf_points": [
+              12.433,
+              135.523,
+              360.567,
+              311.579
+            ],
+            "bbox_px": [
+              50,
+              545,
+              1450,
+              1253
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007024,
+      "stem": "设函数\n\n$$\nf(x)=\\begin{cases}\n\\sec x, & -\\frac{\\pi}{2}<x\\le 0,\\\\\ne^{2x}+2x, & 0<x<\\frac{\\pi}{2},\n\\end{cases}\n$$\n\n则 $f(x)$ 在 $\\left(-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right)$ 内的一个原函数为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\displaystyle F(x)=\\begin{cases} \\ln(\\sec x+\\tan x)+1, & x\\le 0,\\\\ \\frac12e^{2x}+x^2, & x>0. \\end{cases}$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\displaystyle F(x)=\\begin{cases} \\ln(\\sec x+\\tan x), & x\\le 0,\\\\ \\frac12e^{2x}+x^2+\\frac12, & x>0. \\end{cases}$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\displaystyle F(x)=\\begin{cases} \\ln(\\sec x-\\tan x)+1, & x\\le 0,\\\\ \\frac12e^{2x}+x^2+\\frac12, & x>0. \\end{cases}$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\displaystyle F(x)=\\begin{cases} \\ln(\\sec x+\\tan x)+1, & x\\le 0,\\\\ \\frac12e^{2x}+x^2+\\frac12, & x>0. \\end{cases}$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第2题解析（1）](assets/4c54ef9e666e59169d8c5d0ae27b6909c242819c9b7311da35135ec0403bff42.png)\n\n![2027周洋鑫三套卷·数三·第2套·第2题解析（2）](assets/950c47fb86b95ce130426a782ea4524ecc431a706e89fdbedea7f4519b95d2b0.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第2题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 2,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 2,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "6e4955abe7283feef7367aaa167d788b9b70ff7d50a01557c9df0282a4243cf5.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              130.053,
+              360.567,
+              283.729
+            ],
+            "bbox_px": [
+              50,
+              523,
+              1450,
+              1141
+            ]
+          }
+        ],
+        "answer_pages": [
+          18,
+          19
+        ],
+        "answer_crops": [
+          {
+            "image": "4c54ef9e666e59169d8c5d0ae27b6909c242819c9b7311da35135ec0403bff42.png",
+            "page": 18,
+            "bbox_pdf_points": [
+              12.433,
+              315.061,
+              360.567,
+              489.873
+            ],
+            "bbox_px": [
+              50,
+              1267,
+              1450,
+              1970
+            ]
+          },
+          {
+            "image": "950c47fb86b95ce130426a782ea4524ecc431a706e89fdbedea7f4519b95d2b0.png",
+            "page": 19,
+            "bbox_pdf_points": [
+              12.433,
+              40.035,
+              360.567,
+              99.964
+            ],
+            "bbox_px": [
+              50,
+              161,
+              1450,
+              402
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007025,
+      "stem": "极限\n\n$$\n\\lim_{n\\to\\infty}\\frac{1}{n^3}\\sum_{i=1}^n\\sum_{j=1}^{n+1-i}\\frac{(i+j)(n+i)}{2n+i+j}=\n$$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\frac1{12}$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac16$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac13$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\frac12$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第3题解析](assets/7f481d1f40f5cccd07a2346a76dbbb4f7e28ca883fba01f62767bffc18d1913b.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第3题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 3,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 3,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "c86c7f1a23abdf86b9192fb12e1f5ed3e91a3518d28fa5c730bda840eea1c281.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              288.453,
+              360.567,
+              329.483
+            ],
+            "bbox_px": [
+              50,
+              1160,
+              1450,
+              1325
+            ]
+          }
+        ],
+        "answer_pages": [
+          19
+        ],
+        "answer_crops": [
+          {
+            "image": "7f481d1f40f5cccd07a2346a76dbbb4f7e28ca883fba01f62767bffc18d1913b.png",
+            "page": 19,
+            "bbox_pdf_points": [
+              12.433,
+              100.461,
+              360.567,
+              456.552
+            ],
+            "bbox_px": [
+              50,
+              404,
+              1450,
+              1836
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007026,
+      "stem": "已知 $a_n=\\int_{-1}^1\\frac{x^{2n}}{1+e^x}\\,\\mathrm{d}x$，$n=0,1,2,\\ldots$，则 $\\sum_{n=0}^{\\infty}(-1)^na_n=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\frac{\\pi}{8}$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac{\\pi}{2}$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac{\\pi}{4}$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$1-\\frac{\\pi}{4}$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第4题解析（1）](assets/4b44f344731b0252e25ebe359f291cf57483478cf9440f021b9baf849fb64f8f.png)\n\n![2027周洋鑫三套卷·数三·第2套·第4题解析（2）](assets/4041ac614085772b08275ffe92364c15ee419e4339bfdeb087c93400d45cd128.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第4题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 4,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 4,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "fd15a683c3e5bba5fefe258b7990c4737a0c2daa6373e809ab1b99b973a4965e.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              334.457,
+              360.567,
+              372.254
+            ],
+            "bbox_px": [
+              50,
+              1345,
+              1450,
+              1497
+            ]
+          }
+        ],
+        "answer_pages": [
+          19,
+          20
+        ],
+        "answer_crops": [
+          {
+            "image": "4b44f344731b0252e25ebe359f291cf57483478cf9440f021b9baf849fb64f8f.png",
+            "page": 19,
+            "bbox_pdf_points": [
+              12.433,
+              460.779,
+              360.567,
+              495.841
+            ],
+            "bbox_px": [
+              50,
+              1853,
+              1450,
+              1994
+            ]
+          },
+          {
+            "image": "4041ac614085772b08275ffe92364c15ee419e4339bfdeb087c93400d45cd128.png",
+            "page": 20,
+            "bbox_pdf_points": [
+              12.433,
+              37.549,
+              360.567,
+              291.686
+            ],
+            "bbox_px": [
+              50,
+              151,
+              1450,
+              1173
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007027,
+      "stem": "设 $A$ 为三阶实矩阵，满足 $A^2-4A+4E=O$，$A\\ne 2E$，其中 $E$ 为三阶单位矩阵，$A^*$ 为 $A$ 的伴随矩阵，则 $r(A^*-4E)=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$0$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$2$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$3$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第5题解析（1）](assets/615f6a92d1b9d3468ec9d42b6fc0d2ba92f0818da8fc6d0044cfbb2f5f7a2710.png)\n\n![2027周洋鑫三套卷·数三·第2套·第5题解析（2）](assets/da93d17eea8b8ae4999ac955a03a936320781be4244bec2ec88159dfdcb9b8aa.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第5题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 5,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 5,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "861bd27383c6fd6a2e514e6c46f6d1c4387d6aebf492329343b1d02eaba79c2d.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              373.995,
+              360.567,
+              407.565
+            ],
+            "bbox_px": [
+              50,
+              1504,
+              1450,
+              1639
+            ]
+          }
+        ],
+        "answer_pages": [
+          20,
+          21
+        ],
+        "answer_crops": [
+          {
+            "image": "615f6a92d1b9d3468ec9d42b6fc0d2ba92f0818da8fc6d0044cfbb2f5f7a2710.png",
+            "page": 20,
+            "bbox_pdf_points": [
+              12.433,
+              296.659,
+              360.567,
+              492.36
+            ],
+            "bbox_px": [
+              50,
+              1193,
+              1450,
+              1980
+            ]
+          },
+          {
+            "image": "da93d17eea8b8ae4999ac955a03a936320781be4244bec2ec88159dfdcb9b8aa.png",
+            "page": 21,
+            "bbox_pdf_points": [
+              12.433,
+              45.755,
+              360.567,
+              71.119
+            ],
+            "bbox_px": [
+              50,
+              184,
+              1450,
+              286
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007028,
+      "stem": "设 $A$ 为三阶可逆矩阵，其伴随矩阵为 $A^*=(\\alpha_1,\\alpha_2,\\alpha_3)$。先将 $A$ 的第 2 行乘以 2，再将第 1 行的 $-1$ 倍加到第 2 行，得到矩阵 $B$，则 $B$ 的伴随矩阵为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$(2\\alpha_1,2\\alpha_1+\\alpha_2,2\\alpha_3)$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$(2\\alpha_1+\\alpha_2,\\alpha_2,2\\alpha_3)$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$(2\\alpha_1-\\alpha_2,\\alpha_2,2\\alpha_3)$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$(\\alpha_1,2\\alpha_2-\\alpha_1,\\alpha_3)$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第6题解析](assets/68a60bc80c0d2959c92a5642948442bc3e7824f1d80c9954c360dcb732edebd6.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第6题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 6,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 6,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "0ef40a4547507ffe14f20577d9a9ba286095be8c75cbcab800fea07ef7d40de3.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              409.305,
+              360.567,
+              453.817
+            ],
+            "bbox_px": [
+              50,
+              1646,
+              1450,
+              1825
+            ]
+          }
+        ],
+        "answer_pages": [
+          21
+        ],
+        "answer_crops": [
+          {
+            "image": "68a60bc80c0d2959c92a5642948442bc3e7824f1d80c9954c360dcb732edebd6.png",
+            "page": 21,
+            "bbox_pdf_points": [
+              12.433,
+              74.351,
+              360.567,
+              289.697
+            ],
+            "bbox_px": [
+              50,
+              299,
+              1450,
+              1165
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007029,
+      "stem": "设二次型 $f(x_1,x_2,x_3)=a(x_1^2+x_2^2)+2x_1x_2+(a-2)x_3^2$。若存在可逆线性变换，将 $f(x_1,x_2,x_3)$ 化为 $-f(y_1,y_2,y_3)$，则 $a=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$-1$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$0$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$2$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第7题解析（1）](assets/86190230b415150eb7ee0110668f71140338364be5af5ddbe31ce01cd596cc84.png)\n\n![2027周洋鑫三套卷·数三·第2套·第7题解析（2）](assets/1633bea131e3fa5d3b22c43a43d90893a89c10a0b5431e9eb3c2dd02578051e5.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第7题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 7,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 7,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          10
+        ],
+        "source_crops": [
+          {
+            "image": "ebb6f80dfba98c41685fd2c64ee65ae3560969632aa90644c166acff5429482d.png",
+            "page": 10,
+            "bbox_pdf_points": [
+              12.433,
+              455.557,
+              360.567,
+              491.365
+            ],
+            "bbox_px": [
+              50,
+              1832,
+              1450,
+              1976
+            ]
+          }
+        ],
+        "answer_pages": [
+          21,
+          22
+        ],
+        "answer_crops": [
+          {
+            "image": "86190230b415150eb7ee0110668f71140338364be5af5ddbe31ce01cd596cc84.png",
+            "page": 21,
+            "bbox_pdf_points": [
+              12.433,
+              293.675,
+              360.567,
+              499.571
+            ],
+            "bbox_px": [
+              50,
+              1181,
+              1450,
+              2009
+            ]
+          },
+          {
+            "image": "1633bea131e3fa5d3b22c43a43d90893a89c10a0b5431e9eb3c2dd02578051e5.png",
+            "page": 22,
+            "bbox_pdf_points": [
+              12.433,
+              36.057,
+              360.567,
+              78.081
+            ],
+            "bbox_px": [
+              50,
+              145,
+              1450,
+              314
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007030,
+      "stem": "已知随机变量 $X_1$ 与 $X_2$ 相互独立且分别服从参数为 $\\lambda_1,\\lambda_2$ 的泊松分布，且 $P\\{X_1+X_2>0\\}=1-e^{-1}$，则 $E[(X_1+X_2)^2]=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$2$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$3$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$4$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第8题解析](assets/883f6b0daeb0d9bb46462b8cb720ceb720d23cccf62848be9c006901dab24f7f.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第8题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 8,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 8,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "3715521fc4fae0b67361964576db1bd2a119e188344de4ff1c18fea9eb4c955e.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              44.511,
+              360.567,
+              80.071
+            ],
+            "bbox_px": [
+              50,
+              179,
+              1450,
+              322
+            ]
+          }
+        ],
+        "answer_pages": [
+          22
+        ],
+        "answer_crops": [
+          {
+            "image": "883f6b0daeb0d9bb46462b8cb720ceb720d23cccf62848be9c006901dab24f7f.png",
+            "page": 22,
+            "bbox_pdf_points": [
+              12.433,
+              78.827,
+              360.567,
+              219.075
+            ],
+            "bbox_px": [
+              50,
+              317,
+              1450,
+              881
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007031,
+      "stem": "设随机变量 $X,Y$ 不相关，且方差均存在并大于零。已知 $X$ 与 $X+Y$ 的相关系数为 $\\frac1{\\sqrt{3}}$，则 $X+Y$ 与 $X-Y$ 的相关系数为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$-\\frac23$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$-\\frac13$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac13$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\frac23$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第9题解析](assets/9c18647b089d9210ebd49bc33dcf6d0de2bc41161baa5017b150d885c7b8c51c.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第9题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 9,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 9,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "b35e3091e10bb291dc084ab7813473f4106a240e448bf1782bbc720a14fce66a.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              84.298,
+              360.567,
+              134.529
+            ],
+            "bbox_px": [
+              50,
+              339,
+              1450,
+              541
+            ]
+          }
+        ],
+        "answer_pages": [
+          22
+        ],
+        "answer_crops": [
+          {
+            "image": "9c18647b089d9210ebd49bc33dcf6d0de2bc41161baa5017b150d885c7b8c51c.png",
+            "page": 22,
+            "bbox_pdf_points": [
+              12.433,
+              223.054,
+              360.567,
+              496.339
+            ],
+            "bbox_px": [
+              50,
+              897,
+              1450,
+              1996
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007032,
+      "stem": "设 $X_1,X_2,X_3,X_4$ 为来自正态总体 $N(0,\\sigma^2)$ 的简单随机样本，其中 $\\sigma^2>0$，$\\bar X,S^2$ 分别为样本均值与样本方差。记 $T=aS^2+4(1-a)\\bar X^2$。当 $D(T)$ 取得最小值时，$a=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\frac14$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac12$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac34$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$1$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第10题解析](assets/bcf6de5dc497aa16f218ea8284e612a4404b9ae7045cc31b74485cebbe02f06d.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第10题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 10,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 10,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "a3de3e3c9f09317514c05dda3a9c148d9e50e6d5ffa5bdad9da639a11dc5defd.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              135.772,
+              360.567,
+              181.775
+            ],
+            "bbox_px": [
+              50,
+              546,
+              1450,
+              731
+            ]
+          }
+        ],
+        "answer_pages": [
+          23
+        ],
+        "answer_crops": [
+          {
+            "image": "bcf6de5dc497aa16f218ea8284e612a4404b9ae7045cc31b74485cebbe02f06d.png",
+            "page": 23,
+            "bbox_pdf_points": [
+              12.433,
+              47.744,
+              360.567,
+              323.267
+            ],
+            "bbox_px": [
+              50,
+              192,
+              1450,
+              1300
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007033,
+      "stem": "设函数 $y=y(x)$ 由 $xe^y+\\sin(xy)+y-\\ln 2=0$ 确定，则 $y''(0)=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$6(2+\\ln 2)$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第11题解析](assets/1e67b153986dbb0e9caae43380389dbba6182088384b71ab7f9ed4aff24709d8.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第11题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 11,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 11,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "b6afbfd638a6cfacad92fa5cb75a6b4b6b0276e935bf26ff2c462e8599e10f09.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              197.441,
+              360.567,
+              210.372
+            ],
+            "bbox_px": [
+              50,
+              794,
+              1450,
+              846
+            ]
+          }
+        ],
+        "answer_pages": [
+          23
+        ],
+        "answer_crops": [
+          {
+            "image": "1e67b153986dbb0e9caae43380389dbba6182088384b71ab7f9ed4aff24709d8.png",
+            "page": 23,
+            "bbox_pdf_points": [
+              12.433,
+              340.922,
+              360.567,
+              474.953
+            ],
+            "bbox_px": [
+              50,
+              1371,
+              1450,
+              1910
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007034,
+      "stem": "设平面图形 $D$ 由曲线 $y=x^2-x$ 与直线 $y=0$，$x=0$，$x=2$ 围成，则将 $D$ 绕 $y$ 轴旋转一周所得旋转体的体积为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$3\\pi$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第12题解析（1）](assets/305fafb1bbe82a8fda9936c4e1f0158c1f06ad3f49912c18f2223632ebe8205f.png)\n\n![2027周洋鑫三套卷·数三·第2套·第12题解析（2）](assets/553e27f3538105197cb66199fb12b639d74c6de611dd2d5fe8e0514419277079.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第12题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 12,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 12,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "f6d0f0ab6eaedd59d98d0db8581cd4f962ab1c18030bd192a7da3f54c2c4e8db.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              210.869,
+              360.567,
+              238.72
+            ],
+            "bbox_px": [
+              50,
+              848,
+              1450,
+              960
+            ]
+          }
+        ],
+        "answer_pages": [
+          23,
+          24
+        ],
+        "answer_crops": [
+          {
+            "image": "305fafb1bbe82a8fda9936c4e1f0158c1f06ad3f49912c18f2223632ebe8205f.png",
+            "page": 23,
+            "bbox_pdf_points": [
+              12.433,
+              479.927,
+              360.567,
+              503.799
+            ],
+            "bbox_px": [
+              50,
+              1930,
+              1450,
+              2026
+            ]
+          },
+          {
+            "image": "553e27f3538105197cb66199fb12b639d74c6de611dd2d5fe8e0514419277079.png",
+            "page": 24,
+            "bbox_pdf_points": [
+              12.433,
+              33.57,
+              360.567,
+              168.596
+            ],
+            "bbox_px": [
+              50,
+              135,
+              1450,
+              678
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007035,
+      "stem": "设 $f(x)$ 为连续函数，且满足 $f(x)f\\!\\left(\\frac1x\\right)=1$，则\n\n$$\n\\int_{1/2}^2\\frac{\\ln^2 x}{x[1+f^2(x)]}\\,\\mathrm{d}x=\\underline{\\qquad}.\n$$",
+      "options": [],
+      "answer": "$\\frac{1}{3}\\ln^3 2$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第13题解析](assets/2529571ccebfbdd95370da7d10db6df7726ba2e8f7ab6593e49335ff115df340.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第13题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 13,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 13,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "4a21f9bcd04b409211574bdc98855e9793bbd144242f6f611550cb49fed4eaf3.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              240.958,
+              360.567,
+              260.851
+            ],
+            "bbox_px": [
+              50,
+              969,
+              1450,
+              1049
+            ]
+          }
+        ],
+        "answer_pages": [
+          24
+        ],
+        "answer_crops": [
+          {
+            "image": "2529571ccebfbdd95370da7d10db6df7726ba2e8f7ab6593e49335ff115df340.png",
+            "page": 24,
+            "bbox_pdf_points": [
+              12.433,
+              177.051,
+              360.567,
+              395.38
+            ],
+            "bbox_px": [
+              50,
+              712,
+              1450,
+              1590
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007036,
+      "stem": "设二元函数 $f(x,y)=(x^2+y^2-4)e^{x+y}$，则 $f(x,y)$ 的极值点为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$(1,1)$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第14题解析（1）](assets/1fe0bb0c596268b5e7d12d36fbd73728f49c34318f9653e94bc913e64f659f08.png)\n\n![2027周洋鑫三套卷·数三·第2套·第14题解析（2）](assets/6fd3ac8968bbfc6ab7d5054fb5a39848b9081e4ac58a455d1cc32356889f0432.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第14题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 14,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 14,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "380e9c64a644a23e61ed30f034ae149613c149d43efbbfd970b1ccccf15b0197.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              262.841,
+              360.567,
+              278.507
+            ],
+            "bbox_px": [
+              50,
+              1057,
+              1450,
+              1120
+            ]
+          }
+        ],
+        "answer_pages": [
+          24,
+          25
+        ],
+        "answer_crops": [
+          {
+            "image": "1fe0bb0c596268b5e7d12d36fbd73728f49c34318f9653e94bc913e64f659f08.png",
+            "page": 24,
+            "bbox_pdf_points": [
+              12.433,
+              397.369,
+              360.567,
+              498.079
+            ],
+            "bbox_px": [
+              50,
+              1598,
+              1450,
+              2003
+            ]
+          },
+          {
+            "image": "6fd3ac8968bbfc6ab7d5054fb5a39848b9081e4ac58a455d1cc32356889f0432.png",
+            "page": 25,
+            "bbox_pdf_points": [
+              12.433,
+              42.522,
+              360.567,
+              202.912
+            ],
+            "bbox_px": [
+              50,
+              171,
+              1450,
+              816
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007037,
+      "stem": "设矩阵\n\n$$\nA=\\begin{pmatrix}\na&1&0\\\\\n1&a&1\\\\\n0&0&a-1\n\\end{pmatrix}.\n$$\n\n若存在非零三维列向量 $\\alpha$，满足 $A\\alpha=0$，且方程组 $A\\mathbf{x}=\\alpha$ 有解，则 $a=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$1$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第15题解析（1）](assets/958878bc156bc0fd665c50ef74486bf4da1a24e2bb7c37bdf0aa508c4eaf46b4.png)\n\n![2027周洋鑫三套卷·数三·第2套·第15题解析（2）](assets/3ddd7a1df2a65c24bd6b3b08a33dfcb3db5dbd94f19ca70544e4e7fae888973f.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第15题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 15,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 15,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "f4c945eb06ae53fa9ac55109af9cac15821613b7737515386f7cfa71b27423d4.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              281.242,
+              360.567,
+              326.251
+            ],
+            "bbox_px": [
+              50,
+              1131,
+              1450,
+              1312
+            ]
+          }
+        ],
+        "answer_pages": [
+          25,
+          26
+        ],
+        "answer_crops": [
+          {
+            "image": "958878bc156bc0fd665c50ef74486bf4da1a24e2bb7c37bdf0aa508c4eaf46b4.png",
+            "page": 25,
+            "bbox_pdf_points": [
+              12.433,
+              202.912,
+              360.567,
+              502.058
+            ],
+            "bbox_px": [
+              50,
+              816,
+              1450,
+              2019
+            ]
+          },
+          {
+            "image": "3ddd7a1df2a65c24bd6b3b08a33dfcb3db5dbd94f19ca70544e4e7fae888973f.png",
+            "page": 26,
+            "bbox_pdf_points": [
+              12.433,
+              36.803,
+              360.567,
+              103.694
+            ],
+            "bbox_px": [
+              50,
+              148,
+              1450,
+              417
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007038,
+      "stem": "设二维随机变量 $(X,Y)$ 的联合概率密度为\n\n$$\nf(x,y)=\\begin{cases}\n\\frac34(x+y), & 0<x<1,\\ x<y<2-x,\\\\\n0, & \\text{其他},\n\\end{cases}\n$$\n\n则条件概率 $P\\left\\{Y>1\\mid X=\\frac12\\right\\}=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$\\frac{7}{12}$",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第16题解析](assets/8ca0568ec005d39ffcbdb8e533c2dfdbc26d6008dbc4dd9851acd0d1dff21a59.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第16题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 16,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 16,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "516b5b68070170c99cdf432cf68b37bc78fe4947f698d47585240395700002e8.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              326.997,
+              360.567,
+              377.973
+            ],
+            "bbox_px": [
+              50,
+              1315,
+              1450,
+              1520
+            ]
+          }
+        ],
+        "answer_pages": [
+          26
+        ],
+        "answer_crops": [
+          {
+            "image": "8ca0568ec005d39ffcbdb8e533c2dfdbc26d6008dbc4dd9851acd0d1dff21a59.png",
+            "page": 26,
+            "bbox_pdf_points": [
+              12.433,
+              103.694,
+              360.567,
+              429.199
+            ],
+            "bbox_px": [
+              50,
+              417,
+              1450,
+              1726
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007039,
+      "stem": "设 $f(x)$ 是定义在 $[0,+\\infty)$ 上的非负连续函数，且对任意 $x\\ge 0$，有\n\n$$\nf(x)\\int_0^x f(t)\\,\\mathrm{d}t=\\frac{x}{(x+1)(x^2+1)}.\n$$\n\n求 $\\int_0^1 f(x)\\,\\mathrm{d}x$。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第17题解析（1）](assets/bdc93264a6c7b88d69a609ad1bb7560cd26487420851fb1d28c582e07b9e6a60.png)\n\n![2027周洋鑫三套卷·数三·第2套·第17题解析（2）](assets/11d8765a6d24a572c098969ce2e3ddc6c62efd21bcd2b30a13c486f97707cbd2.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第17题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 17,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 17,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          11
+        ],
+        "source_crops": [
+          {
+            "image": "f73c877cae5ab66d45e2817da7b3ac1dc2b913f66f497b14b2cf4cc9beda4cb4.png",
+            "page": 11,
+            "bbox_pdf_points": [
+              12.433,
+              395.131,
+              360.567,
+              455.806
+            ],
+            "bbox_px": [
+              50,
+              1589,
+              1450,
+              1833
+            ]
+          }
+        ],
+        "answer_pages": [
+          26,
+          27
+        ],
+        "answer_crops": [
+          {
+            "image": "bdc93264a6c7b88d69a609ad1bb7560cd26487420851fb1d28c582e07b9e6a60.png",
+            "page": 26,
+            "bbox_pdf_points": [
+              12.433,
+              459.039,
+              360.567,
+              492.111
+            ],
+            "bbox_px": [
+              50,
+              1846,
+              1450,
+              1979
+            ]
+          },
+          {
+            "image": "11d8765a6d24a572c098969ce2e3ddc6c62efd21bcd2b30a13c486f97707cbd2.png",
+            "page": 27,
+            "bbox_pdf_points": [
+              12.433,
+              41.279,
+              360.567,
+              304.865
+            ],
+            "bbox_px": [
+              50,
+              166,
+              1450,
+              1226
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007040,
+      "stem": "设函数 $z=f(x,y)$ 具有二阶连续偏导数，且满足\n\n$$\n\\frac{\\partial^2 f}{\\partial x^2}\n+4\\frac{\\partial^2 f}{\\partial x\\,\\partial y}\n+4\\frac{\\partial^2 f}{\\partial y^2}\n-2\\frac{\\partial f}{\\partial x}\n-4\\frac{\\partial f}{\\partial y}=0.\n$$\n\n记 $w(u,v)=e^{-u}f(u,v+2u)$。\n\n（1）证明 $\\frac{\\partial^2 w}{\\partial u^2}-w=0$。\n\n（2）若 $w(0,v)=v^2+1$，$\\left.\\frac{\\partial w}{\\partial u}\\right|_{u=0}=v^2-1$，求 $f(x,y)$ 的表达式。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第18题解析（1）](assets/7917592bd18174f8ae86606024418b5a3ad9ad7f1585c94c0a2fd97ee0ebabb1.png)\n\n![2027周洋鑫三套卷·数三·第2套·第18题解析（2）](assets/1eba8015aa163bc05b141b3dad33ae3e56291d16387532fe43b75e4dc593a3f7.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第18题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 18,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 18,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          12
+        ],
+        "source_crops": [
+          {
+            "image": "becd1c8de9457be0ebbde26c7958f4d3d00984c048946fb56b65c3eb34544d2d.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              36.554,
+              360.567,
+              129.804
+            ],
+            "bbox_px": [
+              50,
+              147,
+              1450,
+              522
+            ]
+          }
+        ],
+        "answer_pages": [
+          27,
+          28
+        ],
+        "answer_crops": [
+          {
+            "image": "7917592bd18174f8ae86606024418b5a3ad9ad7f1585c94c0a2fd97ee0ebabb1.png",
+            "page": 27,
+            "bbox_pdf_points": [
+              12.433,
+              310.087,
+              360.567,
+              496.339
+            ],
+            "bbox_px": [
+              50,
+              1247,
+              1450,
+              1996
+            ]
+          },
+          {
+            "image": "1eba8015aa163bc05b141b3dad33ae3e56291d16387532fe43b75e4dc593a3f7.png",
+            "page": 28,
+            "bbox_pdf_points": [
+              12.433,
+              40.035,
+              360.567,
+              197.939
+            ],
+            "bbox_px": [
+              50,
+              161,
+              1450,
+              796
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007041,
+      "stem": "设第一象限内的平面区域 $D=\\{(x,y)\\mid 1\\le x^4+3x^2y^2+y^4\\le 16,\\ x\\le y\\le 2x\\}$，计算\n\n$$\nI=\\iint_D\\frac{1}{2x^2-2xy+y^2}\\,\\mathrm{d}x\\,\\mathrm{d}y.\n$$",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第19题解析](assets/67c867a5aa96db2b7b8f6174408a63879c9e999b143ee50da8486eea4509d0d3.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第19题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 19,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 19,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          12
+        ],
+        "source_crops": [
+          {
+            "image": "b22730b903f868a858d12a93b9002ea3f459d97d489719a2b25bcd81f2ca7174.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              202.663,
+              360.567,
+              248.667
+            ],
+            "bbox_px": [
+              50,
+              815,
+              1450,
+              1000
+            ]
+          }
+        ],
+        "answer_pages": [
+          28
+        ],
+        "answer_crops": [
+          {
+            "image": "67c867a5aa96db2b7b8f6174408a63879c9e999b143ee50da8486eea4509d0d3.png",
+            "page": 28,
+            "bbox_pdf_points": [
+              12.433,
+              197.939,
+              360.567,
+              473.71
+            ],
+            "bbox_px": [
+              50,
+              796,
+              1450,
+              1905
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007042,
+      "stem": "设函数 $f(x)$ 在 $[1,2]$ 上连续，在 $(1,2)$ 内二阶可导，且 $f(1)=1$，$f(2)=4$，$\\int_1^2\\frac{f(x)}{x^2}\\,\\mathrm{d}x=1$。证明以下结论。\n\n（1）存在两个不同的点 $\\eta_1,\\eta_2\\in(1,2)$，且 $\\eta_1<\\eta_2$，使 $\\eta_i f'(\\eta_i)=2f(\\eta_i)$，$i=1,2$。\n\n（2）存在 $\\xi\\in(\\eta_1,\\eta_2)$，使 $\\xi^2 f''(\\xi)=2f(\\xi)$。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第20题解析](assets/e87f4ef052a6e44f11e87414128adccb6846b7790d91c86811394c9663c56e66.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第20题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 20,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 20,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          12
+        ],
+        "source_crops": [
+          {
+            "image": "01479617583f624090f98c4868983c5baffd0638da87fdfcef1205f8eead4670.png",
+            "page": 12,
+            "bbox_pdf_points": [
+              12.433,
+              320.78,
+              360.567,
+              375.735
+            ],
+            "bbox_px": [
+              50,
+              1290,
+              1450,
+              1511
+            ]
+          }
+        ],
+        "answer_pages": [
+          29
+        ],
+        "answer_crops": [
+          {
+            "image": "e87f4ef052a6e44f11e87414128adccb6846b7790d91c86811394c9663c56e66.png",
+            "page": 29,
+            "bbox_pdf_points": [
+              12.433,
+              38.792,
+              360.567,
+              304.617
+            ],
+            "bbox_px": [
+              50,
+              156,
+              1450,
+              1225
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007043,
+      "stem": "设二次型 $f(x_1,x_2,x_3)=\\frac12 x_1^2+3x_2^2+3x_3^2+2ax_2x_3$ 的矩阵为 $A$，其中 $a>0$，$|A|\\ge 0$。若二次型 $g(x_1,x_2,x_3)=\\mathbf{x}^{\\mathrm T}A^*\\mathbf{x}$ 可经过正交变换 $\\mathbf{x}=Q\\mathbf{y}$ 化为标准形 $y_1^2+2y_2^2+8y_3^2$。\n\n（1）求常数 $a$。\n\n（2）求一个正交矩阵 $Q$。\n\n（3）求 $\\max_{\\mathbf{x}\\ne 0}\\frac{f(x_1,x_2,x_3)}{\\mathbf{x}^{\\mathrm T}\\mathbf{x}}$。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第21题解析（1）](assets/6f808ecaf694fc40052e042d061c6b00ea6fb417a4058e68fcc7a7a23527ae32.png)\n\n![2027周洋鑫三套卷·数三·第2套·第21题解析（2）](assets/1e64bf738f01a90785897f746d2c948b0e3381db3c123bf5885f6872e991a76f.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第21题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 21,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 21,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          13
+        ],
+        "source_crops": [
+          {
+            "image": "873825d84b5661bdbfc697b2e30c53792fb658341e3b06ae3087223a8abe6fea.png",
+            "page": 13,
+            "bbox_pdf_points": [
+              12.433,
+              40.781,
+              360.567,
+              126.323
+            ],
+            "bbox_px": [
+              50,
+              164,
+              1450,
+              508
+            ]
+          }
+        ],
+        "answer_pages": [
+          29,
+          30
+        ],
+        "answer_crops": [
+          {
+            "image": "6f808ecaf694fc40052e042d061c6b00ea6fb417a4058e68fcc7a7a23527ae32.png",
+            "page": 29,
+            "bbox_pdf_points": [
+              12.433,
+              307.103,
+              360.567,
+              484.403
+            ],
+            "bbox_px": [
+              50,
+              1235,
+              1450,
+              1948
+            ]
+          },
+          {
+            "image": "1e64bf738f01a90785897f746d2c948b0e3381db3c123bf5885f6872e991a76f.png",
+            "page": 30,
+            "bbox_pdf_points": [
+              12.433,
+              41.776,
+              360.567,
+              424.971
+            ],
+            "bbox_px": [
+              50,
+              168,
+              1450,
+              1709
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007044,
+      "stem": "设随机变量 $X,Y$ 相互独立，且 $X\\sim U(0,1)$，$Y\\sim E(\\lambda)$，其中 $\\lambda>0$。记 $Z=\\frac{Y}{1+X}$。\n\n（1）求 $Z$ 的概率密度 $f_Z(z)$。\n\n（2）求 $Z$ 的数学期望与方差。\n\n（3）设 $Z_1,Z_2,\\ldots,Z_n$ 为来自总体 $Z$ 的简单随机样本，求参数 $\\lambda$ 的一阶矩估计。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第2套·第22题解析（1）](assets/efc4f530a5429225f03145573841e573c0a0e16f6922373481c3fe48373ecdb3.png)\n\n![2027周洋鑫三套卷·数三·第2套·第22题解析（2）](assets/0bf0f95ae694b5ddac599e5329496000fb4bf9566377a52bc65def1dac5d332f.png)",
+      "source": "2027周洋鑫三套卷·数三·第2套·第22题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900702,
+      "category_ids": [
+        9900702
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第2套",
+      "serial": 22,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 2,
+        "number": 22,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          13
+        ],
+        "source_crops": [
+          {
+            "image": "712a7ba8138867633e339f72378a6cad63d38a4424d09b83de6d12f15d311f9c.png",
+            "page": 13,
+            "bbox_pdf_points": [
+              12.433,
+              247.672,
+              360.567,
+              313.32
+            ],
+            "bbox_px": [
+              50,
+              996,
+              1450,
+              1260
+            ]
+          }
+        ],
+        "answer_pages": [
+          30,
+          31
+        ],
+        "answer_crops": [
+          {
+            "image": "efc4f530a5429225f03145573841e573c0a0e16f6922373481c3fe48373ecdb3.png",
+            "page": 30,
+            "bbox_pdf_points": [
+              12.433,
+              429.447,
+              360.567,
+              490.122
+            ],
+            "bbox_px": [
+              50,
+              1727,
+              1450,
+              1971
+            ]
+          },
+          {
+            "image": "0bf0f95ae694b5ddac599e5329496000fb4bf9566377a52bc65def1dac5d332f.png",
+            "page": 31,
+            "bbox_pdf_points": [
+              12.433,
+              44.511,
+              360.567,
+              475.699
+            ],
+            "bbox_px": [
+              50,
+              179,
+              1450,
+              1913
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007045,
+      "stem": "函数\n\n$$\nf(x)=\\frac{\\ln|x|}{(x^2-1)\\left(1+e^{\\frac{x^2-1}{x-2}}\\right)}\n$$\n\n的第一类间断点的个数为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$1$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$2$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$3$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$4$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第1题解析](assets/38083a4ff78da20ef7c0b1d3cf6263a3cec9c4e3a4af7ce95cc24550993da1c0.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第1题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 1,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 1,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "fd821f5ab8059163f4b84c4a8de93970c3cf0a96dc235bcff66144a656879f20.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              67.637,
+              360.567,
+              107.921
+            ],
+            "bbox_px": [
+              50,
+              272,
+              1450,
+              434
+            ]
+          }
+        ],
+        "answer_pages": [
+          32
+        ],
+        "answer_crops": [
+          {
+            "image": "38083a4ff78da20ef7c0b1d3cf6263a3cec9c4e3a4af7ce95cc24550993da1c0.png",
+            "page": 32,
+            "bbox_pdf_points": [
+              12.433,
+              133.783,
+              360.567,
+              336.943
+            ],
+            "bbox_px": [
+              50,
+              538,
+              1450,
+              1355
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007046,
+      "stem": "设\n\n$$\n\\begin{aligned}\nI_1 &= \\int_0^1\\frac{x^2}{1+x^2}\\,\\mathrm{d}x,\\\\\nI_2 &= \\int_0^1\\frac{(1-x)^2}{1+x^2}\\,\\mathrm{d}x,\\\\\nI_3 &= \\int_0^1\\frac{\\ln(1+x^2)}{1+x^2}\\,\\mathrm{d}x,\n\\end{aligned}\n$$\n\n则",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$I_1>I_2>I_3$。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$I_2>I_1>I_3$。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$I_2>I_3>I_1$。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$I_3>I_1>I_2$。"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第2题解析（1）](assets/c7f0b2cab4ac41990abc6945ab730bcb0f7ac23c87f0d0e5288aa1919a4a4624.png)\n\n![2027周洋鑫三套卷·数三·第3套·第2题解析（2）](assets/920e59d9fe137556b9dcb0fffa5f5412638edd654bd8f023f213f59f8123aa87.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第2题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 2,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 2,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "0ebede5a170b8af95ac395796b105414c817a809b043cc503f5d3476dc661f33.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              111.9,
+              360.567,
+              143.232
+            ],
+            "bbox_px": [
+              50,
+              450,
+              1450,
+              576
+            ]
+          }
+        ],
+        "answer_pages": [
+          32,
+          33
+        ],
+        "answer_crops": [
+          {
+            "image": "c7f0b2cab4ac41990abc6945ab730bcb0f7ac23c87f0d0e5288aa1919a4a4624.png",
+            "page": 32,
+            "bbox_pdf_points": [
+              12.433,
+              339.181,
+              360.567,
+              485.646
+            ],
+            "bbox_px": [
+              50,
+              1364,
+              1450,
+              1953
+            ]
+          },
+          {
+            "image": "920e59d9fe137556b9dcb0fffa5f5412638edd654bd8f023f213f59f8123aa87.png",
+            "page": 33,
+            "bbox_pdf_points": [
+              12.433,
+              42.522,
+              360.567,
+              110.408
+            ],
+            "bbox_px": [
+              50,
+              171,
+              1450,
+              444
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007047,
+      "stem": "反常积分\n\n$$\n\\int_0^{+\\infty}\\frac{1-e^{-x}}{x^p(1+x)^q}\\,\\mathrm{d}x\n$$\n\n收敛的充分必要条件是",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$p<1,\\ p+q>1$。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$p<2,\\ p+q>1$。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$p<2,\\ p+q>2$。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$p\\le 2,\\ p+q\\ge 1$。"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第3题解析](assets/2febd50b8e7201d6f990a95fe5b6cfedf2e801af729e0a3e00c63d3714b399c6.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第3题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 3,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 3,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "d78db4de0213a3f44ec2cefdd7359e513582188dac0ff5fac58e84b422b0b09e.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              147.957,
+              360.567,
+              184.511
+            ],
+            "bbox_px": [
+              50,
+              595,
+              1450,
+              742
+            ]
+          }
+        ],
+        "answer_pages": [
+          33
+        ],
+        "answer_crops": [
+          {
+            "image": "2febd50b8e7201d6f990a95fe5b6cfedf2e801af729e0a3e00c63d3714b399c6.png",
+            "page": 33,
+            "bbox_pdf_points": [
+              12.433,
+              114.884,
+              360.567,
+              325.007
+            ],
+            "bbox_px": [
+              50,
+              462,
+              1450,
+              1307
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007048,
+      "stem": "设函数\n\n$$\nf(x,y)=\\begin{cases}\n\\dfrac{xy\\sin(2x^2+y^2)}{x^2+y^2}, & x^2+y^2\\ne 0,\\\\\n0, & x^2+y^2=0,\n\\end{cases}\n$$\n\n则",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\displaystyle \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)} =\\left.\\frac{\\partial f}{\\partial y}\\right|_{(0,0)}, \\quad\\text{且}\\quad \\left.\\frac{\\partial^2 f}{\\partial y\\,\\partial x}\\right|_{(0,0)} =\\left.\\frac{\\partial^2 f}{\\partial x\\,\\partial y}\\right|_{(0,0)}.$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\displaystyle \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)} =\\left.\\frac{\\partial f}{\\partial y}\\right|_{(0,0)}, \\quad\\text{且}\\quad \\left.\\frac{\\partial^2 f}{\\partial y\\,\\partial x}\\right|_{(0,0)} \\ne\\left.\\frac{\\partial^2 f}{\\partial x\\,\\partial y}\\right|_{(0,0)}.$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\displaystyle \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)} \\ne\\left.\\frac{\\partial f}{\\partial y}\\right|_{(0,0)}, \\quad\\text{且}\\quad \\left.\\frac{\\partial^2 f}{\\partial y\\,\\partial x}\\right|_{(0,0)} =\\left.\\frac{\\partial^2 f}{\\partial x\\,\\partial y}\\right|_{(0,0)}.$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\displaystyle \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)} \\ne\\left.\\frac{\\partial f}{\\partial y}\\right|_{(0,0)}, \\quad\\text{且}\\quad \\left.\\frac{\\partial^2 f}{\\partial y\\,\\partial x}\\right|_{(0,0)} \\ne\\left.\\frac{\\partial^2 f}{\\partial x\\,\\partial y}\\right|_{(0,0)}.$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第4题解析（1）](assets/c36903ee3a691e49e27188c92f0dbc9fb6c08ca684eed4fe87ecf77c8981b496.png)\n\n![2027周洋鑫三套卷·数三·第3套·第4题解析（2）](assets/99aecd18464e869e468201cb2ec5da88960f5f5b291a7152bbea944f2252ef55.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第4题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 4,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 4,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "be2c64eec0fecd4d9b3d5ada407340f7f4ddfe7ba5c12ecc806af6dc79129182.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              184.511,
+              360.567,
+              295.665
+            ],
+            "bbox_px": [
+              50,
+              742,
+              1450,
+              1189
+            ]
+          }
+        ],
+        "answer_pages": [
+          33,
+          34
+        ],
+        "answer_crops": [
+          {
+            "image": "c36903ee3a691e49e27188c92f0dbc9fb6c08ca684eed4fe87ecf77c8981b496.png",
+            "page": 33,
+            "bbox_pdf_points": [
+              12.433,
+              325.007,
+              360.567,
+              499.82
+            ],
+            "bbox_px": [
+              50,
+              1307,
+              1450,
+              2010
+            ]
+          },
+          {
+            "image": "99aecd18464e869e468201cb2ec5da88960f5f5b291a7152bbea944f2252ef55.png",
+            "page": 34,
+            "bbox_pdf_points": [
+              12.433,
+              40.533,
+              360.567,
+              129.555
+            ],
+            "bbox_px": [
+              50,
+              163,
+              1450,
+              521
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007049,
+      "stem": "设 $A$ 为三阶非零实矩阵，$A^*$ 为其伴随矩阵。已知 $(A^*)^{\\mathrm T}A^*=4AA^{\\mathrm T}$，则 $|A^*|=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$0$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$4$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$16$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$64$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第5题解析](assets/a379bfff91f95004bbec7011018a99083e7913eba626e5e59230fd18b9b75ddc.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第5题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 5,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 5,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "c12ad16012718af3ae7c8d7dc68230b1b96719e7e40c968a4c814e9651362bee.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              295.913,
+              360.567,
+              321.277
+            ],
+            "bbox_px": [
+              50,
+              1190,
+              1450,
+              1292
+            ]
+          }
+        ],
+        "answer_pages": [
+          34
+        ],
+        "answer_crops": [
+          {
+            "image": "a379bfff91f95004bbec7011018a99083e7913eba626e5e59230fd18b9b75ddc.png",
+            "page": 34,
+            "bbox_pdf_points": [
+              12.433,
+              131.047,
+              360.567,
+              271.793
+            ],
+            "bbox_px": [
+              50,
+              527,
+              1450,
+              1093
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007050,
+      "stem": "设 $A$ 为三阶矩阵，$\\alpha_1,\\alpha_2,\\alpha_3$ 为其三个线性无关的特征向量，且对应的特征值依次为 $2,-3,2$。记 $A^*$ 为 $A$ 的伴随矩阵，则使\n\n$$\nP^{-1}A^*P=\\begin{pmatrix}\n4&0&0\\\\\n0&-6&0\\\\\n0&0&-6\n\\end{pmatrix}\n$$\n\n成立的可逆矩阵 $P$ 为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$(-\\alpha_2,\\alpha_1+\\alpha_3,2\\alpha_1+2\\alpha_3)$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$(\\alpha_1+\\alpha_3,-\\alpha_2,2\\alpha_1-\\alpha_3)$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$(-\\alpha_2,\\alpha_1+\\alpha_3,2\\alpha_1-\\alpha_3)$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$(-\\alpha_2,\\alpha_1+\\alpha_2,2\\alpha_1-\\alpha_3)$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第6题解析（1）](assets/41e5a66a1b3939e6642c5077851303378ef84db7cb92c7c6a2337cc9139e204c.png)\n\n![2027周洋鑫三套卷·数三·第3套·第6题解析（2）](assets/5a0ad6fbc3450800ac34fc399214350552c3cccaafdc2e72f82db5473066c9a7.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第6题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 6,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 6,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "796e1947a758784ff63f68dd77615168cb3b5ff8b574ae8996423249a07a0450.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              322.272,
+              360.567,
+              393.639
+            ],
+            "bbox_px": [
+              50,
+              1296,
+              1450,
+              1583
+            ]
+          }
+        ],
+        "answer_pages": [
+          34,
+          35
+        ],
+        "answer_crops": [
+          {
+            "image": "41e5a66a1b3939e6642c5077851303378ef84db7cb92c7c6a2337cc9139e204c.png",
+            "page": 34,
+            "bbox_pdf_points": [
+              12.433,
+              275.523,
+              360.567,
+              489.376
+            ],
+            "bbox_px": [
+              50,
+              1108,
+              1450,
+              1968
+            ]
+          },
+          {
+            "image": "5a0ad6fbc3450800ac34fc399214350552c3cccaafdc2e72f82db5473066c9a7.png",
+            "page": 35,
+            "bbox_pdf_points": [
+              12.433,
+              40.533,
+              360.567,
+              173.072
+            ],
+            "bbox_px": [
+              50,
+              163,
+              1450,
+              696
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007051,
+      "stem": "设 $A,B$ 为三阶实矩阵，且 $A$ 经过若干次初等列变换化为 $B$，则",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$r(A^2)=r(B^2)$。"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "方程组 $A\\mathbf{x}=0$ 与 $B\\mathbf{x}=0$ 同解。"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$A+B$ 与 $A$ 的列向量组等价。"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$r\\!\\begin{pmatrix}A&B\\\\A&A+B\\end{pmatrix}=2r(A)$。"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第7题解析（1）](assets/6a609b47accd04729e0f9df15181ac93762a2656bc120f2aa466adaf8debb459.png)\n\n![2027周洋鑫三套卷·数三·第3套·第7题解析（2）](assets/44bc4ddefe71fb873f621762916f0321ffe3286069e7a00287e8219410d43c1e.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第7题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 7,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 7,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "34704143fb26f224fd54326996d0c91b07313c29556644fe82e128e8d9a90c45.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              394.634,
+              360.567,
+              439.643
+            ],
+            "bbox_px": [
+              50,
+              1587,
+              1450,
+              1768
+            ]
+          }
+        ],
+        "answer_pages": [
+          35,
+          36
+        ],
+        "answer_crops": [
+          {
+            "image": "6a609b47accd04729e0f9df15181ac93762a2656bc120f2aa466adaf8debb459.png",
+            "page": 35,
+            "bbox_pdf_points": [
+              12.433,
+              177.548,
+              360.567,
+              496.836
+            ],
+            "bbox_px": [
+              50,
+              714,
+              1450,
+              1998
+            ]
+          },
+          {
+            "image": "44bc4ddefe71fb873f621762916f0321ffe3286069e7a00287e8219410d43c1e.png",
+            "page": 36,
+            "bbox_pdf_points": [
+              12.433,
+              41.527,
+              360.567,
+              228.276
+            ],
+            "bbox_px": [
+              50,
+              167,
+              1450,
+              918
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007052,
+      "stem": "设随机变量 $X$ 的分布律为 $P\\{X=k\\}=p(1-p)^{k-1}$，$k=1,2,\\ldots$，其中 $0<p<1$。已知 $P\\{X\\ge 3\\}=\\frac49$，则 $P\\{X\\le 6\\mid X\\ge 4\\}=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$\\frac13$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\frac59$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$\\frac8{27}$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$\\frac{19}{27}$"
+        }
+      ],
+      "answer": "D",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第8题解析（1）](assets/84b171b68df38a64a95e97e3b5dc4ca8a8c1835abdeaa0af98f690c1a3a9c874.png)\n\n![2027周洋鑫三套卷·数三·第3套·第8题解析（2）](assets/5a5470b257723e6e49f7c6b35d370fe302eea933a458b1a05b75e8e3694e970f.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第8题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 8,
+      "correct_labels": [
+        "D"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 8,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          15
+        ],
+        "source_crops": [
+          {
+            "image": "459035a9582b03fe9e4bba41553f36325091c320284a8cb496cf2936d1d76ade.png",
+            "page": 15,
+            "bbox_pdf_points": [
+              12.433,
+              441.881,
+              360.567,
+              497.333
+            ],
+            "bbox_px": [
+              50,
+              1777,
+              1450,
+              2000
+            ]
+          }
+        ],
+        "answer_pages": [
+          36,
+          37
+        ],
+        "answer_crops": [
+          {
+            "image": "84b171b68df38a64a95e97e3b5dc4ca8a8c1835abdeaa0af98f690c1a3a9c874.png",
+            "page": 36,
+            "bbox_pdf_points": [
+              12.433,
+              233.001,
+              360.567,
+              484.651
+            ],
+            "bbox_px": [
+              50,
+              937,
+              1450,
+              1949
+            ]
+          },
+          {
+            "image": "5a5470b257723e6e49f7c6b35d370fe302eea933a458b1a05b75e8e3694e970f.png",
+            "page": 37,
+            "bbox_pdf_points": [
+              12.433,
+              38.046,
+              360.567,
+              270.052
+            ],
+            "bbox_px": [
+              50,
+              153,
+              1450,
+              1086
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007053,
+      "stem": "设随机变量 $X\\sim N(2,9)$，$Y\\sim B\\left(8,\\frac14\\right)$，且 $X+Y$ 与 $X-4Y$ 不相关，则 $D(X-2Y+3)=$",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$8$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$11$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$14$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$15$"
+        }
+      ],
+      "answer": "B",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第9题解析](assets/752a615a95a846b1dc459b3ca91f1ea4934353a232cc955e8dccc4ce176a3063.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第9题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 9,
+      "correct_labels": [
+        "B"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 9,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "80e66d257aaee89738d2956d4367bf7aba7584f5112b2f9e060a1b9e1c26d09f.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              44.76,
+              360.567,
+              75.843
+            ],
+            "bbox_px": [
+              50,
+              180,
+              1450,
+              305
+            ]
+          }
+        ],
+        "answer_pages": [
+          37
+        ],
+        "answer_crops": [
+          {
+            "image": "752a615a95a846b1dc459b3ca91f1ea4934353a232cc955e8dccc4ce176a3063.png",
+            "page": 37,
+            "bbox_pdf_points": [
+              12.433,
+              276.02,
+              360.567,
+              443.87
+            ],
+            "bbox_px": [
+              50,
+              1110,
+              1450,
+              1785
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007054,
+      "stem": "设 $X_1,X_2$ 是来自总体 $N(0,1)$ 的简单随机样本，则统计量 $Z=\\left(\\frac{X_1+X_2}{X_1-X_2}\\right)^2$ 服从的分布为",
+      "options": [
+        {
+          "id": "opt-a",
+          "label": "A",
+          "content_md": "$t(1)$"
+        },
+        {
+          "id": "opt-b",
+          "label": "B",
+          "content_md": "$\\chi^2(1)$"
+        },
+        {
+          "id": "opt-c",
+          "label": "C",
+          "content_md": "$F(1,1)$"
+        },
+        {
+          "id": "opt-d",
+          "label": "D",
+          "content_md": "$F(2,2)$"
+        }
+      ],
+      "answer": "C",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第10题解析（1）](assets/71acc99722fcd3ccffc74b8b382af6fbbdcd1606c16c07f4e6e88aea83d6d4bf.png)\n\n![2027周洋鑫三套卷·数三·第3套·第10题解析（2）](assets/fafa6b33cfb06531e63e829c307f5da085a61bb99beff3fe8553846ffdff0ef0.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第10题",
+      "type": "single_choice",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 10,
+      "correct_labels": [
+        "C"
+      ],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 10,
+        "original_type": "choice",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "0fba865d0114d67e66ec58811f6106abd9eb99942e8f200b79ca69d9ee8d4290.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              80.568,
+              360.567,
+              113.641
+            ],
+            "bbox_px": [
+              50,
+              324,
+              1450,
+              457
+            ]
+          }
+        ],
+        "answer_pages": [
+          37,
+          38
+        ],
+        "answer_crops": [
+          {
+            "image": "71acc99722fcd3ccffc74b8b382af6fbbdcd1606c16c07f4e6e88aea83d6d4bf.png",
+            "page": 37,
+            "bbox_pdf_points": [
+              12.433,
+              447.6,
+              360.567,
+              483.159
+            ],
+            "bbox_px": [
+              50,
+              1800,
+              1450,
+              1943
+            ]
+          },
+          {
+            "image": "fafa6b33cfb06531e63e829c307f5da085a61bb99beff3fe8553846ffdff0ef0.png",
+            "page": 38,
+            "bbox_pdf_points": [
+              12.433,
+              40.035,
+              360.567,
+              225.789
+            ],
+            "bbox_px": [
+              50,
+              161,
+              1450,
+              908
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007055,
+      "stem": "$$\n\\lim_{n\\to\\infty}\n\\left[\\prod_{k=1}^n\\left(1+\\frac{(2k-1)^2}{4n^2}\\right)\\right]^{1/n}\n=\\underline{\\qquad}.\n$$",
+      "options": [],
+      "answer": "$2e^{\\frac{\\pi}{2}-2}$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第11题解析（1）](assets/4055cbacbd506e7ce9a6a78e9283f5d044ee30d3d78eec8e2d89db2345be9c9d.png)\n\n![2027周洋鑫三套卷·数三·第3套·第11题解析（2）](assets/e1d4cce34a0514cf7317aaebf7d5f48d5f6637803b772c115e7aa4ecf3be2611.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第11题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 11,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 11,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "35bcccebc32357210212a340193659594169cd73eb7859f8a86d17744b412de8.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              133.285,
+              360.567,
+              153.925
+            ],
+            "bbox_px": [
+              50,
+              536,
+              1450,
+              619
+            ]
+          }
+        ],
+        "answer_pages": [
+          38,
+          39
+        ],
+        "answer_crops": [
+          {
+            "image": "4055cbacbd506e7ce9a6a78e9283f5d044ee30d3d78eec8e2d89db2345be9c9d.png",
+            "page": 38,
+            "bbox_pdf_points": [
+              12.433,
+              244.937,
+              360.567,
+              486.392
+            ],
+            "bbox_px": [
+              50,
+              985,
+              1450,
+              1956
+            ]
+          },
+          {
+            "image": "e1d4cce34a0514cf7317aaebf7d5f48d5f6637803b772c115e7aa4ecf3be2611.png",
+            "page": 39,
+            "bbox_pdf_points": [
+              12.433,
+              42.025,
+              360.567,
+              60.426
+            ],
+            "bbox_px": [
+              50,
+              169,
+              1450,
+              243
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007056,
+      "stem": "设 $f(x)=e^x\\sin 2x$，则 $f^{(3)}(0)=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$-2$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第12题解析](assets/41da7cf6e05b2020d6eccba4505e29bd0b907d631d2304c88643160a7df3a358.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第12题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 12,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 12,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "b486f63ae7c5688e89e63fd2afa9c0996d86f39314efbd258ab60fe40be9ee94.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              158.152,
+              360.567,
+              171.331
+            ],
+            "bbox_px": [
+              50,
+              636,
+              1450,
+              689
+            ]
+          }
+        ],
+        "answer_pages": [
+          39
+        ],
+        "answer_crops": [
+          {
+            "image": "41da7cf6e05b2020d6eccba4505e29bd0b907d631d2304c88643160a7df3a358.png",
+            "page": 39,
+            "bbox_pdf_points": [
+              12.433,
+              64.405,
+              360.567,
+              189.484
+            ],
+            "bbox_px": [
+              50,
+              259,
+              1450,
+              762
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007057,
+      "stem": "设函数 $f(x)=e^x(x^2+ax)$。若 $(0,f(0))$ 是曲线 $y=f(x)$ 的一个拐点，则该曲线所有拐点横坐标之和为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$-3$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第13题解析](assets/fcc2cb7ca45293038ce2326784b0c9563f809f466b93046d4c1f664dc77b71a9.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第13题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 13,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 13,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "78f9a9fb2629826f01408635e4715f401a61fef9ef6f09294db3f5c4488fd047.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              173.072,
+              360.567,
+              197.69
+            ],
+            "bbox_px": [
+              50,
+              696,
+              1450,
+              795
+            ]
+          }
+        ],
+        "answer_pages": [
+          39
+        ],
+        "answer_crops": [
+          {
+            "image": "fcc2cb7ca45293038ce2326784b0c9563f809f466b93046d4c1f664dc77b71a9.png",
+            "page": 39,
+            "bbox_pdf_points": [
+              12.433,
+              194.955,
+              360.567,
+              403.337
+            ],
+            "bbox_px": [
+              50,
+              784,
+              1450,
+              1622
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007058,
+      "stem": "某企业生产并销售一种设备，产量为 $Q$ 件时，销售单价为 $P=50-Q$（万元/件），$0\\le Q\\le 50$。企业的固定成本为 100 万元，前 18 件设备每件的变动成本为 20 万元，超出 18 件的部分每件的变动成本降为 10 万元。假设生产的设备全部售出，则该企业可获得的最大利润为 $\\underline{\\qquad}$ 万元。",
+      "options": [],
+      "answer": "$125$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第14题解析（1）](assets/ed82b0b351b63bdf51d697acd80e2b911402c82ddf36c0d963879a7a8cbeb3ab.png)\n\n![2027周洋鑫三套卷·数三·第3套·第14题解析（2）](assets/3973a10feecb8060f5f881a23da1a9bfd6997a831cb9e70304b1c3890c1bea41.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第14题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 14,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 14,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "018843037e841d0ad7ce80ade7c09b6d85e6193d25b840f41c27c69feb0f681b.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              199.679,
+              360.567,
+              236.233
+            ],
+            "bbox_px": [
+              50,
+              803,
+              1450,
+              950
+            ]
+          }
+        ],
+        "answer_pages": [
+          39,
+          40
+        ],
+        "answer_crops": [
+          {
+            "image": "ed82b0b351b63bdf51d697acd80e2b911402c82ddf36c0d963879a7a8cbeb3ab.png",
+            "page": 39,
+            "bbox_pdf_points": [
+              12.433,
+              406.321,
+              360.567,
+              462.52
+            ],
+            "bbox_px": [
+              50,
+              1634,
+              1450,
+              1860
+            ]
+          },
+          {
+            "image": "3973a10feecb8060f5f881a23da1a9bfd6997a831cb9e70304b1c3890c1bea41.png",
+            "page": 40,
+            "bbox_pdf_points": [
+              12.433,
+              38.295,
+              360.567,
+              157.157
+            ],
+            "bbox_px": [
+              50,
+              154,
+              1450,
+              632
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007059,
+      "stem": "设 $A=(a_{ij})$ 为四阶矩阵，$E$ 为四阶单位矩阵，$A_{ij}$ 为元素 $a_{ij}$ 的代数余子式。已知 $r(A+E)=1$，$r(3E-A)=3$，则 $A_{11}+A_{22}+A_{33}+A_{44}=\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$8$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第15题解析](assets/3b9b2e05b3a39173203264f4d87bc3bbe7a734a7975225765888a003a30e0f1a.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第15题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 15,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 15,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "ef7cde037028b893f4b0c569abcd4caddbaa5f604fe335f7b78c8874c8849c01.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              237.725,
+              360.567,
+              263.835
+            ],
+            "bbox_px": [
+              50,
+              956,
+              1450,
+              1061
+            ]
+          }
+        ],
+        "answer_pages": [
+          40
+        ],
+        "answer_crops": [
+          {
+            "image": "3b9b2e05b3a39173203264f4d87bc3bbe7a734a7975225765888a003a30e0f1a.png",
+            "page": 40,
+            "bbox_pdf_points": [
+              12.433,
+              160.887,
+              360.567,
+              310.336
+            ],
+            "bbox_px": [
+              50,
+              647,
+              1450,
+              1248
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007060,
+      "stem": "设随机事件 $A,B,C$ 两两独立，且 $P(A)=P(C)=\\frac12$，$P(B)=\\frac13$，$P(AB\\mid C)=\\frac14$。则在 $A$ 发生的条件下，$B$ 与 $C$ 恰有一个发生的概率为 $\\underline{\\qquad}$。",
+      "options": [],
+      "answer": "$\\frac{1}{3}$",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第16题解析](assets/95fec2a789127cd14eac3a5bb2dc7fd374cb28586f15773c60f235b1c62574bb.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第16题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 16,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 16,
+        "original_type": "fill",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "c0571f96c513af9fd7bef5869c2943d212b71e89fcb0d056ae5d8433ddd9f5d8.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              267.814,
+              360.567,
+              298.4
+            ],
+            "bbox_px": [
+              50,
+              1077,
+              1450,
+              1200
+            ]
+          }
+        ],
+        "answer_pages": [
+          40
+        ],
+        "answer_crops": [
+          {
+            "image": "95fec2a789127cd14eac3a5bb2dc7fd374cb28586f15773c60f235b1c62574bb.png",
+            "page": 40,
+            "bbox_pdf_points": [
+              12.433,
+              310.336,
+              360.567,
+              478.435
+            ],
+            "bbox_px": [
+              50,
+              1248,
+              1450,
+              1924
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007061,
+      "stem": "设函数 $f(x)$ 在 $x=0$ 处可导，且 $\\lim_{x\\to 0}\\frac{f(x)-x-1}{x}=1$。若实数 $a,b$ 满足\n\n$$\n\\lim_{x\\to 0}\n\\frac{af\\left(\\sqrt{1+2x^2}-1\\right)-bf(\\cos x-1)-1}{x^2}=5,\n$$\n\n求 $a,b$ 的值。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第17题解析（1）](assets/fb9158fbda51e6b9221ae036dcf25586d93ba7dbc4d47d6217c68215a9dbcc85.png)\n\n![2027周洋鑫三套卷·数三·第3套·第17题解析（2）](assets/7935fe452352f94746287e8da6d5525baf698f6a2ea546c2867f291db6c56dbe.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第17题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 17,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 17,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          16
+        ],
+        "source_crops": [
+          {
+            "image": "6012c13956c224c1556bc748fd79dfbab6e3fa2e1918e9ddb7383d5fe339c7f7.png",
+            "page": 16,
+            "bbox_pdf_points": [
+              12.433,
+              315.309,
+              360.567,
+              380.46
+            ],
+            "bbox_px": [
+              50,
+              1268,
+              1450,
+              1530
+            ]
+          }
+        ],
+        "answer_pages": [
+          41,
+          42
+        ],
+        "answer_crops": [
+          {
+            "image": "fb9158fbda51e6b9221ae036dcf25586d93ba7dbc4d47d6217c68215a9dbcc85.png",
+            "page": 41,
+            "bbox_pdf_points": [
+              12.433,
+              68.135,
+              360.567,
+              470.726
+            ],
+            "bbox_px": [
+              50,
+              274,
+              1450,
+              1893
+            ]
+          },
+          {
+            "image": "7935fe452352f94746287e8da6d5525baf698f6a2ea546c2867f291db6c56dbe.png",
+            "page": 42,
+            "bbox_pdf_points": [
+              12.433,
+              41.527,
+              360.567,
+              140.745
+            ],
+            "bbox_px": [
+              50,
+              167,
+              1450,
+              566
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007062,
+      "stem": "设函数 $u_n(x)$ 在 $(-2,+\\infty)$ 上满足\n\n$$\n(x+2)u_n'(x)+u_n(x)=\\frac{2x^{n-1}}{(x+2)^{n+1}},\n\\qquad u_n(0)=0,\n$$\n\n其中 $n$ 为正整数。求函数项级数 $\\sum_{n=1}^{\\infty}u_n(x)$ 的收敛域及和函数。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第18题解析（1）](assets/346ec7261916fd15d8b3dcfa006128bd5b73b5a39313c0f5b316273ebd1bc576.png)\n\n![2027周洋鑫三套卷·数三·第3套·第18题解析（2）](assets/16b09dea249a9653c0c28c0e8ee103b7dfe76497870c72c862765c9de87dece4.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第18题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 18,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 18,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          17
+        ],
+        "source_crops": [
+          {
+            "image": "3748dc097b38a5e2055e542d7ad9b8e2e1c11aa0c07c1a29909e8ac50c82fc5c.png",
+            "page": 17,
+            "bbox_pdf_points": [
+              12.433,
+              36.305,
+              360.567,
+              91.758
+            ],
+            "bbox_px": [
+              50,
+              146,
+              1450,
+              369
+            ]
+          }
+        ],
+        "answer_pages": [
+          42,
+          43
+        ],
+        "answer_crops": [
+          {
+            "image": "346ec7261916fd15d8b3dcfa006128bd5b73b5a39313c0f5b316273ebd1bc576.png",
+            "page": 42,
+            "bbox_pdf_points": [
+              12.433,
+              145.221,
+              360.567,
+              486.889
+            ],
+            "bbox_px": [
+              50,
+              584,
+              1450,
+              1958
+            ]
+          },
+          {
+            "image": "16b09dea249a9653c0c28c0e8ee103b7dfe76497870c72c862765c9de87dece4.png",
+            "page": 43,
+            "bbox_pdf_points": [
+              12.433,
+              42.771,
+              360.567,
+              133.783
+            ],
+            "bbox_px": [
+              50,
+              172,
+              1450,
+              538
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007063,
+      "stem": "设 $D=\\{(x,y)\\mid x\\ge 0,\\ y\\ge 0,\\ x^2+y^2\\le 4,\\ x+y\\ge 2\\}$，计算\n\n$$\nI=\\iint_D\\frac{(1+x^2+y^2)\\sin x\\cos y}{(x^2+y^2)^{3/2}\\sin(x+y)}\\,\\mathrm{d}x\\,\\mathrm{d}y.\n$$",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第19题解析](assets/f8d1a96973a559aad67974d9002a831357f75d456e99f1ed26faa9eb3e73e664.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第19题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 19,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 19,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          17
+        ],
+        "source_crops": [
+          {
+            "image": "1da2796346e714d8f9dee912c785ba8e64e95936156318e8a851212f7bdd0db5.png",
+            "page": 17,
+            "bbox_pdf_points": [
+              12.433,
+              182.273,
+              360.567,
+              235.985
+            ],
+            "bbox_px": [
+              50,
+              733,
+              1450,
+              949
+            ]
+          }
+        ],
+        "answer_pages": [
+          43
+        ],
+        "answer_crops": [
+          {
+            "image": "f8d1a96973a559aad67974d9002a831357f75d456e99f1ed26faa9eb3e73e664.png",
+            "page": 43,
+            "bbox_pdf_points": [
+              12.433,
+              139.502,
+              360.567,
+              445.113
+            ],
+            "bbox_px": [
+              50,
+              561,
+              1450,
+              1790
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007064,
+      "stem": "设平面有界区域 $D=\\{(x,y)\\mid x\\ge 0,\\ y\\ge 0,\\ x+y\\le 3\\}$。求实数 $k$ 的取值范围，使得对任意 $(x,y)\\in D$，均有\n\n$$\n(k-1)e^{x+y}\\le x^2+4xy+y^2\\le 3ke^{x+y}.\n$$",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第20题解析（1）](assets/7b23402e9449e8d5c8fd442a6395c22e813655d619177e46e6ff091d57bd3d08.png)\n\n![2027周洋鑫三套卷·数三·第3套·第20题解析（2）](assets/9e9f3e3f76bc720fa756fadf5cd507d30b33e98bd271f8fc669c9a32e6e2a799.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第20题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 20,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 20,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          17
+        ],
+        "source_crops": [
+          {
+            "image": "db1e0165937452b6dfa7d4ed89aaa4e4cc8e5b254427968251a0d59cb0690a20.png",
+            "page": 17,
+            "bbox_pdf_points": [
+              12.433,
+              324.51,
+              360.567,
+              362.307
+            ],
+            "bbox_px": [
+              50,
+              1305,
+              1450,
+              1457
+            ]
+          }
+        ],
+        "answer_pages": [
+          43,
+          44
+        ],
+        "answer_crops": [
+          {
+            "image": "7b23402e9449e8d5c8fd442a6395c22e813655d619177e46e6ff091d57bd3d08.png",
+            "page": 43,
+            "bbox_pdf_points": [
+              12.433,
+              450.584,
+              360.567,
+              484.9
+            ],
+            "bbox_px": [
+              50,
+              1812,
+              1450,
+              1950
+            ]
+          },
+          {
+            "image": "9e9f3e3f76bc720fa756fadf5cd507d30b33e98bd271f8fc669c9a32e6e2a799.png",
+            "page": 44,
+            "bbox_pdf_points": [
+              12.433,
+              42.771,
+              360.567,
+              396.623
+            ],
+            "bbox_px": [
+              50,
+              172,
+              1450,
+              1595
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007065,
+      "stem": "设二次型 $f(x_1,x_2,x_3)=x_1^2+2x_1x_2+2x_2^2+2x_2x_3+tx_3^2$。已知对任意 $\\mathbf{x}=(x_1,x_2,x_3)^{\\mathrm T}$，均有 $f(\\mathbf{x})\\ge 0$，且存在非零向量 $\\mathbf{x}$，使 $f(\\mathbf{x})=0$。\n\n（1）求 $t$ 的值。\n\n（2）记二次型 $f$ 的矩阵为 $A$。求一个可逆线性变换 $\\mathbf{x}=P\\mathbf{y}$，将 $f$ 化为二次型\n\n$$\ng(y_1,y_2,y_3)=y_1^2+2y_2^2+2y_3^2+2y_1y_2+2y_1y_3.\n$$",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第21题解析（1）](assets/2ba3e542e6f52278f933dec03a426c9068d2b2bf720275e0b3b6a0666bb0af36.png)\n\n![2027周洋鑫三套卷·数三·第3套·第21题解析（2）](assets/6de084598c2cd7224e9d6d08f107f2c0765d71745b0e111c6521fe25995b9db6.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第21题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 21,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 21,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          18
+        ],
+        "source_crops": [
+          {
+            "image": "54be0ed15cb093afe85074a645df6c701e7729e49eb672776d01900c174b997c.png",
+            "page": 18,
+            "bbox_pdf_points": [
+              12.433,
+              39.041,
+              360.567,
+              108.916
+            ],
+            "bbox_px": [
+              50,
+              157,
+              1450,
+              438
+            ]
+          }
+        ],
+        "answer_pages": [
+          44,
+          45
+        ],
+        "answer_crops": [
+          {
+            "image": "2ba3e542e6f52278f933dec03a426c9068d2b2bf720275e0b3b6a0666bb0af36.png",
+            "page": 44,
+            "bbox_pdf_points": [
+              12.433,
+              402.84,
+              360.567,
+              484.9
+            ],
+            "bbox_px": [
+              50,
+              1620,
+              1450,
+              1950
+            ]
+          },
+          {
+            "image": "6de084598c2cd7224e9d6d08f107f2c0765d71745b0e111c6521fe25995b9db6.png",
+            "page": 45,
+            "bbox_pdf_points": [
+              12.433,
+              45.257,
+              360.567,
+              360.069
+            ],
+            "bbox_px": [
+              50,
+              182,
+              1450,
+              1448
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 99007066,
+      "stem": "对两只元件同时进行寿命试验，设它们的寿命 $X,Y$ 相互独立，且均服从参数为 $\\lambda$ 的指数分布，其概率密度为\n\n$$\nf(x;\\lambda)=\\begin{cases}\n\\lambda e^{-\\lambda x}, & x>0,\\\\\n0, & \\text{其他},\n\\end{cases}\n$$\n\n其中 $\\lambda>0$ 为未知参数。记 $Z=|X-Y|$ 为两只元件失效的时间间隔。\n\n（1）求 $Z$ 的概率密度。\n\n（2）将上述试验独立重复 8 次，得到 $Z$ 的观测值为 $1,2,1,3,2,4,1,2$，求参数 $\\lambda$ 的矩估计值和最大似然估计值。",
+      "options": [],
+      "answer": "答案与步骤见原书解析。",
+      "explanation": "![2027周洋鑫三套卷·数三·第3套·第22题解析（1）](assets/bfdcf6f8c433f8a3c650f58c5eb1a677c9d38aa75418b0db0b7f61ee51bb2574.png)\n\n![2027周洋鑫三套卷·数三·第3套·第22题解析（2）](assets/1e05066e6af9e1597e657707d65bdd3b893eeadb8fc9b0386bfab86fa8ee4582.png)",
+      "source": "2027周洋鑫三套卷·数三·第3套·第22题",
+      "type": "subjective",
+      "is_core": false,
+      "category_id": 9900703,
+      "category_ids": [
+        9900703
+      ],
+      "category_path": "模拟卷 / 数三 / 周洋鑫三套卷（2027·含解析） / 第3套",
+      "serial": 22,
+      "correct_labels": [],
+      "pdf_origin": {
+        "bank": "zhou-yangxin-2027-math3",
+        "paper": 3,
+        "number": 22,
+        "original_type": "essay",
+        "sha256": "de4a4cb7712a31c33f06a6f7e0b12f20cc0b8fa67359a9c9705d3377dd683718",
+        "answer_sha256": "c67aca3617bc5a15a17f39b8a40faa6ca1e0c1c9a8c756dd00edddbbf707dcce",
+        "source_pages": [
+          18
+        ],
+        "source_crops": [
+          {
+            "image": "7d609e4b7f468a292a15a4d3189eec22bcfa7e9320b45be55d1ac7fa108ac24c.png",
+            "page": 18,
+            "bbox_pdf_points": [
+              12.433,
+              219.821,
+              360.567,
+              324.759
+            ],
+            "bbox_px": [
+              50,
+              884,
+              1450,
+              1306
+            ]
+          }
+        ],
+        "answer_pages": [
+          45,
+          46
+        ],
+        "answer_crops": [
+          {
+            "image": "bfdcf6f8c433f8a3c650f58c5eb1a677c9d38aa75418b0db0b7f61ee51bb2574.png",
+            "page": 45,
+            "bbox_pdf_points": [
+              12.433,
+              364.545,
+              360.567,
+              490.868
+            ],
+            "bbox_px": [
+              50,
+              1466,
+              1450,
+              1974
+            ]
+          },
+          {
+            "image": "1e05066e6af9e1597e657707d65bdd3b893eeadb8fc9b0386bfab86fa8ee4582.png",
+            "page": 46,
+            "bbox_pdf_points": [
+              12.433,
+              41.527,
+              360.567,
+              381.206
+            ],
+            "bbox_px": [
+              50,
+              167,
+              1450,
+              1533
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
