@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=181").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=183").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -1945,6 +1945,7 @@ class UIRenderer {
             </div>
         `;
 
+        const listEl = document.getElementById('review-list');
         const ids = this.reviewTabIds(tab, progress, favorites)
             .sort((a, b) => new Date((progress[b] && progress[b].updated_at) || 0) - new Date((progress[a] && progress[a].updated_at) || 0));
 
@@ -1955,12 +1956,12 @@ class UIRenderer {
         })));
         const items = loaded.filter(x => x.question);
 
+        if (!listEl?.isConnected || AppState.currentView !== 'review' || AppState.reviewTab !== tab) return;
+
         // 计数与列表实际条数保持一致
         const badgeEl = document.getElementById(`review-count-${tab}`);
         if (badgeEl) badgeEl.textContent = String(items.length);
 
-        const listEl = document.getElementById('review-list');
-        if (!listEl) return;
 
         if (items.length === 0) {
             const emptyCopy = {
@@ -1995,10 +1996,15 @@ class UIRenderer {
                             ${tags.join('')}
                         </div>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="App.openQuestionFromList('${id}')">继续</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-review-open="${this.questionAttribute(id)}">继续</button>
                 </div>
             `;
         }).join('');
+        const questions = items.map(item => item.question);
+        listEl.addEventListener('click', event => {
+            const id = event.target.closest('[data-review-open]')?.dataset.reviewOpen;
+            if (id != null) void App.openQuestionFromList(id, questions);
+        });
     }
 
     // ---- 笔记页 ----
@@ -3962,8 +3968,10 @@ class App {
     }
 
     // 从复习/笔记列表进入单题（不覆盖“继续学习”的章节位置）
-    static async openQuestionFromList(id) {
-        const question = await DataService.getQuestion(id);
+    static async openQuestionFromList(id, reviewQuestions) {
+        const question = reviewQuestions
+            ? reviewQuestions.find(item => String(item.id) === String(id))
+            : await DataService.getQuestion(id);
         if (!question) {
             alert('未找到该题目，题库可能已更新');
             return;
@@ -3972,10 +3980,13 @@ class App {
         if (AppState.questionReturn) AppState.globalSearchReturn = null;
         AppState.currentCategory = null;
         AppState.currentChapter = null;
-        AppState.questions = [question];
-        AppState.currentQuestionIndex = 0;
+        AppState.questions = reviewQuestions ?? [question];
+        AppState.questionMode = 'single';
+        AppState.questionOffset = 0;
+        AppState.chapterQuestionCount = AppState.questions.length;
+        AppState.temporaryQuestionView = true;
         AppState.currentView = 'question';
-        await UIRenderer.renderQuestion(0);
+        await UIRenderer.renderQuestion(AppState.questions.indexOf(question));
         this.recordVisit(question.id);
     }
 
