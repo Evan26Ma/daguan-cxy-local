@@ -156,3 +156,33 @@ test('返回导航兼容连续做题和手机；保存失败留在原题，侧�
   assert.equal(await page.getByRole('button', { name: '返回历史', exact: true }).count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test('易错题从列表选中的位置开始，固定顺序且支持键盘和首尾限制', { timeout: 60000 }, async t => {
+  const { page, errors } = await fixture(t, 3);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  const rows = page.locator('.review-item [data-review-open]');
+  await page.waitForFunction(() => document.querySelectorAll('.review-item [data-review-open]').length === 3);
+  const order = await rows.evaluateAll(items => items.map(item => item.dataset.reviewOpen));
+  await openQuestion(page, rows.nth(1));
+  const active = async id => page.waitForFunction(id => document.querySelector('.question-wrapper')?.dataset.questionId === id, id);
+  const previous = page.locator('.question-footer [data-shortcut-hint="up"]');
+  const next = page.locator('.question-footer [data-shortcut-hint="down"]');
+  await active(order[1]);
+  await page.locator('.question-mistake-toggle').click();
+  await next.click();
+  await active(order[2]);
+  await page.keyboard.press('ArrowUp');
+  await active(order[1]);
+  await previous.click();
+  await active(order[0]);
+  assert.equal(await previous.isDisabled(), true);
+  await next.click();
+  await active(order[1]);
+  await next.click();
+  await active(order[2]);
+  assert.equal(await next.isDisabled(), true);
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await page.waitForFunction(id => ![...document.querySelectorAll('.review-item [data-review-open]')].some(item => item.dataset.reviewOpen === id), order[1]);
+  assert.deepEqual(errors, []);
+});
