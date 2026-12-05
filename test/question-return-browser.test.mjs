@@ -186,3 +186,57 @@ test('易错题从列表选中的位置开始，固定顺序且支持键盘和�
   await page.waitForFunction(id => ![...document.querySelectorAll('.review-item [data-review-open]')].some(item => item.dataset.reviewOpen === id), order[1]);
   assert.deepEqual(errors, []);
 });
+
+test('易错题重练五档反馈可更改，显示在列表并从服务端恢复', { timeout: 60000 }, async t => {
+  const { base, page, errors } = await fixture(t, 3);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  const rows = page.locator('.review-item [data-review-open]');
+  const id = await rows.first().getAttribute('data-review-open');
+  const row = page.locator(`[data-review-open="${id}"]`);
+  await openQuestion(page, row);
+  const feedback = page.getByRole('group', { name: '这题掌握得怎么样？' });
+  const buttons = feedback.getByRole('button');
+  assert.deepEqual(await buttons.allTextContents(), ['完全不会', '基本不会', '部分会', '基本会', '完全会']);
+  assert.equal(await feedback.locator('[aria-pressed="true"]').count(), 0);
+  await feedback.getByRole('button', { name: '完全不会', exact: true }).click();
+  assert.equal(await feedback.getByRole('status').textContent(), '已标记 · 完全不会');
+  await feedback.getByRole('button', { name: '完全会', exact: true }).click();
+  assert.equal(await feedback.locator('[aria-pressed="true"]').textContent(), '完全会');
+  const originalMastery = await page.evaluate(id => StorageService.getProgress().progress[id].mastery, id);
+  await page.locator('.question-footer [data-shortcut-hint="down"]').click();
+  await page.waitForFunction(id => document.querySelector('.question-wrapper')?.dataset.questionId !== id && !!document.querySelector('.mistake-review-feedback'), id);
+  assert.equal(await feedback.locator('[aria-pressed="true"]').count(), 0);
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await page.locator('.review-item').filter({ has: row }).getByText('重练 · 完全会', { exact: true }).waitFor();
+  await page.waitForFunction(async id => {
+    const state = await fetch('./api/state', { cache: 'no-store' }).then(response => response.json());
+    return state.progress[id]?.mistake_review_rating === 5;
+  }, id);
+  const snapshot = await fetch(base + '/api/state').then(response => response.json());
+  assert.equal(snapshot.progress[id].error_prone, true);
+  const normalizeMastery = mastery => mastery === 'learning' ? 'needs_practice' : mastery;
+  assert.equal(normalizeMastery(snapshot.progress[id].mastery), normalizeMastery(originalMastery));
+
+  const patchRating = (rating, ratedAt) => fetch(base + '/api/state/questions/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json', 'If-Match': String(snapshot.revision) },
+    body: JSON.stringify({ mistake_review_rating: rating, mistake_review_rated_at: ratedAt }),
+  });
+  assert.equal((await patchRating(6, snapshot.progress[id].mistake_review_rated_at)).status, 400);
+  const stale = await patchRating(2, '2000-01-01T00:00:00.000Z');
+  assert.equal(stale.status, 200);
+  assert.equal((await stale.json()).state.progress[id].mistake_review_rating, 5);
+
+  await page.evaluate(() => { localStorage.removeItem('daguan_local_progress_v1'); });
+  await page.reload();
+  await page.waitForFunction(() => window.StateSync?.hydrated && !!document.querySelector('.subject-grid'));
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  await openQuestion(page, row);
+  assert.equal(await feedback.locator('[aria-pressed="true"]').textContent(), '完全会');
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await page.getByRole('tab', { name: /收藏/ }).click();
+  await openQuestion(page, row);
+  assert.equal(await feedback.count(), 0);
+  assert.deepEqual(errors, []);
+});

@@ -2,7 +2,7 @@
   "use strict";
 
   if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=183").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=185").catch(() => {});
   }
 
   const DATA = "./data";

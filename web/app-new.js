@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=183").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=185").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -80,6 +80,7 @@ const AppState = {
 };
 
 const SHORTCUT_STORAGE_KEY = 'daguan_focus_shortcuts_v1';
+const MISTAKE_REVIEW_LEVELS = Object.freeze(['完全不会', '基本不会', '部分会', '基本会', '完全会']);
 const SHORTCUT_DEFAULTS = Object.freeze({ focus: 'F6', up: 'ArrowUp', down: 'ArrowDown', answer: ' ', mastery1: '1', mastery2: '2', mastery3: '3', error: 'e', favorite: 'f', ai: 'a', note: 'n', copy: 'c', help: '?', escape: 'Escape' });
 const SHORTCUT_LABELS = Object.freeze({ focus: '沉浸阅读', up: '上一题', down: '下一题', answer: '显示 / 隐藏答案', mastery1: '标记未开始', mastery2: '标记学习中', mastery3: '标记已掌握', error: '切换易错', favorite: '切换收藏', ai: '打开 AI 解答', note: '打开题目批注', copy: '复制本题 Markdown', help: '显示快捷键帮助', escape: '关闭面板' });
 const RESERVED_SHORTCUTS = new Set(['/', 'g']);
@@ -1296,7 +1297,10 @@ class UIRenderer {
         const progress = StorageService.getProgress();
         const isFav = StorageService.isFavorite(question.id);
         const isMistake = StorageService.isMistake(question.id);
-        const mastery = progress.progress[String(question.id)]?.mastery || 'not_started';
+        const progressEntry = progress.progress[String(question.id)];
+        const mastery = progressEntry?.mastery || 'not_started';
+        const mistakeReview = AppState.questionReturn?.view === 'review' && AppState.questionReturn.reviewTab === 'mistakes'
+            && PreviewAccess.privateAllowed(false);
         const annotation = StorageService.getAnnotation(question.id);
 
         main.innerHTML = `
@@ -1355,6 +1359,7 @@ class UIRenderer {
                             ${this.renderQuestionContent(question, {
                                 statusControls: this.renderQuestionStatusControls(question.id, mastery, isMistake)
                             })}
+                            ${mistakeReview ? this.renderMistakeReviewFeedback(progressEntry?.mistake_review_rating) : ''}
                         </div>
                     </div>
 
@@ -1383,6 +1388,25 @@ class UIRenderer {
             </div>
         `;
 
+        const feedback = main.querySelector('.mistake-review-feedback');
+        feedback?.addEventListener('click', event => {
+            const button = event.target.closest('[data-mistake-rating]');
+            if (!button) return;
+            const rating = Number(button.dataset.mistakeRating);
+            const status = feedback.querySelector('[role="status"]');
+            try {
+                const patch = StorageService.setMistakeReviewRating(question.id, rating);
+                StateSync.queueQuestion(question.id, patch);
+                for (const option of feedback.querySelectorAll('[data-mistake-rating]')) {
+                    const selected = option === button;
+                    option.classList.toggle('active', selected);
+                    option.setAttribute('aria-pressed', String(selected));
+                }
+                status.textContent = `已标记 · ${MISTAKE_REVIEW_LEVELS[rating - 1]}`;
+            } catch {
+                status.textContent = '保存失败，请重试';
+            }
+        });
         this.bindChapterPickerTriggers();
         App.refreshShortcutHints(main);
         this.renderKaTeX();
@@ -1549,6 +1573,21 @@ class UIRenderer {
             const globalIndex = start + Math.max(0, localIndex);
             document.getElementById(`multi-question-${globalIndex}`)?.scrollIntoView({ block: 'start' });
         }
+    }
+
+    static renderMistakeReviewFeedback(rating) {
+        const lastRating = Number.isInteger(rating) ? MISTAKE_REVIEW_LEVELS[rating - 1] : '';
+        return `<fieldset class="mistake-review-feedback">
+            <legend>这题掌握得怎么样？</legend>
+            <div class="mistake-review-options">
+                ${MISTAKE_REVIEW_LEVELS.map((label, index) => {
+                    const value = index + 1;
+                    const selected = rating === value;
+                    return `<button type="button" class="mastery-btn${selected ? ' active' : ''}" data-mistake-rating="${value}" aria-pressed="${selected}">${label}</button>`;
+                }).join('')}
+            </div>
+            <div role="status" class="mistake-review-status">${lastRating ? `最近标记 · ${lastRating}` : ''}</div>
+        </fieldset>`;
     }
 
     static renderQuestionStatusBadges(mastery, mistake) {
@@ -1983,6 +2022,9 @@ class UIRenderer {
         listEl.innerHTML = items.map(({ id, question, entry }) => {
             const tags = [];
             if (entry.error_prone === true) tags.push('<span class="status-tag tag-mistake">易错</span>');
+            const reviewRating = entry.mistake_review_rating;
+            const ratingLabel = Number.isInteger(reviewRating) ? MISTAKE_REVIEW_LEVELS[reviewRating - 1] : '';
+            if (tab === 'mistakes' && ratingLabel) tags.push(`<span class="status-tag tag-learning">重练 · ${ratingLabel}</span>`);
             if (StorageService.isFavorite(id)) tags.push('<span class="status-tag tag-favorite">收藏</span>');
             if (entry.mastery) {
                 tags.push(`<span class="status-tag ${entry.mastery === 'mastered' ? 'tag-mastered' : 'tag-learning'}">${escapeHtml(this.masteryLabel(entry.mastery))}</span>`);

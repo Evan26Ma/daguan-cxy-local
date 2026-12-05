@@ -493,6 +493,18 @@ async function route(req, res) {
       if (incoming.last_practiced_at != null) entry.last_practiced_at = incoming.last_practiced_at;
       if (incoming.error_prone != null) { entry.error_prone = incoming.error_prone === true; entry.error_prone_updated_at = at; }
       if (incoming.favorite != null || incoming.is_favorite != null) { entry.favorite = incoming.favorite ?? incoming.is_favorite === true; entry.favorite_updated_at = at; }
+      if (Object.hasOwn(incoming, "mistake_review_rating")) {
+        const rating = incoming.mistake_review_rating;
+        const ratedAt = typeof incoming.mistake_review_rated_at === "string" ? Date.parse(incoming.mistake_review_rated_at) : NaN;
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !Number.isFinite(ratedAt)) {
+          throw Object.assign(new Error("错题重练评价无效"), { status: 400 });
+        }
+        const previousRatingAt = Date.parse(entry.mistake_review_rated_at);
+        if (!Number.isFinite(previousRatingAt) || ratedAt >= previousRatingAt) {
+          entry.mistake_review_rating = rating;
+          entry.mistake_review_rated_at = new Date(ratedAt).toISOString();
+        }
+      }
       entry.updated_at = at;
       progress[questionId] = entry;
       const favorites = new Set(current.favorites || []);
