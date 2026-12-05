@@ -157,3 +157,103 @@ test('返回导航兼容连续做题和手机；保存失败留在原题，侧�
   assert.equal(await page.getByRole('button', { name: '返回历史', exact: true }).count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test('易错题从列表选中的位置开始，固定顺序且支持键盘和首尾限制', { timeout: 60000 }, async t => {
+  const { page, errors } = await fixture(t, 34);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  const rows = page.locator('.review-item [data-retest-open]');
+  await page.waitForFunction(() => document.querySelectorAll('.review-item [data-retest-open]').length === 32);
+  const order = await rows.evaluateAll(items => {
+    const ids = items.map(item => item.dataset.retestOpen);
+    items[1].click();
+    return ids;
+  });
+  const active = async id => page.waitForFunction(id => document.querySelector('.question-wrapper')?.dataset.questionId === id, id);
+  const previous = page.locator('.question-footer [data-shortcut-hint="up"]');
+  const next = page.locator('.question-footer [data-shortcut-hint="down"]');
+  await active(order[1]);
+  await page.locator('.question-mistake-toggle').click();
+  await next.click();
+  await active(order[2]);
+  await page.keyboard.press('ArrowUp');
+  await active(order[1]);
+  await previous.click();
+  await active(order[0]);
+  assert.equal(await previous.isDisabled(), true);
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await rows.nth(31).waitFor();
+  const tail = await rows.nth(31).evaluate(item => {
+    item.click();
+    return item.dataset.retestOpen;
+  });
+  await active(tail);
+  const finalId = await page.evaluate(() => String(AppState.questions.at(-1).id));
+  await next.click();
+  await active(finalId);
+  assert.equal(await next.isDisabled(), true);
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await page.waitForFunction(id => ![...document.querySelectorAll('.review-item [data-retest-open]')].some(item => item.dataset.retestOpen === id), order[1]);
+  assert.deepEqual(errors, []);
+});
+
+test('待复测和复测计划遵循排序，翻题跳过拉黑项，已完成评价仍是单题', { timeout: 60000 }, async t => {
+  const { base, page, ids, errors } = await fixture(t, 6);
+  const day = offset => new Date(Date.now() + offset * 86400000 + 8 * 3600000).toISOString().slice(0, 10);
+  const state = await fetch(base + '/api/state').then(response => response.json());
+  const entries = Object.fromEntries(ids.map((id, index) => [id, {
+    phase: 'not_known', dueDay: day(index < 3 ? -2 : 2), count: index,
+    lastReviewedDay: index === 0 ? day(0) : null
+  }]));
+  for (const id of ids.slice(0, 3)) state.progress[id].mastery = 'mastered';
+  const seed = await fetch(base + '/api/state', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...state, retest: { confirmationDays: 1, entries } })
+  });
+  assert.equal(seed.status, 200);
+  await page.reload();
+  await page.waitForFunction(() => window.StateSync?.hydrated && !!document.querySelector('.subject-grid'));
+
+  const next = page.locator('.question-footer [data-shortcut-hint="down"]');
+  const previous = page.locator('.question-footer [data-shortcut-hint="up"]');
+  const active = id => page.waitForFunction(id => document.querySelector('.question-wrapper')?.dataset.questionId === id, id);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: '收藏', exact: true }).click();
+  await page.locator('[data-favorite-mastery]').selectOption('mastered');
+  await page.waitForFunction(() => document.querySelectorAll('.review-list [data-retest-open]').length === 3);
+  const favorites = page.locator('.review-list [data-retest-open]');
+  const favoriteOrder = await favorites.evaluateAll(items => items.map(item => item.dataset.retestOpen));
+  const scrollTop = await openQuestion(page, favorites.nth(1));
+  await active(favoriteOrder[1]);
+  await next.click();
+  await active(favoriteOrder[2]);
+  assert.equal(await next.isDisabled(), true);
+  await returnTo(page, '返回收藏', 'review', scrollTop);
+  assert.equal(await page.locator('[data-favorite-mastery]').inputValue(), 'mastered');
+
+  for (const [label, order] of [['待复测', ids.slice(0, 3).reverse()], ['复测计划', ids.slice(3).reverse()]]) {
+    await enterView(page, 'review');
+    await page.getByRole('tab', { name: label, exact: true }).click();
+    await page.locator('[data-retest-sort]').selectOption('count');
+    const rows = page.locator('.review-list [data-retest-open]').filter({ hasText: '打开题目' });
+    await page.waitForFunction(id => document.querySelector('.review-list [data-retest-open]')?.dataset.retestOpen === id, order[0]);
+    const scrollTop = await openQuestion(page, rows.nth(1));
+    await active(order[1]);
+    await next.click();
+    await active(order[2]);
+    assert.equal(await next.isDisabled(), true);
+    await page.evaluate(id => App.toggleBlocked(id), order[1]);
+    await previous.click();
+    await active(order[0]);
+    assert.equal(await previous.isDisabled(), true);
+    await returnTo(page, '返回' + label, 'review', scrollTop);
+    assert.equal(await page.locator('[data-retest-sort]').inputValue(), 'count');
+  }
+  await page.getByRole('tab', { name: '待复测', exact: true }).click();
+  await page.locator('.retest-completed summary').click();
+  await openQuestion(page, page.getByRole('button', { name: '修改评价', exact: true }));
+  await active(ids[0]);
+  assert.equal(await next.isDisabled(), true);
+  assert.equal(await previous.isDisabled(), true);
+  assert.deepEqual(errors, []);
+});

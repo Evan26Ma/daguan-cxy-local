@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=182").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=184").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -1386,7 +1386,7 @@ class UIRenderer {
                         <div class="footer-nav">
                             <button class="btn btn-secondary" data-shortcut-hint="up"
                                 onclick="App.previousQuestion()"
-                                ${questionIndex === 0 && !App.adjacentQuestionSections(-1).length ? 'disabled' : ''}>
+                                ${!App.hasQuestionStep(-1) && !App.adjacentQuestionSections(-1).length ? 'disabled' : ''}>
                                 上一题
                             </button>
                             <button class="btn btn-secondary" id="show-answer-btn" data-shortcut-hint="answer"
@@ -1395,7 +1395,7 @@ class UIRenderer {
                             </button>
                             <button class="btn btn-secondary" data-shortcut-hint="down"
                                 onclick="App.nextQuestion()"
-                                ${questionIndex === AppState.questions.length - 1 && !App.adjacentQuestionSections(1).length && !AppState.currentChapter ? 'disabled' : ''}>
+                                ${!App.hasQuestionStep(1) && (!AppState.currentChapter || AppState.temporaryQuestionView) ? 'disabled' : ''}>
                                 下一题
                             </button>
                         </div>
@@ -2618,7 +2618,7 @@ function getRetestView() {
         titleForQuestion: question => UIRenderer.plainSummary(question.stem || question.question || ''),
         privateAllowed: () => PreviewAccess.privateAllowed(false),
         openQuestion: id => App.openQuestionFromList(id),
-        openQueue: (ids, title) => App.openStudyQueue(ids, { title, returnLabel: AppState.currentView === 'home' ? '首页' : undefined }),
+        openQueue: (ids, title, startId) => App.openStudyQueue(ids, { title, startId, requireStart: startId != null }),
         saveAsList: ids => App.openPersonalListDraft({ questionIds: ids }),
         printQuestions: (ids, title) => App.openPrintOptions(ids, title),
         selectTab: tab => App.showReview(tab),
@@ -4135,11 +4135,15 @@ class App {
         return this.navigate('review');
     }
 
-    static async openStudyQueue(ids, { title = '专项练习', startId, returnLabel } = {}) {
+    static async openStudyQueue(ids, { title = '专项练习', startId, returnLabel, requireStart = false } = {}) {
+        const source = requireStart ? document.getElementById('retest-panel') : null;
         if (AppState.currentView === 'question' && !await this.ensureSavedBeforeLeavingQuestion()) return false;
         const progress = StorageService.getProgress().progress;
         const available = [...new Set(ids.map(String))].filter(id => progress[id]?.blocked !== true);
         const questions = (await Promise.all(available.map(id => DataService.getQuestion(id).catch(() => null)))).filter(Boolean);
+        if (source && !source.isConnected) return false;
+        const selected = questions.findIndex(question => String(question.id) === String(startId));
+        if (requireStart && selected < 0) { toast('这道题暂时无法练习'); return false; }
         if (!questions.length) { toast('没有可练习的题目'); return false; }
         if (AppState.currentView !== 'question') AppState.questionReturn = this.captureQuestionOrigin(returnLabel);
         if (AppState.questionReturn) AppState.globalSearchReturn = null;
@@ -4151,7 +4155,8 @@ class App {
         AppState.questionOffset = 0;
         AppState.questionMode = 'single';
         AppState.currentView = 'question';
-        const index = Math.max(0, questions.findIndex(question => String(question.id) === String(startId)));
+        AppState.temporaryQuestionView = true;
+        const index = Math.max(0, selected);
         await UIRenderer.renderQuestion(index);
         this.recordVisit(questions[index].id);
         return true;
@@ -5316,17 +5321,26 @@ ${items}
         return delta > 0 ? sections.slice(index + 1) : sections.slice(0, index).reverse();
     }
 
+    static questionStepIndex(queue, index, delta) {
+        const progress = StorageService.getProgress().progress;
+        for (let target = index + delta; target >= 0 && target < queue.length; target += delta) {
+            if (progress[String(queue[target].id)]?.blocked !== true) return target;
+        }
+        return -1;
+    }
+
+    static hasQuestionStep(delta) {
+        return this.questionStepIndex(AppState.questions, AppState.currentQuestionIndex, delta) >= 0;
+    }
+
     static async stepQuestion(delta) {
         if (AppState.questionStepping || !AppState.questions.length) return;
         AppState.questionStepping = true;
         try {
             const index = AppState.currentQuestionIndex + (AppState.questionMode === 'multi' ? AppState.questionOffset : 0);
-            const count = AppState.questionMode === 'multi' ? DataService.chapterEntries(AppState.currentChapter).length : AppState.questions.length;
             const queue = AppState.questionMode === 'multi' ? DataService.chapterEntries(AppState.currentChapter) : AppState.questions;
-            const progress = StorageService.getProgress().progress;
-            let target = index + delta;
-            while (target >= 0 && target < count && progress[String(queue[target]?.id)]?.blocked === true) target += delta;
-            if (target >= 0 && target < count) {
+            const target = this.questionStepIndex(queue, index, delta);
+            if (target >= 0) {
                 if (AppState.questionMode === 'multi') return await this.goToChapterQuestion(target);
                 if (!await this.ensureSavedBeforeLeavingQuestion()) return;
                 AppState.temporaryQuestionView = false;
