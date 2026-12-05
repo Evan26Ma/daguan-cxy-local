@@ -133,7 +133,12 @@
       if (completedOpen && pane.querySelector(".retest-completed")) pane.querySelector(".retest-completed").open = true;
       pane.querySelector("[data-retest-sort]")?.addEventListener("change", event => { sort = event.target.value; rowLimit = ROW_BATCH; void renderRows(pane); });
       pane.querySelector("[data-favorite-mastery]")?.addEventListener("change", event => { favoriteMastery = event.target.value; rowLimit = ROW_BATCH; void renderRows(pane); });
-      pane.querySelector("[data-retest-start]")?.addEventListener("click", () => openQueue(rows.map(row => row.id), tab === "due" ? "连续复测" : TABS[tab]));
+      const queueIds = rows.map(row => row.id);
+      pane.querySelector(".review-list").addEventListener("click", event => {
+        const id = event.target.closest("[data-retest-open]")?.dataset.retestOpen;
+        if (id != null) void openQueue(queueIds, TABS[tab], id);
+      });
+      pane.querySelector("[data-retest-start]")?.addEventListener("click", () => openQueue(queueIds, tab === "due" ? "连续复测" : TABS[tab]));
       pane.querySelector("[data-retest-save]")?.addEventListener("click", () => saveAsList(rows.map(row => row.id)));
       pane.querySelector("[data-retest-print]")?.addEventListener("click", () => printQuestions(rows.map(row => row.id), TABS[tab]));
       pane.querySelector("[data-retest-more]")?.addEventListener("click", () => { rowLimit += ROW_BATCH; void renderRows(pane); });
@@ -186,7 +191,10 @@
       pane.addEventListener("click", async event => {
         const button = event.target.closest("button");
         const { retestOpen, retestUndo, retestRemove } = button?.dataset || {};
-        if (retestOpen) { await openQuestion(retestOpen); return; }
+        if (retestOpen && (tab === "map" || button.closest(".retest-completed"))) {
+          await openQuestion(retestOpen);
+          return;
+        }
         if (!retestUndo && !retestRemove) return;
         button.disabled = true;
         try { await changeSchedule(retestUndo || retestRemove, retestUndo ? "undo" : "remove"); refresh(); }
