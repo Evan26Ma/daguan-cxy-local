@@ -1597,6 +1597,40 @@ select:focus-visible {
     color: var(--brand-text-on-white);
 }
 
+.mistake-review-feedback {
+    min-inline-size: 0;
+    margin: var(--spacing-xl) 0 0;
+    padding: var(--spacing-m) var(--spacing-l);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-button);
+    color: var(--text-primary);
+}
+
+.mistake-review-feedback legend {
+    padding-inline: var(--spacing-s);
+    font-weight: 600;
+}
+
+.mistake-review-options {
+    display: flex;
+    gap: var(--spacing-s);
+    flex-wrap: wrap;
+}
+
+.mistake-review-options .mastery-btn {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.mistake-review-status {
+    color: var(--text-secondary);
+    font-size: .875em;
+}
+
+.mistake-review-status:not(:empty) {
+    margin-top: var(--spacing-s);
+}
+
 /* 图片题 */
 .question-image {
     margin: var(--spacing-l) 0;

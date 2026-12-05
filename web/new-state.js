@@ -133,6 +133,17 @@ class StorageService {
         return entry.error_prone;
     }
 
+    static setMistakeReviewRating(qid, rating) {
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new RangeError('错题重练等级无效');
+        const { data, entry } = this._entry(qid);
+        const patch = {
+            mistake_review_rating: rating,
+            mistake_review_rated_at: new Date().toISOString(),
+        };
+        this._write(data, qid, { ...entry, ...patch });
+        return patch;
+    }
+
     static toggleMastered(qid) {
         const current = this._entry(qid).entry.mastery || 'not_started';
         const next = current === 'mastered' ? 'not_started' : 'mastered';
@@ -430,7 +441,15 @@ const StateSync = {
             if (!p || typeof p !== 'object') continue;
             const cur = out[id];
             if (!cur) out[id] = p;
-            else if (timestampOf(p.updated_at) >= timestampOf(cur.updated_at)) out[id] = { ...cur, ...p };
+            else {
+                const merged = timestampOf(p.updated_at) >= timestampOf(cur.updated_at) ? { ...cur, ...p } : cur;
+                const rated = timestampOf(p.mistake_review_rated_at) > timestampOf(cur.mistake_review_rated_at) ? p : cur;
+                out[id] = rated.mistake_review_rating == null ? merged : {
+                    ...merged,
+                    mistake_review_rating: rated.mistake_review_rating,
+                    mistake_review_rated_at: rated.mistake_review_rated_at,
+                };
+            }
         }
         return out;
     },
@@ -473,7 +492,11 @@ const StateSync = {
         const localAt = timestampOf(local && local.updated_at);
         const patch = {};
         for (const [field, value] of Object.entries(pending.patch)) {
-            patch[field] = (local && localAt > pendingAt && field in local) ? local[field] : value;
+            const isRating = field === 'mistake_review_rating' || field === 'mistake_review_rated_at';
+            const localNewer = isRating
+                ? timestampOf(local?.mistake_review_rated_at) > timestampOf(pending.patch.mistake_review_rated_at)
+                : localAt > pendingAt;
+            patch[field] = localNewer && field in local ? local[field] : value;
         }
         return patch;
     },
@@ -540,7 +563,13 @@ const StateSync = {
             for (const id of questionIds) {
                 const patch = journal.questions[id].patch;
                 if (!patch || !Object.keys(patch).length) continue;
-                progress[id] = { ...(progress[id] || {}), ...patch };
+                const current = progress[id];
+                const incoming = { ...patch };
+                if (timestampOf(current?.mistake_review_rated_at) > timestampOf(patch.mistake_review_rated_at)) {
+                    delete incoming.mistake_review_rating;
+                    delete incoming.mistake_review_rated_at;
+                }
+                progress[id] = { ...current, ...incoming };
                 if (typeof patch.favorite === 'boolean') {
                     if (patch.favorite) favorites.add(id);
                     else favorites.delete(id);
