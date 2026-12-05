@@ -1388,7 +1388,7 @@ class UIRenderer {
             </div>
         `;
 
-        const feedback = main.querySelector('.mistake-review-feedback');
+        const feedback = mistakeReview ? main.querySelector('.mistake-review-feedback') : null;
         feedback?.addEventListener('click', event => {
             const button = event.target.closest('[data-mistake-rating]');
             if (!button) return;
