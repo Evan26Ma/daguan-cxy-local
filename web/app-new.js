@@ -5,7 +5,7 @@
 
 // ========== 离线缓存注册（与 app2.js 一致） ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:" && location.protocol !== "https:") {
-    navigator.serviceWorker.register("./service-worker.js?v=185").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=186").catch(() => {});
 }
 
 // ========== 全局状态 ==========
@@ -136,6 +136,24 @@ function sourceMetaText(source) {
 function isRealExamQuestion(question) {
     return /历年真题/.test(String(question?.category_path || ''))
         || /(?:19|20)\d{2}\s*(?:年)?\s*(?:数学|数)[一二三]/.test(String(question?.source || ''));
+}
+
+function sampleMistakeQuestions(questions) {
+    const unique = new Map(questions.map(question => [String(question.id), question]));
+    const pool = [...unique.values()].map(question => ({
+        question,
+        weight: isRealExamQuestion(question) || sourceKeySet(question.source).has('sys:exam') ? 3 : 1,
+    }));
+    const result = [];
+    let totalWeight = pool.reduce((total, item) => total + item.weight, 0);
+    while (result.length < 20 && pool.length) {
+        let ticket = Math.random() * totalWeight;
+        const index = pool.findIndex(item => (ticket -= item.weight) < 0);
+        const [picked] = pool.splice(index, 1);
+        totalWeight -= picked.weight;
+        result.push(picked.question);
+    }
+    return result;
 }
 
 function masteryLabel(value) {
@@ -2019,7 +2037,10 @@ class UIRenderer {
             return;
         }
 
-        listEl.innerHTML = items.map(({ id, question, entry }) => {
+        const randomPractice = tab === 'mistakes'
+            ? '<div class="tool-controls"><button type="button" class="btn btn-primary btn-sm" data-review-random>随机抽 20 题</button><span class="text-helper">真题优先</span></div>'
+            : '';
+        listEl.innerHTML = randomPractice + items.map(({ id, question, entry }) => {
             const tags = [];
             if (entry.error_prone === true) tags.push('<span class="status-tag tag-mistake">易错</span>');
             const reviewRating = entry.mistake_review_rating;
@@ -2044,6 +2065,14 @@ class UIRenderer {
         }).join('');
         const questions = items.map(item => item.question);
         listEl.addEventListener('click', event => {
+            if (event.target.closest('[data-review-random]')) {
+                const current = StorageService.getProgress().progress;
+                const available = questions.filter(({ id }) => current[id]?.error_prone === true && current[id]?.blocked !== true);
+                const picked = sampleMistakeQuestions(available);
+                if (picked.length) void App.openQuestionFromList(picked[0].id, picked);
+                else toast('暂无可抽取的易错题');
+                return;
+            }
             const id = event.target.closest('[data-review-open]')?.dataset.reviewOpen;
             if (id != null) void App.openQuestionFromList(id, questions);
         });

@@ -240,3 +240,63 @@ test('易错题重练五档反馈可更改，显示在列表并从服务端恢�
   assert.equal(await feedback.count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test('易错题随机练习按真题权重无放回抽取 20 题，并保留翻题和五档反馈', { timeout: 60000 }, async t => {
+  const { page, errors } = await fixture(t, 25);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  const rows = page.locator('[data-review-open]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-review-open]').length === 25);
+  const order = await rows.evaluateAll(items => items.map(item => item.dataset.reviewOpen));
+  const examId = order[1];
+  const [blockedId, missingId] = order.slice(-2);
+  await page.evaluate(async ({ examId, blockedId, missingId }) => {
+    const original = DataService.getQuestion.bind(DataService);
+    DataService.getQuestion = async id => {
+      if (String(id) === missingId) return null;
+      const question = await original(id);
+      return { ...question, category_path: '', source: String(id) === examId ? '2020数一第2题' : '660题' };
+    };
+    const data = StorageService.getProgress();
+    data.progress[blockedId].blocked = true;
+    StorageService.saveProgress(data);
+    await App.showReview('mistakes');
+  }, { examId, blockedId, missingId });
+  assert.equal(await rows.count(), 24);
+  const start = page.getByRole('button', { name: '随机抽 20 题', exact: true });
+  await start.evaluate(button => {
+    const original = Math.random;
+    Math.random = () => 0.1;
+    try { button.click(); } finally { Math.random = original; }
+  });
+  await page.waitForFunction(() => AppState.currentView === 'question');
+  const queue = await page.evaluate(() => AppState.questions.map(question => String(question.id)));
+  assert.equal(queue.length, 20);
+  assert.equal(new Set(queue).size, 20);
+  assert.equal(queue[0], examId, '固定随机值下，真题获得三倍权重而优先抽出');
+  assert.ok(queue.every(id => order.includes(id) && id !== blockedId && id !== missingId));
+  const feedback = page.getByRole('group', { name: '这题掌握得怎么样？' });
+  await feedback.getByRole('button', { name: '部分会', exact: true }).click();
+  assert.equal(await feedback.getByRole('status').textContent(), '已标记 · 部分会');
+  const next = page.locator('.question-footer [data-shortcut-hint="down"]');
+  await next.click();
+  await page.waitForFunction(id => document.querySelector('.question-wrapper')?.dataset.questionId === id, queue[1]);
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await start.waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('易错题不足 20 道时抽取全部，收藏列表没有易错抽题按钮', { timeout: 45000 }, async t => {
+  const { page, ids, errors } = await fixture(t, 3);
+  await enterView(page, 'review');
+  await page.getByRole('tab', { name: /易错题/ }).click();
+  const start = page.getByRole('button', { name: '随机抽 20 题', exact: true });
+  await start.click();
+  const actual = await page.evaluate(() => AppState.questions.map(question => String(question.id)));
+  assert.deepEqual(actual.sort(), ids.sort());
+  await page.getByRole('button', { name: '返回易错题', exact: true }).click();
+  await page.getByRole('tab', { name: /收藏/ }).click();
+  await page.locator('.review-item').first().waitFor();
+  assert.equal(await start.count(), 0);
+  assert.deepEqual(errors, []);
+});
